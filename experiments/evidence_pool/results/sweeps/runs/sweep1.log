@@ -1,0 +1,9 @@
+d3_cell exit 1
+plain_cell exit 1
+p3_cell exit 1
+p3w_cell exit 1
+d3_density exit 0
+d3_density scored
+p3_density exit 0
+p3_density scored
+sweep done

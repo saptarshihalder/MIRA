@@ -1,0 +1,440 @@
+% Supplementary Notes 1-6: definitions, theorems and proofs.
+\section{Notation}\label{sn:notation}
+
+A window supplies $n$ calibration rows, each with the readings of $P$ sensors and the target value. At a new instant the readings are $X=(X_1,\dots,X_P)$ and the target is $Y$. Their joint density, given the window, is $p(y,x)$. The set $S\subseteq\{1,\dots,P\}$ holds the sensors that still work, and $X_S$ holds their readings. A \emph{predictor} is a family of $2^P$ conditional densities $q_S(y\mid x_S)$, one for every $S$. All logarithms are natural, and all expectations are taken under $p$ unless a subscript says otherwise. The law $p$ is the same for every $S$: a failure is assumed to carry no information about the readings and the target, as for sensors that fail independently of what they measure.
+
+The \emph{excess loss} of a predictor at the pattern $S$ is its expected logarithmic loss minus the smallest expected logarithmic loss that any predictor can reach at $S$:
+\begin{equation}
+R_S(q)=\mathbb{E}\!\left[\log\frac{p(Y\mid X_S)}{q_S(Y\mid X_S)}\right]
+=\mathbb{E}\,\mathrm{KL}\!\left(p(\cdot\mid X_S)\,\|\,q_S(\cdot\mid X_S)\right)\ \ge 0 .
+\label{eq:s-excess}
+\end{equation}
+It is zero exactly when the prediction is correct for almost every reading. For a density $Q(y,x)$ over the target and all readings, the \emph{joint excess loss} is
+\begin{equation}
+J(Q)=\mathrm{KL}\!\left(p(y,x)\,\|\,Q(y,x)\right)
+=\mathbb{E}\!\left[\log\frac{p(Y,X)}{Q(Y,X)}\right].
+\label{eq:s-joint}
+\end{equation}
+Every statement holds window by window. Averaging both sides over windows gives the same statement for the average excess losses, because all bounds used below are linear in $R_S$ and $J$.
+
+\section{Theorem 1: one vote per sensor}\label{sn:floor}
+
+\paragraph{The class of networks.} A sensor-wise network turns the reading of each working sensor into an expert, a positive function $g_j(y,x_j)$ of the target and of that reading, and multiplies the experts:
+\begin{equation}
+q_S(y\mid x_S)=\frac{q_0(y)\prod_{j\in S}g_j(y,x_j)}{Z_S(x_S)} .
+\label{eq:s-poe}
+\end{equation}
+Here $q_0(y)$ is a positive prior expert and $Z_S(x_S)$ makes the density integrate to one. The functions $q_0$ and $g_j$ are arbitrary. They may be the outputs of networks of any depth and width, and they may depend on the calibration window and on the identity of the sensor. If every expert is Gaussian in $y$, then equation~\eqref{eq:s-poe} adds precisions and precision-weighted votes.
+
+\paragraph{The interaction of two sensors.} Let $j$ and $k$ be two sensors, and let $T$ be a set of other sensors that work. Write $Tj$, $Tk$ and $Tjk$ for $T\cup\{j\}$, $T\cup\{k\}$ and $T\cup\{j,k\}$. The interaction of $j$ and $k$ is
+\begin{equation}
+\ell(y,x)=\log\frac{p(y\mid x_{Tjk})\,p(y\mid x_{T})}{p(y\mid x_{Tj})\,p(y\mid x_{Tk})} ,
+\label{eq:s-interaction}
+\end{equation}
+and its size is the mean absolute deviation from its conditional median,
+\begin{equation}
+M=\mathbb{E}\,\bigl|\ell(Y,X)-\mathrm{med}\bigl(\ell(Y,X)\mid X_{Tjk}\bigr)\bigr| .
+\label{eq:s-size}
+\end{equation}
+
+\begin{theorem}[A floor for one vote per sensor]\label{thm:s-floor}
+Every sensor-wise network satisfies
+\begin{equation}
+R_{T}+R_{Tj}+R_{Tk}+R_{Tjk}\ \ge\ \frac{M^2}{8+2M} .
+\label{eq:s-floor}
+\end{equation}
+The right-hand side depends only on the law of the readings and the target. It is zero exactly when the interaction does not depend on the target.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1, an identity.} Let $f_S(y,x_S)=\log q_S(y\mid x_S)-\log p(y\mid x_S)$ be the error of the network in log density at the pattern $S$. In the combination $f_{Tjk}-f_{Tj}-f_{Tk}+f_{T}$ every expert appears once with a plus sign and once with a minus sign, so all experts cancel. What remains is
+\begin{equation}
+f_{Tjk}-f_{Tj}-f_{Tk}+f_{T}=g(x)-\ell(y,x) ,
+\label{eq:s-cancel}
+\end{equation}
+where $g(x)$ collects the four normalizing constants and does not depend on $y$.
+
+\emph{Step 2, the cost of an error.} For every real $t$,
+\begin{equation}
+e^{t}-1-t\ \ge\ h(|t|),\qquad h(t)=\frac{t^2}{2+2t} .
+\label{eq:s-h}
+\end{equation}
+For $t\ge0$ this follows from $e^t-1-t\ge t^2/2$. For $t=-s<0$, multiply by $2+2s$ and set $\psi(s)=2(1+s)e^{-s}-2+s^2$. Then $\psi(0)=0$ and $\psi'(s)=2s(1-e^{-s})\ge0$, which gives the claim. The function $h$ is increasing and convex on $[0,\infty)$, because $h'(t)=(t^2+2t)/(2(1+t)^2)\ge0$ and $h''(t)=(1+t)^{-3}>0$. Since $q_S$ integrates to at most one over the values of $y$ that have positive probability, $\mathbb{E}[e^{f_S}]\le1$, and therefore
+\begin{equation}
+R_S=\mathbb{E}[-f_S]\ \ge\ \mathbb{E}\bigl[e^{f_S}-1-f_S\bigr]\ \ge\ \mathbb{E}\,h(|f_S|) .
+\label{eq:s-cost}
+\end{equation}
+
+\emph{Step 3, the sum.} Convexity of $h$ applied to the four patterns, the triangle inequality with equation~\eqref{eq:s-cancel}, and Jensen's inequality give
+\begin{equation}
+\sum_{S}R_S\ \ge\ 4\,\mathbb{E}\,h\!\left(\tfrac14\sum_S|f_S|\right)\ \ge\ 4\,\mathbb{E}\,h\!\left(\tfrac14|\ell-g(X)|\right)\ \ge\ 4\,h\!\left(\tfrac14\,\mathbb{E}|\ell-g(X)|\right) ,
+\label{eq:s-sum}
+\end{equation}
+where $S$ runs over $T$, $Tj$, $Tk$ and $Tjk$. The conditional median minimizes the mean absolute deviation, so $\mathbb{E}|\ell-g(X)|\ge M$ whatever the network is. Finally, $4h(M/4)=M^2/(8+2M)$. The bound vanishes only if $M=0$, that is, if $\ell(Y,X)$ is a function of the readings alone.
+\end{proof}
+
+\paragraph{The exact floor.} The left-hand side of equation~\eqref{eq:s-floor} is a convex function of the log-experts $\log q_0$ and $\log g_j$, because the logarithm of the normalizing constant is convex in them. Its smallest value over \emph{all} experts can therefore be computed. For two sensors this was done on a grid of $81$ target values and $61\times61$ readings with a quasi-Newton method. The exact floor is larger than the explicit bound, by a factor of at least $10$ on $300$ random discrete laws, because the bound ignores that $f_{Tj}$ cannot depend on $x_k$. The explicit bound is useful for what it shows: the floor is positive as soon as two sensors interact, for every size of network.
+
+\paragraph{The two-sensor example.} In the main text, $Y$ and a disturbance $U$ are independent standard Gaussian variables and
+\begin{equation}
+X_1=Y+dU+\sigma\varepsilon_1 ,
+\label{eq:s-ex1}
+\end{equation}
+\begin{equation}
+X_2=Y-dU+\sigma\varepsilon_2 ,
+\label{eq:s-ex2}
+\end{equation}
+with $\sigma=0.3$ and independent standard Gaussian errors $\varepsilon_1,\varepsilon_2$. With both sensors the disturbance cancels in the sum $X_1+X_2$, so the posterior precision of $Y$ is
+\begin{equation}
+\Lambda_{12}=1+\frac{2}{\sigma^2} .
+\label{eq:s-ex12}
+\end{equation}
+One sensor alone gives the precision
+\begin{equation}
+\Lambda_{1}=\Lambda_{2}=1+\frac{1}{d^2+\sigma^2} .
+\label{eq:s-ex-single}
+\end{equation}
+Two votes that are correct on their own can only add up to $\Lambda_1+\Lambda_2-1=1+2/(d^2+\sigma^2)$. For $d=1$ this is $2.8$ instead of $23.2$. A network that is exactly right when one sensor works must therefore be far too uncertain when both work, and a network that is right with both must be overconfident with one.
+
+\paragraph{The repair.} The floor disappears when the votes are about the pair $(y,u)$ instead of $y$ alone. Given $(y,u)$ the two readings are independent, so the exact posterior of $(y,u)$ is a product of one Gaussian vote per sensor, and the prediction of $y$ is its first marginal. This is the shared-factor structure that the network of the main text writes into every world.
+
+\section{Theorem 2: one number bounds every failure}\label{sn:one}
+
+Let a network write one joint density $Q(y,x)$, and let every query be answered by conditioning it:
+\begin{equation}
+q_S(y\mid x_S)=Q(y\mid x_S)=\frac{\int Q(y,x)\,dx_{S^c}}{\int\!\!\int Q(y,x)\,dx_{S^c}\,dy} .
+\label{eq:s-cond}
+\end{equation}
+Here $S^c$ is the set of lost sensors. For $S\subseteq T$, let
+\begin{equation}
+I_{S\to T}=\mathbb{E}\,\mathrm{KL}\!\left(p(x_{T\setminus S}\mid X_S)\,\|\,Q(x_{T\setminus S}\mid X_S)\right)
+\label{eq:s-I}
+\end{equation}
+be the excess loss of the network when it predicts the lost readings $x_{T\setminus S}$ from the surviving ones, and let $I^{y}_{S\to T}$ be the same quantity when the target is known as well.
+
+\begin{theorem}[One number bounds every failure]\label{thm:s-one}
+For every joint density $Q$ and all $S\subseteq T\subseteq\{1,\dots,P\}$,
+\begin{equation}
+R_S=R_T+I_{S\to T}-I^{y}_{S\to T}\ \le\ R_T+I_{S\to T} ,
+\label{eq:s-identity}
+\end{equation}
+\begin{equation}
+\max_{S}R_S\ \le\ J(Q) .
+\label{eq:s-max}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Apply the chain rule of the Kullback--Leibler divergence to the pair $(Y,X_{T\setminus S})$ given $X_S$, in both orders. Predicting the lost readings first and the target second gives $I_{S\to T}+R_T$. Predicting the target first gives $R_S+I^{y}_{S\to T}$. Both sums equal the divergence of the pair, which proves equation~\eqref{eq:s-identity}, and $I^{y}_{S\to T}\ge0$ gives the inequality. For equation~\eqref{eq:s-max}, the chain rule for $(X_S,Y,X_{S^c})$ is
+\begin{equation}
+J(Q)=\mathrm{KL}\!\left(p(x_S)\,\|\,Q(x_S)\right)+R_S+I^{y}_{S\to\{1,\dots,P\}} ,
+\label{eq:s-chain}
+\end{equation}
+and the first and last terms are not negative.
+\end{proof}
+
+\paragraph{What the theorem does not need.} The density $Q$ may be any density. In particular, the statement holds for the network before training, during training and after training, for every value of its weights, and also when $Q$ is a poor model.
+
+\paragraph{The tie is necessary.} Let $W$ be the calibration table, and let $p(y,x\mid W)$ be the law of a new instant given the table, averaged over all processes that could have produced it. The smallest possible expected loss at the pattern $S$ is reached by $p(y\mid x_S,W)$. For every $S$ this is a conditional of the one density $p(y,x\mid W)$. The answers of a network can therefore be right under all patterns only if they are the conditionals of one joint density. The tie excludes nothing but sets of answers that contradict each other, and the next result shows that every contradiction is an error, whatever the truth is.
+
+\begin{proposition}[Contradictions are errors]\label{prop:s-contra}
+Let $S\subset T$, and let $q_S$ and $q_T$ be the answers of any network. For given readings $x_S$, let $\Delta(x_S)$ be the smallest total variation distance between $q_S(\cdot\mid x_S)$ and an average of the densities $q_T(\cdot\mid x_S,u)$ over the values $u$ of the lost readings, where every probability distribution over $u$ is allowed. Then, for every true law,
+\begin{equation}
+R_S+R_T\ \ge\ \bigl(\mathbb{E}\,\Delta(X_S)\bigr)^2 .
+\label{eq:s-contra}
+\end{equation}
+If the answers come from one joint density, then $\Delta=0$.
+\end{proposition}
+
+\begin{proof}
+The mean $m(y\mid x_S)=\mathbb{E}[q_T(y\mid X_T)\mid X_S=x_S]$ is an average of the kind described, so $\Delta(x_S)$ is at most the distance between $q_S(\cdot\mid x_S)$ and $m(\cdot\mid x_S)$. The truth satisfies $p(y\mid x_S)=\mathbb{E}[p(y\mid X_T)\mid X_S=x_S]$. Let $\mathrm{TV}$ be the total variation distance. The triangle inequality, the convexity of $\mathrm{TV}$, Pinsker's inequality $\mathrm{TV}\le\sqrt{\mathrm{KL}/2}$ and Jensen's inequality give
+\begin{equation}
+\mathbb{E}\,\Delta(X_S)\ \le\ \mathbb{E}\,\mathrm{TV}\bigl(q_S,p(\cdot\mid X_S)\bigr)+\mathbb{E}\,\mathrm{TV}\bigl(p(\cdot\mid X_T),q_T\bigr)\ \le\ \sqrt{R_S/2}+\sqrt{R_T/2}\ \le\ \sqrt{R_S+R_T} .
+\label{eq:s-contraproof}
+\end{equation}
+For a joint density, $q_S(\cdot\mid x_S)$ is the average of $q_T(\cdot\mid x_S,u)$ over $Q(u\mid x_S)$.
+\end{proof}
+
+The distance $\Delta$ is computed from the answers of the network alone, without any knowledge of the truth. The converse does not hold: answers that agree with each other can still be wrong, and Theorem~\ref{thm:s-one} says by how much. The inequality held on $1{,}500$ random discrete laws with random answers, with a largest ratio of $0.68$ between the two sides.
+
+\paragraph{Rounded targets.} Instruments report the target in steps, and the training loss of the main text uses the probability of the step that contains the target instead of the density at the target. The theorem covers this case as well. Let $\bar Y$ be the step that contains $Y$. The law of $(\bar Y,X)$ under $Q$ is again one joint law, so equations~\eqref{eq:s-identity} and~\eqref{eq:s-max} hold for $\bar Y$, with $R_S$ measured by the probability of the step. The bound does not become weaker, because a function of $(Y,X)$ cannot have a larger divergence than $(Y,X)$ itself:
+\begin{equation}
+\mathrm{KL}\bigl(p(\bar y,x)\,\|\,Q(\bar y,x)\bigr)\ \le\ J(Q) .
+\label{eq:s-round}
+\end{equation}
+Theorem~\ref{thm:s-few} below also holds for $\bar Y$, since its proof uses the target only through $R_{\{1,\dots,P\}}$.
+
+\paragraph{Networks that are not tied together.} No inequality of this kind holds for a network that answers the $2^P$ patterns separately. Let $\mathcal{T}$ be a set of training patterns and let $S\notin\mathcal{T}$. The predictor that equals $p(y\mid x_{S'})$ for $S'\in\mathcal{T}$ and a Gaussian density with mean $b$ and variance one at $S$ has zero excess loss on every training pattern, and its excess loss at $S$ grows without bound as $b\to\infty$. What a mask-aware network does on patterns that it has not seen is decided by its architecture and its optimizer, not by its training loss.
+
+\paragraph{An exact split of $J$.} The joint excess loss is itself a sum of $P+1$ prediction errors. With the readings in any fixed order, the chain rule gives
+\begin{equation}
+J(Q)=R_{\{1,\dots,P\}}+\sum_{j=1}^{P}I_{\{1,\dots,j-1\}\to\{1,\dots,j\}} ,
+\label{eq:s-order}
+\end{equation}
+where each term of the sum is the error of predicting reading $j$ from the readings before it. This identity needs no condition on $Q$, but its terms involve patterns in which most sensors are missing. Theorem~\ref{thm:s-few} below removes them: for pools of Gaussian worlds it is enough that at most \emph{one} reading is missing.
+
+\paragraph{Link to the training loss.} For a complete row, $-\log Q(y,x)=-\log Q(y\mid x)-\log Q(x)$, and its expectation is $J(Q)$ plus the entropy of $p$, which does not depend on the network. A loss with weight $\lambda\le1$ on the readings still controls every pattern: with $T=\{1,\dots,P\}$,
+\begin{equation}
+R_S\ \le\ R_T+I_{\emptyset\to T}\ \le\ \frac1\lambda\left(R_T+\lambda\,I_{\emptyset\to T}\right) ,
+\label{eq:s-lambda}
+\end{equation}
+because $I_{S\to T}\le I_{\emptyset\to T}$ by the chain rule.
+
+\begin{corollary}[One generalization bound for all patterns]\label{cor:s-learn}
+Let $Q_\theta(\cdot\mid W)$ be the density that a network with weights $\theta\in\Theta$ writes for the window $W$, let $L(\theta)$ be the expected joint loss $\mathbb{E}[-\log Q_\theta(Y,X\mid W)]$ over windows, and let $\hat L_N(\theta)$ be its average over $N$ independent training windows. If, with probability at least $1-\delta$, $|\hat L_N(\theta)-L(\theta)|\le\epsilon$ holds for all $\theta\in\Theta$, then with the same probability the minimizer $\hat\theta$ of $\hat L_N$ satisfies
+\begin{equation}
+\max_{S}R_S(Q_{\hat\theta})\ \le\ \min_{\theta\in\Theta}J(Q_\theta)+2\epsilon .
+\label{eq:s-learn}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+$L(\hat\theta)\le\hat L_N(\hat\theta)+\epsilon\le\hat L_N(\theta)+\epsilon\le L(\theta)+2\epsilon$ for every $\theta$. Subtracting the entropy gives $J(Q_{\hat\theta})\le\min_\theta J(Q_\theta)+2\epsilon$, and equation~\eqref{eq:s-max}, averaged over windows, gives the claim.
+\end{proof}
+
+The number of patterns does not appear. A bound that treated the patterns one by one would need a union over $2^P$ events. The condition of the corollary holds, for example, when the loss takes values in $[-B,B]$ and is Lipschitz with constant $\kappa$ in $W_\theta$ weights that lie in a ball of radius $r$: a covering of the ball with radius $\epsilon/(4\kappa)$ and Hoeffding's inequality give
+\begin{equation}
+\epsilon=2B\sqrt{\frac{2\left(W_\theta\log(1+8\kappa r/\epsilon)+\log(2/\delta)\right)}{N}} .
+\label{eq:s-cover}
+\end{equation}
+This rate is standard. For the network of the main text it is far too pessimistic to be used as a number, and it is not used as one.
+
+\paragraph{Forecasting the cost of a failure.} A joint density also says in advance what the loss of sensors will cost. Let $S\subset T$, and let
+\begin{equation}
+\varphi=\log Q(Y\mid X_T)-\log Q(Y\mid X_S)
+\label{eq:s-phi}
+\end{equation}
+be the increase of the loss when the sensors in $T$ but not in $S$ fail. The \emph{realized cost} is $\mathbb{E}[\varphi]$, the mean under the true law. The \emph{forecast} $\mathbb{E}_Q[\varphi]$ is the mean under the density of the network. It is computed from the density alone, and it is never negative, because it equals the conditional mutual information of the target and the lost readings under $Q$.
+
+\begin{proposition}[One number controls the forecasts]\label{prop:s-forecast}
+Let $\psi(s)=\log\mathbb{E}_Q\exp\bigl(s(\varphi-\mathbb{E}_Q[\varphi])\bigr)$. For every $s>0$ for which $\psi(s)$ and $\psi(-s)$ are finite,
+\begin{equation}
+\bigl|\,\mathbb{E}[\varphi]-\mathbb{E}_Q[\varphi]\,\bigr|\ \le\ \frac{J(Q)+\max\{\psi(s),\psi(-s)\}}{s} .
+\label{eq:s-forecast}
+\end{equation}
+If $\psi(\pm s)\le vs^2/2$ for $0\le s\le s_0$ and $J(Q)\le vs_0^2/2$, the right-hand side is at most $\sqrt{2vJ(Q)}$ for the best $s$.
+\end{proposition}
+
+\begin{proof}
+For every function $g$ with finite $\mathbb{E}_Q[e^{g}]$, the variational formula of Donsker and Varadhan gives $\mathbb{E}[g]\le J(Q)+\log\mathbb{E}_Q[e^{g}]$. The functions $g=s(\varphi-\mathbb{E}_Q[\varphi])$ and $g=-s(\varphi-\mathbb{E}_Q[\varphi])$ give the two sides of the claim. The second statement follows with $s=\sqrt{2J(Q)/v}$.
+\end{proof}
+
+For the densities in this paper, $|\varphi|$ grows at most like a quadratic function of the readings and the target, so $\psi$ is finite for small $s$, and the error of the forecast vanishes as $J(Q)\to0$. The bound held on $4{,}000$ random pairs of Gaussian laws, with a largest ratio of $0.91$ between the two sides.
+
+\section{Theorem 3: which errors must be small}\label{sn:few}
+
+Theorem~\ref{thm:s-one} bounds every pattern by the joint excess loss $J(Q)$. This section bounds $J(Q)$ itself by $P+2$ simple numbers. The bound applies to the kind of density that the network writes, a pool of Gaussian worlds, and it needs no assumption about the true law.
+
+\paragraph{Notation.} The readings under $Q$ follow a pool of Gaussian worlds,
+\begin{equation}
+Q(x)=\sum_{c=1}^{C}\omega_c\,Q_c(x),\qquad Q_c(x)=N(x;\mu_c,\Lambda_c^{-1}) .
+\label{eq:s-pooldef}
+\end{equation}
+The matrix $\Lambda_c$ is the precision matrix of world $c$. Dividing its $(j,k)$ entry by $(\Lambda_{c,jj}\Lambda_{c,kk})^{1/2}$ gives a matrix with ones on the diagonal, whose other entries are the partial correlations of the readings with the sign reversed. Let $\lambda_c\in(0,1]$ be its smallest eigenvalue, and let $\lambda=\min_c\lambda_c$. The \emph{fill-in loss} of reading $j$ is the excess loss of $Q$ when it predicts reading $j$ from the $P-1$ other readings $x_{-j}$,
+\begin{equation}
+I_j(p,Q)=\mathbb{E}\,\mathrm{KL}\!\left(p(x_j\mid X_{-j})\,\|\,Q(x_j\mid X_{-j})\right) .
+\label{eq:s-fill}
+\end{equation}
+The posterior weight of world $c$ given all readings is $\pi_c(x)=\omega_cQ_c(x)/Q(x)$. Its mean under the true law, $\bar\omega_c=\mathbb{E}[\pi_c(X)]$, is the share of instants that world $c$ explains. The \emph{weight error} is
+\begin{equation}
+D=\sum_{c=1}^{C}\bar\omega_c\log\frac{\bar\omega_c}{\omega_c}\ \ge\ 0 .
+\label{eq:s-weight}
+\end{equation}
+
+\begin{theorem}[$P+2$ numbers control $2^P$ failures]\label{thm:s-few}
+For every true law with finite variance and finite $J(Q)$,
+\begin{equation}
+\max_SR_S\ \le\ J(Q)\ \le\ R_{\{1,\dots,P\}}+\frac1\lambda\sum_{j=1}^{P}I_j(p,Q)+D .
+\label{eq:s-few}
+\end{equation}
+The weight error $D$ is zero if the weights $\omega_c$ maximize the expected log likelihood $\mathbb{E}\log Q(X)$.
+\end{theorem}
+
+The proof needs one lemma. It is the Gaussian case of a result on Gibbs samplers\cite{ascolani2024entropy}; such inequalities are called approximate tensorizations of entropy\cite{marton2013inequality,caputo2015tensorization}. The short proof is given so that the argument is complete.
+
+\begin{lemma}[From single readings to all readings]\label{lem:s-tensor}
+Let $G=N(\mu,\Lambda^{-1})$ and let $\lambda$ be the smallest eigenvalue of $\Lambda$ after rescaling to a unit diagonal. For every density $p$ on $\mathbb{R}^P$ with finite variance and finite $\mathrm{KL}(p\,\|\,G)$,
+\begin{equation}
+\mathrm{KL}(p\,\|\,G)\ \le\ \frac1\lambda\sum_{j=1}^{P}I_j(p,G) .
+\label{eq:s-tensor}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\lambda=1$, the readings are independent under $G$; the claim is then the chain rule together with the fact that conditioning on more readings cannot reduce the divergence from an independent law. Let $\lambda<1$, and write $G(x)\propto e^{-U(x)}$ with $U(x)=\frac12(x-\mu)^\top\Lambda(x-\mu)$.
+
+\emph{A map that moves everything.} Let $T$ be the triangular map that carries $p$ to $G$: its component $T_j(x_1,\dots,x_j)$ sends the conditional distribution function of $x_j$ given $x_1,\dots,x_{j-1}$ under $p$ to the corresponding one under $G$. It is increasing in $x_j$, and
+\begin{equation}
+\log p(x)=\log G(T(x))+\sum_{j=1}^{P}\log\partial_jT_j(x) .
+\label{eq:s-triangular}
+\end{equation}
+
+\emph{Maps that move one reading.} Let $\Delta_j=T_j(X)-X_j$, and let $T^{(j)}$ move only reading $j$, by the fraction $\lambda$ of the way:
+\begin{equation}
+T^{(j)}(X)=X+\lambda\,\Delta_j\,e_j .
+\label{eq:s-single}
+\end{equation}
+Here $e_j$ is the $j$-th unit vector. For fixed values of the other readings this is an increasing map of $x_j$ with derivative $(1-\lambda)+\lambda\,\partial_jT_j$. The other readings keep their law. By the chain rule, moving reading $j$ can therefore lower the divergence from $G$ by at most the fill-in loss of reading $j$:
+\begin{equation}
+I_j(p,G)\ \ge\ \mathbb{E}\left[U(X)-U\bigl(T^{(j)}(X)\bigr)+\log\bigl((1-\lambda)+\lambda\,\partial_jT_j(X)\bigr)\right] .
+\label{eq:s-gain}
+\end{equation}
+
+\emph{The sum.} The logarithm is concave, so $\log((1-\lambda)+\lambda a)\ge\lambda\log a$ for $a>0$. The function $U$ is quadratic, so
+\begin{equation}
+U(X)-U\bigl(T^{(j)}(X)\bigr)=-\lambda\,\partial_jU(X)\,\Delta_j-\tfrac12\lambda^2\Lambda_{jj}\Delta_j^2 .
+\label{eq:s-quad1}
+\end{equation}
+By the definition of $\lambda$, $\Delta^\top\Lambda\Delta\ge\lambda\sum_j\Lambda_{jj}\Delta_j^2$, and therefore
+\begin{equation}
+-\nabla U(X)^\top\Delta=U(X)-U(T(X))+\tfrac12\Delta^\top\Lambda\Delta\ \ge\ U(X)-U(T(X))+\tfrac12\lambda\sum_{j=1}^{P}\Lambda_{jj}\Delta_j^2 .
+\label{eq:s-quad2}
+\end{equation}
+Adding equation~\eqref{eq:s-gain} over $j$ and inserting the last two equations, the terms with $\Delta_j^2$ cancel:
+\begin{equation}
+\sum_{j=1}^{P}I_j(p,G)\ \ge\ \lambda\,\mathbb{E}\Bigl[U(X)-U(T(X))+\sum_{j=1}^{P}\log\partial_jT_j(X)\Bigr] .
+\label{eq:s-total}
+\end{equation}
+By equation~\eqref{eq:s-triangular} the expectation on the right is $\mathbb{E}[\log p(X)-\log G(X)]=\mathrm{KL}(p\,\|\,G)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:s-few}]
+Give every instant a world label $c$ drawn from $\pi_c(X)$. The pair $(c,X)$ then has the law $\tilde p(c,x)=p(x)\pi_c(x)=\bar\omega_c\,p_c(x)$, where $p_c$ is the law of the readings of the instants with label $c$. Under $Q$ the pair has the law $\omega_cQ_c(x)$. The ratio $\tilde p(c,x)/(\omega_cQ_c(x))=p(x)/Q(x)$ does not depend on $c$, so the labels cost nothing, and
+\begin{equation}
+\mathrm{KL}(p\,\|\,Q)=D+\sum_{c=1}^{C}\bar\omega_c\,\mathrm{KL}(p_c\,\|\,Q_c) .
+\label{eq:s-split}
+\end{equation}
+Now remove reading $j$ from both laws of the pair. The divergence of $(c,X_{-j})$ is at least the divergence of $X_{-j}$ alone, and therefore
+\begin{equation}
+\sum_{c=1}^{C}\bar\omega_c\,I_j(p_c,Q_c)\ \le\ \mathrm{KL}(p\,\|\,Q)-\mathrm{KL}\bigl(p(x_{-j})\,\|\,Q(x_{-j})\bigr)=I_j(p,Q) .
+\label{eq:s-label}
+\end{equation}
+Lemma~\ref{lem:s-tensor} applied to every world in equation~\eqref{eq:s-split}, followed by equation~\eqref{eq:s-label}, gives
+\begin{equation}
+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr)\ \le\ D+\frac1\lambda\sum_{j=1}^{P}I_j(p,Q) .
+\label{eq:s-readings}
+\end{equation}
+Adding $R_{\{1,\dots,P\}}$ to both sides gives a bound on $J(Q)$, and Theorem~\ref{thm:s-one} completes the first part. If the weights maximize $\mathbb{E}\log\sum_c\omega_cQ_c(X)$ over the simplex, the optimality condition is $\mathbb{E}[Q_c(X)/Q(X)]=1$ for every world with positive weight. Hence $\bar\omega_c=\omega_c$ and $D=0$.
+\end{proof}
+
+\paragraph{The constant.} The factor $1/\lambda$ is the best possible. Equality holds in the lemma when $p$ is $G$ shifted along the direction that belongs to the smallest eigenvalue. The factor is computed from the density that the network writes, not from the unknown truth. It equals one when the readings are independent within every world, and it is large when some sensors are almost copies of others. In that case each reading is easy to fill in from its neighbours, and small fill-in losses say little about the common level of the readings.
+
+\paragraph{Why the weight error is needed.} Suppose that two worlds are so far apart that any $P-1$ readings reveal the world. All fill-in losses can then be zero although the weights of the two worlds are wrong, and the prediction without any sensor is wrong. The weight error is the one number that detects this.
+
+\paragraph{Numerical check.} The inequality was checked on $20{,}000$ random pairs of Gaussian laws with $P=6$ and, by numerical integration, on $300$ random pairs of three-component pools with $P=2$. It held in every case. The largest ratio of the left side to the right side was $0.95$ for the Gaussian laws and $0.67$ for the pools, and the ratio was $1$ up to rounding for the shifts that attain equality.
+
+\section{Target predictions alone}\label{sn:target}
+
+Theorem~\ref{thm:s-few} uses the losses of predicting the readings. Under stronger assumptions, exact predictions of the target alone are enough.
+
+\begin{theorem}[$P+1$ target predictions determine all $2^P$]\label{thm:s-target}
+Let $Y=m(X)+\varepsilon$, where $\varepsilon$ is Gaussian with a fixed variance $v>0$ and independent of $X$, and let $m$ be one-to-one in each reading when the other readings are held fixed. Let $p$ and $Q$ be positive on $\mathbb{R}^{P+1}$. If the predictions of $Q$ are exact when all sensors work and when any single sensor is lost, then $Q=p$. The predictions of $Q$ are then exact on all $2^P$ patterns.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1.} With all sensors, $Q(y\mid x)=p(y\mid x)=N(y;m(x),v)$ for almost every $x$. When sensor $j$ is lost, the prediction of $Q$ is
+\begin{equation}
+Q(y\mid x_{-j})=\int N\bigl(y;m(x),v\bigr)\,Q(x_j\mid x_{-j})\,dx_j .
+\label{eq:s-mix}
+\end{equation}
+This is the density of $m(X_j,x_{-j})+\varepsilon$ when $X_j$ follows $Q(x_j\mid x_{-j})$. Its characteristic function at $t$ is the characteristic function of $m(X_j,x_{-j})$ times $e^{-vt^2/2}$. The second factor is never zero. Equality with the prediction of $p$ therefore means that $m(X_j,x_{-j})$ has the same law under $Q(x_j\mid x_{-j})$ and under $p(x_j\mid x_{-j})$. Because $m(\cdot,x_{-j})$ is one-to-one, $X_j$ itself has the same law:
+\begin{equation}
+Q(x_j\mid x_{-j})=p(x_j\mid x_{-j})\qquad\text{for every sensor }j .
+\label{eq:s-full}
+\end{equation}
+
+\emph{Step 2.} A positive density is determined by its full conditionals\cite{brook1964distinction}. For almost every reference point $x^\ast$, changing one coordinate at a time gives
+\begin{equation}
+\frac{Q(x)}{Q(x^\ast)}=\prod_{j=1}^{P}\frac{Q(x_j\mid x_1,\dots,x_{j-1},x^\ast_{j+1},\dots,x^\ast_P)}{Q(x^\ast_j\mid x_1,\dots,x_{j-1},x^\ast_{j+1},\dots,x^\ast_P)} .
+\label{eq:s-brook}
+\end{equation}
+By equation~\eqref{eq:s-full} the right-hand side is the same for $p$, so $Q(x)$ and $p(x)$ are proportional and hence equal. Together with $Q(y\mid x)=p(y\mid x)$ this gives $Q=p$.
+\end{proof}
+
+\paragraph{The Gaussian case.} If $(Y,X)$ is jointly Gaussian, the condition on $m$ says that no regression coefficient of $Y$ on the readings is zero. The proof is then constructive: the $P+1$ predictions give the regression of each reading on the others, and these regressions give the precision matrix of the readings row by row. A numerical check on $200$ random laws with $P=6$ recovered the covariance matrix to a relative error of $10^{-9}$.
+
+\paragraph{The condition is needed.} Let $Y=X_1+\varepsilon$, and let $X_2$ matter only through $X_1$, with the same $p(x_1\mid x_2)$ under $p$ and $Q$ but $X_2\sim N(0,1)$ under $p$ and $X_2\sim N(0,9)$ under $Q$. The predictions agree with both sensors, with sensor 1 alone and with sensor 2 alone. They disagree when no sensor works. Here $m$ does not depend on $x_2$.
+
+\section{Pooling worlds by evidence}\label{sn:pool}
+
+\begin{theorem}[Pooling by evidence]\label{thm:s-pool}
+Let $Q_1,\dots,Q_C$ be joint densities, let $\omega_1,\dots,\omega_C$ be positive weights that sum to one, and let $Q=\sum_c\omega_cQ_c$. Then
+\begin{equation}
+Q(y\mid x_S)=\sum_{c=1}^{C}\pi_c(x_S)\,Q_c(y\mid x_S) ,
+\label{eq:s-gate1}
+\end{equation}
+\begin{equation}
+\pi_c(x_S)=\frac{\omega_c\,Q_c(x_S)}{\sum_{b}\omega_b\,Q_b(x_S)} ,
+\label{eq:s-gate2}
+\end{equation}
+and the excess losses satisfy
+\begin{equation}
+\max_SR_S(Q)\ \le\ \min_{c}\left\{J(Q_c)+\log\frac1{\omega_c}\right\} .
+\label{eq:s-poolbound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Integrating $Q$ over the lost readings gives $Q(y,x_S)=\sum_c\omega_cQ_c(x_S)Q_c(y\mid x_S)$, and dividing by $Q(x_S)=\sum_b\omega_bQ_b(x_S)$ gives the first two equations. Since $Q\ge\omega_cQ_c$, $J(Q)\le J(Q_c)+\log(1/\omega_c)$ for every $c$, and equation~\eqref{eq:s-max} completes the proof.
+\end{proof}
+
+The gate $\pi_c$ is the posterior probability of world $c$ given the readings that survive. A pool with this gate is again one density, so Theorem~\ref{thm:s-one} applies to it, and Theorem~\ref{thm:s-few} applies when the $Q_c$ are Gaussian. A pool whose gate is a free output of a network is in general not the conditional of any joint density, and Theorem~\ref{thm:s-one} does not apply to it. The same theorem covers an ensemble: the equal-weight pool of the densities that several trained networks write is one density, and its excess loss at every pattern is at most the joint excess loss of its best member plus the logarithm of the number of members.
+
+\paragraph{How many worlds are enough.} Let $\mathcal{G}$ be a family of Gaussian worlds whose means lie in a bounded set and whose covariance matrices have eigenvalues between two positive constants. If $p$ is any mixture over $\mathcal{G}$, finite or continuous, the approximation theorem of Li and Barron\cite{li1999mixture} gives, for every $C$, a mixture $Q$ of $C$ worlds with
+\begin{equation}
+\max_SR_S(Q)\ \le\ J(Q)\ \le\ \frac{\kappa_p}{C} ,
+\label{eq:s-rate}
+\end{equation}
+where the constant $\kappa_p$ depends on $p$ and $\mathcal{G}$ but not on $C$ or on the pattern. The first inequality is equation~\eqref{eq:s-max}. One set of worlds is therefore enough for all patterns at once. The next result drops the condition that $p$ is a mixture.
+
+\begin{theorem}[Pools have no floor]\label{thm:s-universal}
+Let the law $p$ of the target and the readings have finite variance and finite entropy. For every $\epsilon>0$ there is a pool $Q$ of finitely many Gaussian worlds with
+\begin{equation}
+\max_SR_S(Q)\ \le\ J(Q)\ \le\ \epsilon .
+\label{eq:s-universal}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $z=(y,x)$, let $0<\delta<1$, and let $G$ be the standard Gaussian density on $\mathbb{R}^{P+1}$. For $K>0$ let $A$ be the set of all $z$ with $|z|\le K$ and $p(z)\le K$, and let $p_A$ be $p$ restricted to $A$ and divided by its mass $p(A)\le1$. The pool will have the form
+\begin{equation}
+Q=(1-\delta)Q_0+\delta G .
+\label{eq:s-uni1}
+\end{equation}
+\emph{Outside $A$.} Since $Q\ge\delta G$,
+\begin{equation}
+\int_{A^c}p\log\frac pQ\ \le\ \int_{A^c}p\,\bigl|\log p-\log\delta-\log G\bigr| .
+\label{eq:s-uni2}
+\end{equation}
+The function on the right is integrable, because $p$ has finite entropy and finite variance and $\log G$ is quadratic. The integral therefore tends to zero as $K\to\infty$, whatever $Q_0$ is. Fix $K$ so large that it is at most $\delta$.
+
+\emph{Inside $A$.} First let $Q_0=p_A*N(0,\sigma^2I)$, a Gaussian blur of $p_A$. On $A$ the ratio $p/Q$ is at most $K/(\delta\min_{|z|\le K}G(z))$, so its logarithm is bounded from above for all $\sigma$. As $\sigma\to0$, $Q_0$ converges to $p_A\ge p$ almost everywhere on $A$. Fatou's lemma gives
+\begin{equation}
+\limsup_{\sigma\to0}\int_Ap\log\frac pQ\ \le\ \log\frac1{1-\delta} .
+\label{eq:s-uni3}
+\end{equation}
+Fix $\sigma$ so small that the integral is at most $\log\frac1{1-\delta}+\delta$. Now split the ball $|z|\le K$ into finitely many small cells and move the mass that $p_A$ gives to each cell to one point of the cell. The blur of the resulting point masses is a pool of finitely many Gaussian worlds. It converges to $Q_0$ uniformly as the cells shrink, and $Q\ge\delta G$ keeps $\log Q$ bounded on $A$, so the integral changes by less than $\delta$ when the cells are small enough. In total, $J(Q)\le\log\frac1{1-\delta}+3\delta$, which is below $\epsilon$ when $\delta$ is small.
+\end{proof}
+
+The worlds in this proof are as simple as possible: within every world, the readings and the target are independent. The constant $\lambda$ of Theorem~\ref{thm:s-few} equals one for such pools. Its value thus depends on how a density is written, with many simple worlds or with a few worlds that have shared factors, and not only on the law of the data. Shared factors are not needed for the statement, but they keep the number of worlds small.
+
+\begin{corollary}[Networks that write pools are universal]\label{cor:s-universal}
+Let the windows $W$ lie in a compact set, and let $p_W$ be the law of a new instant given the window $W$. Let every $p_W$ have finite variance and finite entropy, and let $\mathrm{KL}(p_W\,\|\,Q)$ depend continuously on $W$ for every pool $Q$ of finitely many Gaussian worlds. Then, for every $\epsilon>0$, there are finitely many Gaussian worlds and continuous weights $\omega_c(W)>0$ such that the pool with these worlds and weights has $J\le\epsilon$ for every window. Every class of networks that approximates continuous functions uniformly on the compact set, followed by a softmax, therefore contains a network with $\max_SR_S\le\epsilon$ for every window.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:s-universal} and continuity, every window has a pool that satisfies $J<\epsilon/2$ on a neighbourhood of this window. Finitely many of these neighbourhoods cover the compact set. Let $Q_1,\dots,Q_K$ be their pools and $\varphi_1,\dots,\varphi_K$ a continuous partition of unity for the cover. The pool $\sum_k\varphi_k(W)Q_k$ has continuous weights, and because the divergence is convex in its second argument, its joint excess loss is below $\epsilon/2$ for every $W$. Mixing the weights with equal weights, with a share $\eta$ of the latter, makes them positive and adds at most $\log\frac1{1-\eta}$ to the loss. The logarithms of the weights are then continuous, and an error of at most $\eta$ in them changes the logarithm of each weight after the softmax by at most $2\eta$. The total is below $\epsilon$ when $\eta$ is small.
+\end{proof}
+
+Theorem~\ref{thm:s-floor} and this corollary separate two kinds of networks. For networks with one vote per sensor, the smallest possible error is positive as soon as two sensors interact, and it does not depend on the size of the network. For networks that write a pool of worlds, it tends to zero under all $2^P$ patterns at once. The corollary says that such networks exist. How close a network of a given size comes to them after training is an empirical question.
+
+\paragraph{Attention that can lose a sensor.} Take one world per calibration row $i$, centred at the stored readings $x_{ij}$ and the stored target $y_i$, with a separate scale $\tau_{ij}$ for every cell and target variance $s_i^2$. Then equations~\eqref{eq:s-gate1} and~\eqref{eq:s-gate2} become
+\begin{equation}
+Q(y\mid x_S)=\sum_{i=1}^{n}a_i(x_S)\,N(y;y_i,s_i^2) ,
+\label{eq:s-att1}
+\end{equation}
+\begin{equation}
+a_i(x_S)=\operatorname*{softmax}_{i}\left(\log\omega_i-\sum_{j\in S}\left[\frac{(x_j-x_{ij})^2}{2\tau_{ij}^2}+\log\tau_{ij}\right]\right) .
+\label{eq:s-att2}
+\end{equation}
+This is an attention layer: the query is the vector of surviving readings, the keys are the calibration rows, the values are the stored targets, and the score is a sum of one term per sensor. Losing sensor $j$ removes the $j$-th term and changes nothing else, and the result is still the exact conditional of one density. The logarithm of $\tau_{ij}$ must be kept in the score. Without it, the removal of a sensor would no longer be exact.

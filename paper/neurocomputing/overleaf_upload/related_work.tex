@@ -1,0 +1,76 @@
+\section{Related work}
+\label{sec:related}
+
+\subsection{Virtual sensing, kriging and imputation}
+\label{sec:rel-kriging}
+
+Spatial kriging predicts unobserved locations from observed ones, and graph neural networks have made it inductive.
+IGNNK is trained on the history of a network and transfers to unseen nodes~\citep{wu2021ignnk}, multivariate series
+are imputed by GRIN with a graph recurrent model~\citep{cini2022grin}, and graph neural processes extrapolate in space
+and time with uncertainty~\citep{hu2023stgnp}. Time series imputation networks such as BRITS~\citep{cao2018brits},
+SAITS~\citep{du2023saits} and the diffusion model CSDI~\citep{tashiro2021csdi} fill gaps from the temporal context of
+a long record. In all of these methods, a model of one network is learned from its history. The proposed models are
+also fine tuned once on the history of each network, but the setting then differs in two ways. A deployment, meaning a
+new window or a new target sensor, provides only a short labelled record of 48 rows, and the model must adapt to it in
+context, without retraining, while the relation between sensors drifts. An IGNNK-style kriging model, trained on the
+history of each network and recalibrated on each support, is included as the representative of this family.
+
+\subsection{Calibration and fusion with correlated measurements}
+\label{sec:rel-fusion}
+
+In field calibration, the relation between sensor responses and a reference is learned under the conditions of
+use~\citep{devito2008airquality,zimmerman2018calibration}, and this relation is changed over time by
+drift~\citep{vergara2012drift}. Correlated errors are a classical concern in distributed estimation. Estimates whose
+correlation is unknown are fused by covariance intersection~\citep{julier1997ci}, and fusion under unknown correlations
+in measurement noise is learned by IFNet and DIFNet~\citep{wang2025ifnet,dong2025difnet}. Learned components are
+combined with filtering for partially known dynamics in KalmanNet~\citep{revach2022kalmannet}. These works establish
+that fusion must respect dependence. The episodic version of the problem is addressed here: sensor responses are
+inferred from a labelled support, and the query is an arbitrary subset of readings taken at the same time.
+
+\subsection{Products of experts and learned inference}
+\label{sec:rel-poe}
+
+A product of experts multiplies factors~\citep{hinton2002poe}, and leaving a factor out is a standard way to handle an
+absent modality in multimodal models~\citep{wu2018mvae,ma2021smil}. The factors are tempered in generalized products
+of experts~\citep{cao2014gpoe} and in power expectation propagation~\citep{minka2004power}. In expectation
+propagation, each factor is refined against a cavity formed by the other factors~\citep{minka2001ep}, and these updates
+are amortized by learned message operators~\citep{heess2013learning,eslami2014just,jitkrittum2015kernel}. A nonlinear
+response is approximated by a local linear Gaussian measurement in posterior
+linearization~\citep{deisenroth2012ep,garciafernandez2015plf}, and a fixed sequence of inference steps is turned into a
+trainable network by algorithm unrolling~\citep{gregor2010lista,monga2021unrolling}. The site representation and the
+local linearization of UPT are borrowed from this line of work, but its corrections are read from transformer tokens
+that see the whole support and query. The present theory specifies the state on which the factors must live when
+noise is shared, an issue that is left open in the multimodal literature.
+
+\subsection{Prediction with incomplete inputs}
+\label{sec:rel-missing}
+
+Whether missingness can be ignored depends on the observation process~\citep{rubin1976inference,little2019statistical},
+and supervised prediction with missing inputs has its own consistency requirements~\citep{josse2019consistency}. In
+NeuMiss, a network is derived from the Gaussian predictor with missing inputs~\citep{lemorvan2020neumiss}, in line with
+the view that the statistics of the problem should shape the architecture. NeuMiss is trained for one dataset with
+fixed feature identities, whereas UPT is trained across tasks and calibrates each sensor from the current support.
+
+\subsection{Neural processes and prior-fitted networks}
+\label{sec:rel-np}
+
+Conditional and attentive neural processes predict from a context set~\citep{garnelo2018cnp,kim2019anp}, building on
+set encoders such as DeepSets and the Set Transformer~\citep{zaheer2017deepsets,lee2019settransformer}. In transformer
+neural processes such as TNP-D, the context is attended over with a transformer~\citep{nguyen2022tnp}. Prior-fitted
+networks are transformers trained on tasks drawn from a prior so that one forward pass approximates Bayesian
+prediction~\citep{muller2022pfn}. This approach was brought to tabular data by TabPFN~\citep{hollmann2023tabpfn}, TabPFN
+v2 became a strong general regressor and classifier~\citep{hollmann2025tabpfnv2}, in-context learning for tables was
+scaled by TabICL~\citep{qu2025tabicl}, and TabPFN-3.5 is the newest member of the family~\citep{jaeger2026tabpfn35}.
+Missing inputs are handled implicitly by these models. UPT adds an explicit anchor that handles them exactly under its
+linear Gaussian model, learns context-dependent corrections on top, and can be attached to any of these models through
+the linear pool.
+
+\subsection{Opinion pools and stacking}
+\label{sec:rel-pool}
+
+In the axiomatic theory of opinion pools, the linear pool is characterized as the rule that commutes with
+marginalization~\citep{mcconway1981marginalization}, and the logarithmic pool as the rule that commutes with Bayesian
+updating~\citep{genest1984characterization}. In stacking, mixture weights are chosen by held-out predictive
+performance~\citep{yao2018stacking}. Here the linear pool is used both inside UPT and between UPT and a pretrained
+model, its weight is chosen by stacking on a cross fit of the support of each episode, and the design of that cross fit
+is shown to matter when the two models learn at different rates.

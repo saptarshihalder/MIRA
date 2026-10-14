@@ -1,0 +1,136 @@
+%% Universal Pool Transformers: manuscript for Neurocomputing (regular article).
+%% Elsevier CAS double-column layout with local warning fixes.
+%% Every result number comes from the generated macros and tables in generated/, which are produced from the
+%% preregistered result files in data/ (see README.md).
+\documentclass[a4paper,fleqn]{cas-dc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\hypersetup{hypertexnames=false}
+
+%% Float placement: let tables and figures share pages with text instead of forming pages of their own.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{6}
+
+\newtheorem{proposition}{Proposition}
+\newdefinition{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\NLL}{\mathrm{NLL}}
+\newcommand{\pool}{\,\oplus\,}
+%% Short note set below a table, so that table captions stay short.
+\newcommand{\tabnote}[1]{\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright #1\end{minipage}}
+%% Lists labelled (a), (b), ...
+\newenvironment{alphlist}{\begin{enumerate}[(a)]}{\end{enumerate}}
+
+\input{generated/numbers_auto}
+\input{generated/numbers_pool}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\let\printorcid\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Universal Pool Transformers}
+\shortauthors{S. Halder et al.}
+
+\title[mode=title]{Universal Pool Transformers: Lifted Gaussian Sites for Virtual Sensing When Sensors Fail}
+
+\author[1]{Saptarshi Halder}
+\author[2]{Poulami Das}
+\cormark[1]
+\author[3]{Avishek Ray}
+
+\affiliation[1]{organization={Department of Data Science, Indian Institute of Science Education and Research},
+            city={Bhopal},
+            country={India}}
+\affiliation[2]{organization={Department of Computer Engineering, NMIMS Mukesh Patel School of Technology Management
+            and Engineering},
+            city={Mumbai},
+            country={India}}
+\affiliation[3]{organization={Department of Electronics and Telecommunication Engineering, K.C. College of Engineering
+            and Management Studies and Research},
+            city={Thane},
+            country={India}}
+
+\cortext[1]{Corresponding author}
+
+\begin{abstract}
+Virtual sensing predicts the reading of a target sensor from the readings of its neighbours. Each deployment has a
+short labelled record, neighbouring sensors share noise, and inputs fail in unseen combinations. This work identifies
+the predictors that handle arbitrary missing inputs by construction. It is proved that products of Gaussian factors,
+one per sensor and called sites, are the universal construction for missing inputs, that sites on the target alone
+fail under shared noise, and that sites lifted to a joint target and nuisance state are exact under factor structured
+noise. In the proposed Universal Pool Transformer (UPT), the query tokens parameterize lifted sites, and the resulting
+posterior is joined with an unconstrained predictive head by a linear opinion pool. On every query, the pool loses at
+most the logarithm of the weight of a component against that component, and at initialization UPT is never more than
+0.0182 nats worse than a closed form factor analysis posterior. The same pool attaches UPT to tabular foundation
+models, with a weight set per episode by a learning curve aware cross fit of its labelled rows. Across thirteen
+preregistered protocols on thirteen sensor networks from five domains, a lower negative log likelihood than that of an
+equally sized plain transformer is obtained by UPT on twelve networks, and TNP-D and calibrated deep kriging are
+outperformed in preregistered tests on nine networks. When UPT is attached to TabPFN v2, the log likelihood on four
+networks recorded in 2026 is improved by 0.17 to 0.60 nats as inputs fail, and the much stronger TabPFN-3.5 is also
+improved, including on 2,327 tasks recorded after its release. All outcomes are reported, including failures.
+\end{abstract}
+
+%% Highlights are submitted as a separate file (highlights.txt), so they are not typeset here.
+
+\begin{keywords}
+Transformer \sep In context learning \sep Missing data \sep Virtual sensing \sep Opinion pooling \sep
+Probabilistic prediction \sep Sensor networks
+\end{keywords}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem}
+\input{sections/theory}
+\input{sections/model}
+\input{sections/pretrained}
+\input{sections/protocol}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\FloatBarrier
+%% References are numbered in the order of first citation (cas-model2-names with sorting removed).
+\bibliographystyle{cas-model2-names-unsrt}
+\begingroup
+\hbadness=1500
+\bibliography{references}
+\endgroup
+
+\section*{CRediT authorship contribution statement}
+To be completed by the authors.
+
+\section*{Declaration of competing interest}
+To be completed by the authors.
+
+\section*{Declaration of generative AI and AI assisted technologies in the manuscript preparation process}
+During the preparation of this manuscript, the authors used AI-assisted generative tools solely for grammar and clarity. The authors reviewed and edited the content as necessary and assume full responsibility for the content of the published article.
+
+\section*{Data and code availability}
+The data and code will be made available later. This includes the code, the preregistered protocols with their
+commit history, the result files, the data download scripts and the content digests of every data snapshot. The sensor
+data come from the Deutscher Wetterdienst, the UK Department for Environment, Food and Rural Affairs, the U.S.\
+Geological Survey and published benchmark releases.
+
+\section*{Acknowledgements}
+To be completed by the authors.
+
+\end{document}

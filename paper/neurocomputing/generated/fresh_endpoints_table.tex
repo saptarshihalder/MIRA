@@ -1,0 +1,31 @@
+\begin{table*}[t]\centering\small
+\caption{\label{tab:fresh}Main preregistered endpoints of protocols v10 to v17.}
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llccc}
+\toprule
+Protocol & Comparison & All inputs & 3 dropped & 6 dropped \\
+\midrule
+v10 & UPT-SF alone vs TabPFN v2 & $-0.753\pm0.174$ $\times$ & $-0.631\pm0.182$ $\times$ & $-0.206\pm0.236$ $\times$ \\
+v11 & pool vs TabPFN v2 & $+0.171\pm0.029$ \checkmark & $+0.245\pm0.046$ \checkmark & $+0.604\pm0.115$ \checkmark \\
+v11 & pool vs UPT-SF alone & $+0.910\pm0.150$ \checkmark & n/a & n/a \\
+v12 & pool vs PFN-L$\oplus$TabPFN v2 & $+0.125\pm0.040$ \checkmark & $+0.120\pm0.041$ \checkmark & $+0.085\pm0.032$ \checkmark \\
+v12 & pool vs FA$\oplus$TabPFN v2 & $+0.097\pm0.019$ \checkmark & $+0.115\pm0.016$ \checkmark & $+0.117\pm0.014$ \checkmark \\
+v13 & pool vs TabPFN-3.5 & $+0.042\pm0.015$ \checkmark & $+0.026\pm0.012$ \checkmark & $+0.025\pm0.014$ \checkmark \\
+v13 & pool vs UPT-SF alone & $+1.327\pm0.200$ \checkmark & n/a & n/a \\
+v14 & logarithmic pool vs TabPFN-3.5 & $+0.007\pm0.020$ $\times$ & $-0.011\pm0.050$ $\times$ & $+0.012\pm0.034$ $\times$ \\
+v14$^\dagger$ & logarithmic pool vs linear pool & $-0.035\pm0.015$ $\times$ & $-0.036\pm0.048$ $\times$ & $-0.013\pm0.031$ $\times$ \\
+v15 & final pool vs TabPFN-3.5 & $+0.055\pm0.015$ \checkmark & $+0.040\pm0.012$ \checkmark & $+0.040\pm0.014$ \checkmark \\
+v15 & noninferior on every network & 4 of 4 \checkmark & 3 of 4 $\times$ & 2 of 4 $\times$ \\
+v16 & final pool vs TabPFN-3.5, new tasks & $+0.034\pm0.027$ \checkmark & $+0.023\pm0.023$ $\times$ & $+0.022\pm0.026$ $\times$ \\
+v17 & the same, seven networks (97.5\%) & $+0.031\pm0.020$ \checkmark & $+0.020\pm0.017$ \checkmark & $+0.017\pm0.019$ $\times$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\tabnote{NLL gain in nats of the first model over the second, with the half width of its paired interval clustered by
+network and window (95\%; 97.5\% for v17). \checkmark: gain at least 0.01 and lower bound above zero. Pool: UPT-SF
+attached to TabPFN v2 (v11, v12) or to TabPFN-3.5 (v13 to v17); the final pool uses four folds, the grid $G_1$ and a
+seed-density mixture. $^\dagger$: secondary comparison. Noninferiority: networks on which the pool is never worse than
+TabPFN-3.5 by more than 0.005 nats. n/a: not preregistered. The v16 three-dropped lower bound is slightly negative
+before rounding.}
+\end{table*}

@@ -1,0 +1,7 @@
+Highlights (Neurocomputing asks for these as a separate editable file at submission; each is at most 85 characters)
+
+- Products of sensor sites characterize additive evidence for missing inputs
+- Lifted target-nuisance sites fuse sensors with shared noise exactly
+- UPT starts from the exact lifted-site posterior and learns corrections in context
+- A loss-bounded linear pool attaches UPT to pretrained probabilistic predictors
+- Thirteen preregistered protocols on thirteen sensor networks from five domains

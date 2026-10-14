@@ -1,0 +1,80 @@
+% Supplementary Notes 7 and 8: conditioning and network.
+\section{Conditioning a world on the surviving readings}\label{sn:conditioning}
+
+\paragraph{Derivation.} Drop the index of the world. The readings of the working sensors follow $x_S=\mu_S+A_Sf+\Psi_S^{1/2}\eta$, where $A_S$ stacks the loadings $a_j^\top$ of the working sensors, $\Psi_S$ is the diagonal matrix of their variances $\psi_j$, and $f\sim N(0,I_R)$. By Bayes' rule for Gaussian densities, the posterior of $f$ given $x_S$ is Gaussian with precision matrix and mean
+\begin{equation}
+A=I_R+A_S^\top\Psi_S^{-1}A_S=I_R+\sum_{j\in S}\frac{a_ja_j^\top}{\psi_j} ,
+\label{eq:s-precision}
+\end{equation}
+\begin{equation}
+\mathbb{E}[f\mid x_S]=A^{-1}h ,\qquad h=\sum_{j\in S}\frac{x_j-\mu_j}{\psi_j}\,a_j .
+\label{eq:s-mean}
+\end{equation}
+The target is $y=m+b^\top f+s\,\eta_0$, which gives the mean $m+b^\top A^{-1}h$ and the variance $s^2+b^\top A^{-1}b$. For the evidence, the matrix determinant lemma and the Woodbury identity give
+\begin{equation}
+\log\det\bigl(A_SA_S^\top+\Psi_S\bigr)=\log\det A+\sum_{j\in S}\log\psi_j ,
+\label{eq:s-det}
+\end{equation}
+\begin{equation}
+(x_S-\mu_S)^\top\bigl(A_SA_S^\top+\Psi_S\bigr)^{-1}(x_S-\mu_S)=\sum_{j\in S}\frac{(x_j-\mu_j)^2}{\psi_j}-h^\top A^{-1}h .
+\label{eq:s-quad}
+\end{equation}
+Inserting both into the Gaussian density of $x_S$ gives the evidence in the Methods. Only one matrix of size $R\times R$ has to be factorized per world, with $R=5$ or $R=8$, whatever the number of sensors is.
+
+\paragraph{One sensor, one term.} The three sums over $S$ in the Methods are the only place where the readings enter. Removing sensor $j$ removes its matrix, its vector and its number. This is the same operation as integrating the density over $x_j$, which is why the answers under different failure patterns agree with each other.
+
+\paragraph{Three sizes.} In size $\kappa\in\{1,2,4\}$, all standard deviations of a world are multiplied by $\kappa$. The matrix $A$ and the mean of the prediction do not depend on $\kappa$, and the variance becomes $\kappa^2(s^2+b^\top A^{-1}b)$. With the squared distance $\Delta$ of the readings, which is the right-hand side of equation~\eqref{eq:s-quad}, the evidence of size $\kappa$ is
+\begin{equation}
+\log Q_\kappa(x_S)=-\frac12\left(\frac{\Delta}{\kappa^2}+\log\det A+\sum_{j\in S}\log\bigl(2\pi\kappa^2\psi_j\bigr)\right) .
+\label{eq:s-kappa}
+\end{equation}
+One factorization therefore serves all three sizes. The network writes a share for every size of every world, and the weight $\omega_c$ in Bayes' rule is the product of the weight of the world and the share of the size.
+
+\paragraph{Two scales of target noise.} In size $\kappa$, the target noise has variance $\kappa^2s^2$ with probability $1-\epsilon$ and $\kappa^2s^2+\tau^2$ with probability $\epsilon$. The scale is independent of the readings, so it does not enter the evidence. A world in one size therefore adds two Gaussian components to the prediction, with weights $\pi(1-\epsilon)$ and $\pi\epsilon$.
+
+\paragraph{Broad share.} The prediction gives $0.35\%$, $0.10\%$ and $0.05\%$ of its mass to Gaussian densities centred at the calibration mean with $3$, $30$ and $300$ calibration standard deviations. Let $B(y)$ be this broad density with total share $\beta=0.005$. The density $(1-\beta)Q(y,x)+B(y)\,Q(x)$ is a joint density, its readings have the law $Q(x)$, and its conditionals are $(1-\beta)Q(y\mid x_S)+B(y)$ for every $S$. The broad share therefore does not disturb the consistency of the answers.
+
+\paragraph{Reporting steps.} An instrument reports $y$ when the quantity lies in an interval around $y$, the reporting step. The probability of a step under a Gaussian component is a difference of two values of the normal distribution function. Grouping values into steps is a processing of the data, and an excess loss cannot grow when both densities are processed in the same way. The excess loss at the reporting steps under any failure pattern is therefore at most the excess loss $R_S$ of the density, and the bounds of Theorems~\ref{thm:s-one} and~\ref{thm:s-few} cover it.
+
+\paragraph{Tests.} The formulas were compared with direct conditioning of the full covariance matrices for random worlds and random failure patterns. The largest relative error of the means, variances and evidences was below $2\times10^{-12}$. In a second test, the prediction after the removal of a sensor was compared with a numerical integration of the joint density over the reading of that sensor. The two agree to all printed digits, and the ratio of the evidences was $1+5\times10^{-12}$. The networks are trained and used in single precision. @@single_text@@
+
+\section{Details of the network}\label{sn:network}
+
+\paragraph{Closed-form model.} The calibration table is incomplete. A joint Gaussian density of the target and the readings is fitted to it with eight steps of expectation--maximization\cite{dempster1977em,little2019statistical}. The covariance of the readings that remains after the target is accounted for is then split into two shared factors and independent noise by iterated principal factor analysis\cite{anderson1956statistical}. The result is one world with loadings on the target and on two further factors. It provides the features of the cells and the starting point of the global and value worlds, and it is also the classical Gaussian model of the comparisons.
+
+\paragraph{Features of a cell.} The token of cell $(i,j)$ is computed from six numbers: the standardized reading (zero if missing); an indicator of presence; the value that the closed-form model reconstructs for the cell from the target value and the readings of the row; the standardized difference between the two, clipped at six standard deviations; the logarithm of the distance to the nearest reading of the same sensor in another row; and the logarithm of the scatter of the sensor among the rows that are closest to row $i$. The token of a target cell uses the target value, its prediction from the readings of the row, their standardized difference, the logarithm of the predicted standard deviation, and the same two logarithms for the target. Four further numbers describe each column, such as the share of its variance that the target explains and the share of present cells.
+
+\paragraph{Attention with distances.} In the attention along column $j$, the score of rows $i$ and $k$ is the usual inner product plus a learned linear function of five numbers: the logarithms of the distance between the two readings in this column, of the distance between the two target values and of the root mean square distance over the whole rows, an indicator that both readings are present, and an indicator that they are equal. Every head has its own coefficients. At the start of training, three of the four heads favour rows by the inverse of their distance in the column, in the target and over the whole row, and the fourth head uses the content alone.
+
+\paragraph{Worlds.} Supplementary Table~\ref{tab:s-worlds} lists what each kind of world starts from. Five factors are common to all worlds: the target, the two factors of the closed-form model and two factors whose loadings the network writes freely. The network changes means, loadings, noise variances and shares through bounded functions, so no parameter can leave a fixed range around its starting point. Log weights are free. Missing cells of a row are filled in with the closed-form model and receive a larger variance. The smallest standard deviations are $10^{-2}$ for the readings and $10^{-3}$ for the target, in units of the calibration standard deviation.
+
+\begin{table}[ht]
+\caption{\label{tab:s-worlds}The four kinds of worlds.}
+\centering\small
+\begin{tabular}{@{}lllp{0.5\textwidth}l@{}}
+\toprule
+Kind & Number & Factors & Starting point & Share \\
+\midrule
+Global & 2 & 5 & closed-form model & 0.43 \\
+Local & 48 & 8 & readings and target of row $i$; noise limited by the scatter of nearby rows & 0.30 \\
+Repeat & 48 & 5 & readings and target of row $i$; small noise & 0.13 \\
+Value & 48 & 5 & target of row $i$; readings from the closed-form model given that value & 0.13 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Share is the total weight of the kind at the start of training. All sizes start with shares of $0.6$, $0.3$ and $0.1$.
+\end{minipage}
+\end{table}
+
+\paragraph{Paths of the local worlds.} Let $z_i=(x_i,y_i)$ be calibration row $i$ with missing readings filled in, and let $d_{ik}^2$ be the mean squared difference of rows $i$ and $k$ over the cells present in both, divided by its value for the third nearest row. The network computes the weights
+\begin{equation}
+\alpha_{ik}=\frac{\exp\bigl(-\tfrac12\rho_id_{ik}^2+u_i^\top v_k\bigr)}{\sum_{l\ne i}\exp\bigl(-\tfrac12\rho_id_{il}^2+u_i^\top v_l\bigr)} ,
+\label{eq:s-path}
+\end{equation}
+where the number $\rho_i>0$ and the vectors $u_i$ and $v_k$ are functions of the row tokens. The three rows with the largest weights are selected. If row $k$ is one of them, the local world of row $i$ receives a factor with the loadings $\sqrt{\alpha_{ik}}\,t_{ik}\,(z_k-z_i)$, where $t_{ik}>0$ is written by the network. Along this factor the state moves on the straight line through two states that were observed. This describes curved and branching relations between sensors, for example the rising and falling limbs of a flood, which a small number of common factors cannot express. In each coordinate, the noise variance of the local world starts from the smooth minimum of two values, the noise variance of the closed-form model and one tenth of the scatter $\sum_k\alpha_{ik}(z_k-z_i)^2$ of the nearby rows.
+
+\paragraph{Symmetry.} The blocks treat rows and columns as sets, and the features do not contain the position of a row or the identity of a sensor. Permuting the calibration rows or the sensors permutes the worlds or their coordinates and leaves the density unchanged.
+
+\paragraph{Matched transformer.} The query rows are added to the table as further rows. They attend to the calibration rows but not to each other, so every query is answered independently. The target cell of a query contains the closed-form prediction and its standard deviation, and the distances to the calibration rows use the closed-form prediction in place of the unknown target value. The final token of this cell is mapped to eight Gaussian components around the closed-form prediction and, by an attention layer, to the weights of the calibration rows. Each calibration row offers its target value with a small and with a large noise. The broad share is the same as in UPT.

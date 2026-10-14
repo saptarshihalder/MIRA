@@ -1,0 +1,315 @@
+\section{The Universal Pool Transformer}
+\label{sec:model}
+
+In UPT, the theory of Section~\ref{sec:theory} is turned into a single network (Figure~\ref{fig:architecture}). Every
+cell of the support and of the query is read by a transformer. Its tokens drive three heads: a lifted site head on the
+observed query cells, and a free head and a gate on the target token of the query. The lifted sites are fused exactly
+by Eqs.~\eqref{eq:fused-prec}--\eqref{eq:product}, and the output is the linear pool of Eq.~\eqref{eq:linpool}. The
+steps of one prediction are summarized in Algorithm~\ref{alg:upt}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/upt_architecture.pdf}
+\caption{\label{fig:architecture}The Universal Pool Transformer. (a) The support and the query are read as a grid of
+cells; grey cells are missing. (b) A cell token transformer alternates attention across the cells of a row and across
+the rows of a column, and query rows attend only to support rows. (c) Each observed query cell emits a correction to
+its site, while the target token of the query emits a free predictive and a gate. (d) A factor analysis anchor fitted
+on the incomplete support supplies the initial sites. (e) The corrected lifted sites are fused exactly by adding
+natural parameters, so a missing sensor contributes nothing. (f) The output is the linear opinion pool of the lifted
+site posterior and the free predictive. The cells, the query and the densities are illustrative.}
+\end{figure*}
+
+\subsection{Cell tokens and backbone}
+\label{sec:backbone}
+
+Every cell of the episode, in row $i$ and column $j$, becomes a token, in the style of
+TabPFN~\citep{hollmann2025tabpfnv2}. An observed cell carries an embedding of its standardized value, and a missing
+cell carries a learned \emph{missing} embedding. A random feature embedding is added to every cell of a column, so that
+the columns can be told apart without tying the network to a fixed order of sensors. The target column holds the
+standardized support targets, and in the query rows it holds a learned query embedding. Two kinds of attention
+alternate in the backbone: attention across the cells of a row, through which a sensor sees the other sensors observed
+at the same time, and attention across the rows of a column, through which it sees its own calibration record. Query
+rows attend only to support rows, so queries never influence each other.
+
+\subsection{The support anchor}
+\label{sec:anchor}
+
+Before the network runs, a closed form model is fitted to the incomplete support. The joint Gaussian of inputs and
+target is estimated by expectation maximization (EM) with missing entries~\citep{dempster1977em}, and it is turned into
+the measurement model of Eqs.~\eqref{eq:prior-y}--\eqref{eq:noise} with one nuisance dimension by a supervised factor
+analysis~\citep{rubin1982em}. For each sensor this gives a mean $\mu_{x,j}$, a target slope $A_j$, a nuisance loading
+$D_j$ and a noise variance $\psi^0_j$, together with the prior mean $\mu_y$ and variance $v_y$ of the target. The
+anchor is thus
+\begin{equation}
+  x_j=\mu_{x,j}+A_j(y-\mu_y)+D_jh+e_j,
+  \label{eq:anchor}
+\end{equation}
+which is Eq.~\eqref{eq:measurement} with $w_j=(A_j,D_j)$ and offset
+\begin{equation}
+  c_j=\mu_{x,j}-A_j\mu_y ,
+  \label{eq:anchor-offset}
+\end{equation}
+and its prior has natural parameters
+\begin{align}
+  \Lambda_0&=\mathrm{diag}(1/v_y,I_K), \label{eq:anchor-prec}\\
+  \eta_0&=(\mu_y/v_y,0). \label{eq:anchor-shift}
+\end{align}
+The inputs are standardized per episode by the mean and standard deviation of their observed support values, with a
+floor of 0.1 on the standard deviation and missing entries set to zero. EM starts from the observed moments and runs
+eight iterations with a ridge of $10^{-4}$ on the joint covariance. The slopes are
+\begin{equation}
+  A_j=\mathrm{Cov}(x_j,y)/\mathrm{Var}(y),
+  \label{eq:slope}
+\end{equation}
+and $D$ and $\psi^0$ are obtained from 40 principal factor iterations on the residual covariance of the inputs, with
+$\psi^0_j\geq10^{-3}$, which rules out improper solutions with zero or negative noise. A sensor that is never observed
+in the support has no covariance with the others, so its anchor loadings are close to zero and its site carries almost
+no information. By Proposition~\ref{prop:exact}, an exact posterior for every mask under its own model is already
+given by this anchor. It is referred to as the FA Gaussian and is also used as a baseline.
+
+\subsection{Three heads}
+\label{sec:heads}
+
+\subsubsection{Lifted site head}
+\label{sec:site-head}
+
+The token of each observed query cell $j$ is mapped by a linear layer to four numbers
+$(\delta^{\rm off}_j,\delta^{\rm slope}_j,\delta^{D}_j,s_j)$ that correct the anchor site of that sensor. The corrected
+site is a local linearization of the response of the sensor around the anchor posterior mean
+\begin{equation}
+  \hat y=\mathbb{E}_{\rm FA}[y\mid x_S],
+  \label{eq:linpoint}
+\end{equation}
+namely
+\begin{align}
+ w_j&=\big(A_j+\delta^{\rm slope}_j,\ D_j+\delta^{D}_j\big), \label{eq:corrected}\\
+ \psi_j&=\psi^0_j\,e^{4\tanh(s_j/4)}, \label{eq:corrected-psi}\\
+ o_j&=x_j-\mu_{x,j}-A_j(\hat y-\mu_y)-\delta^{\rm off}_j+w_{j1}\hat y ,
+ \label{eq:corrected-o}
+\end{align}
+where $w_{j1}=A_j+\delta^{\rm slope}_j$ is the first component of $w_j$, and the site enters Eqs.~\eqref{eq:site} and~\eqref{eq:site-eta} with $x_j-c_j$ replaced by the pseudo reading $o_j$.
+The terms in $A_j\hat y$ cancel, so that
+\begin{equation}
+  o_j=x_j-\mu_{x,j}+A_j\mu_y-\delta^{\rm off}_j+\delta^{\rm slope}_j\hat y ,
+  \label{eq:pseudo}
+\end{equation}
+and with zero corrections $o_j$ is exactly $x_j-c_j$. The linearization point $\hat y$ is computed in closed form by
+fusing the uncorrected anchor sites of the observed set $S$; it changes from query to query and is treated as a
+constant during training. The anchor enters only through Eqs.~\eqref{eq:linpoint}--\eqref{eq:corrected-o}, and none of
+its quantities is an input to the cell tokens. The noise correction keeps $e^{-4}\psi^0_j<\psi_j<e^4\psi^0_j$, which
+bounds the change in noise variance, while the learned loadings remain unconstrained. A missing query cell produces no
+site at all, whatever its token contains. The fused sites give the lifted posterior $q(z\mid x_S)$ of
+Eq.~\eqref{eq:product} and its target marginal $p_{\rm site}(y)$.
+
+\subsubsection{Guarantees after training}
+\label{sec:after-training}
+
+The whole prediction is independent of the stored value of a missing cell. At the input, the value of a missing cell
+is set to zero and its token is the learned missing embedding plus the column embedding, so the stored value never
+reaches the network. At the output, a missing cell contributes no site. Missing cells are not masked out of attention:
+their tokens take part in row attention as keys and values, so that the network is informed of which inputs are
+missing, as is needed to correct the other sites. In column attention, keys and values come from the support rows only.
+As a consequence, the corrections of an observed sensor can depend on which other sensors are observed. For a given
+query the fusion is still exactly additive, and a missing sensor still contributes nothing, but the trained map from
+masks to posteriors need not satisfy the additivity of Proposition~\ref{prop:free}, and the learned corrections are not
+bound by the static site restrictions of Propositions~\ref{prop:scalar} and~\ref{prop:rank}. The anchor is the static,
+exactly additive model described by the theory, and context dependent departures from it are learned by the network.
+The guarantee that survives training unchanged is Proposition~\ref{prop:pool}, which holds for the trained network on
+every query. The lifted state has one nuisance dimension, $K=1$, as in the synthetic prior. When several independent
+disturbances act on a network, static sites with $K=1$ cannot be exact by Proposition~\ref{prop:rank}, and the
+remaining shared variation must be absorbed by the context dependent corrections and by the free head. A larger $K$ is
+a direct extension that has not been evaluated on the real networks.
+
+\subsubsection{Free head}
+\label{sec:free-head}
+
+The target token of the query row is mapped to an unconstrained predictive $p_{\rm free}(y)$, a Gaussian or, in the
+final model, a mixture of three Gaussians in the manner of mixture density networks~\citep{bishop1994mdn}. The Gaussian
+head gives two numbers $(\varphi_1,\varphi_2)$, from which the mean and the log variance are
+\begin{align}
+  \mu_{\rm free}&=\bar y+s_y\varphi_1, \label{eq:free-mean}\\
+  \log v_{\rm free}&=b\tanh(\varphi_2/b)+2\log s_y, \label{eq:free-var}
+\end{align}
+where $\bar y$ and $s_y$ are the mean and standard deviation of the support targets and $b$ bounds the log variance. The
+mixture head adds a linear layer with nine outputs $(e_{1k},e_{2k},e_{3k})$, $k=1,2,3$: component $k$ has mean
+$\bar y+s_y(\varphi_1+e_{1k})$, log variance $b\tanh\big((\varphi_2+e_{2k})/b\big)+2\log s_y$ and weight proportional
+to $\exp(e_{3k})$, and the three weights share the mass $1-\pi$. The mixture layer starts with zero weights, zero
+biases for the means and weights, and log variance offsets of $-1.5$, $0$ and $+1.5$, so that it begins as a scale
+mixture around the Gaussian head.
+
+\subsubsection{Gate}
+\label{sec:gate}
+
+The same token gives a gate logit $g$ and the gate
+\begin{equation}
+  \pi=\sigma(g),
+  \label{eq:gate}
+\end{equation}
+where $\sigma(\cdot)$ is the logistic function, and the output of UPT is
+\begin{equation}
+  p_{\rm UPT}(y)=\pi\,p_{\rm site}(y)+(1-\pi)\,p_{\rm free}(y).
+  \label{eq:upt}
+\end{equation}
+By Proposition~\ref{prop:pool}, the network can never be worse than either of its two components by more than
+$-\log\pi$ or $-\log(1-\pi)$ on any query, and the placement of trust is learned by the gate from data. Compared with a
+plain transformer, only $14d+14$ parameters are added by the site head, the gate and the mixture head in the final
+three component model, where $d$ is the embedding width: 1,806 at $d=128$, less than 0.1\% of UPT-SF. A prediction
+costs one forward pass for each draw of the column embeddings.
+
+\subsection{Initialization}
+\label{sec:init}
+
+\begin{proposition}[Initialization]
+\label{prop:init}
+With a zero site head, zero gate weights and gate bias $+4$, the lifted posterior of UPT equals the FA Gaussian, and
+for every query and outcome
+\begin{equation}
+  \NLL_{\rm UPT}\leq\NLL_{\rm FA}-\log\sigma(4)<\NLL_{\rm FA}+0.0182 .
+  \label{eq:init-bound}
+\end{equation}
+\end{proposition}
+
+\noindent\textit{Proof.} With a zero site head, all corrections in Eqs.~\eqref{eq:corrected}--\eqref{eq:corrected-o}
+vanish. Then $w_j=(A_j,D_j)$, $\psi_j=\psi^0_j$ and $o_j=x_j-\mu_{x,j}+A_j\mu_y$, which are the sites of the anchor
+model, so the lifted posterior is the FA Gaussian posterior of the anchor by Proposition~\ref{prop:exact}. With gate
+bias $+4$ and zero gate weights, $\pi=\sigma(4)$ for every query, and Proposition~\ref{prop:pool} gives the bound with
+$-\log\sigma(4)=\log(1+e^{-4})\approx0.01815$. \hfill$\square$
+
+UPT therefore begins training as a statistically sound closed form model, and only corrections supported by the data
+are added. A plain transformer of the same size, by contrast, begins as a random function of its inputs.
+
+\subsection{A target pipeline without fixed scales}
+\label{sec:sf}
+
+Two fixed scales were inherited by the backbone from its synthetic prior: a floor of $0.1$ on the standard deviation
+of the support target and a bound of $\pm5$ on the output log variance. Small absolute ridges were also used in the
+anchor. On targets that vary little within an episode, such as river discharge, the sharpness of the predictive is
+limited by these constants. They are removed in the scale free pipeline (SF). The target of each episode is
+standardized by its support mean $\bar y$ and standard deviation $s_y$ before the anchor is fitted and the network
+runs, the log variance bound is widened to $\pm10$, and predictions are mapped back to raw units.
+
+\begingroup
+\hbadness=10000
+\begin{proposition}[Equivariance to the units of the target]
+\label{prop:sf}
+If every support and query target of an episode is replaced by $y'=\alpha y+\tau$ with $\alpha>0$, and the numerical floor on the
+support standard deviation is inactive in both units, the predictive of UPT with the SF pipeline transforms
+accordingly: the NLL changes by exactly $\log\alpha$, the CRPS is multiplied by $\alpha$ and the squared error by $\alpha^2$.
+\end{proposition}
+\endgroup
+
+\noindent\textit{Proof.} Under $y'=\alpha y+\tau$ the support mean and standard deviation transform as
+$\bar y'=\alpha\bar y+\tau$ and $s_y'=\alpha s_y$, since the numerical floor is inactive in both units. The standardized targets are therefore unchanged.
+The inputs do not depend on the units of the target, so the same standardized predictive $\tilde q$ is produced by the
+network and the refitted anchor. The predictive in raw units is
+\begin{equation}
+  q'(y')=\tilde q\big((y'-\bar y')/s_y'\big)/s_y' ,
+  \label{eq:sf-predictive}
+\end{equation}
+so that $\NLL'=\NLL+\log\alpha$, $\mathrm{CRPS}'=\alpha\,\mathrm{CRPS}$, and the squared error is multiplied by $\alpha^2$.
+\hfill$\square$
+
+This property is checked numerically by the test suite of the repository for $\alpha=10^{-3}$, including the test time
+ensemble described below, to within $2\times10^{-3}$ nats. One corner case remains. When all 48 support targets of an
+episode are identical, the support standard deviation falls to a small numerical floor, $10^{-4}(1+|\bar y|)$, and the
+predictive becomes extremely narrow. The consequences of this case are reported in Section~\ref{sec:res-failures}.
+
+\subsection{Training}
+\label{sec:training}
+
+UPT and the matched PFN, TNP-D and CNP baselines are trained in two stages. Pretraining uses synthetic tasks drawn from
+a one factor model with nonlinear sensor responses,
+\begin{equation}
+  x_j=a_jy+c_j+0.4\sin(f_jy)+d_ju+\sigma_j\epsilon_j,
+  \label{eq:synthetic}
+\end{equation}
+with $P=5$ sensors, independent 20\% missingness per sensor in the support, and query masks that remove at most one
+sensor; the offsets $c_j$, frequencies $f_j$ and noise scales $\sigma_j$ are drawn per task (Section~\ref{sec:impl}). The
+query masks seen in training are therefore far simpler than the masks met at test time, where up to six of eleven
+inputs are removed on top of the natural gaps. In fine tuning, the network is then adapted to each sensor network on
+episodes from its source period, with the same recipe for every model and network (Section~\ref{sec:impl}).
+
+The objective of the final model is
+\begin{equation}
+  \mathcal{L}=\NLL+\mathrm{CRPS}/s_y ,
+  \label{eq:loss}
+\end{equation}
+where the NLL of the pooled predictive is computed stably with a log sum exp over the mixture components, and the
+closed form CRPS of a Gaussian mixture~\citep{grimit2006crps} is divided by the support standard deviation; the CRPS
+term improved calibration on development networks. At prediction time, eight sets of random column embeddings are
+drawn and the eight predictives are pooled with equal weights, the analogue of the eight member ensemble of TabPFN.
+The final configuration, \textbf{UPT-SF}, is UPT-L (embedding width $d=128$, $L=8$ blocks, eight heads, 2.1 million
+parameters) with the SF pipeline, a three component free mixture, the CRPS term and the eight member ensemble. It was
+chosen on development networks by a rule fixed in advance (Section~\ref{sec:protocol}).
+
+\subsection{Computational cost}
+\label{sec:complexity}
+
+Attention across the cells of a row costs $O\big((n+n_q)(P+1)^2d\big)$ per layer, and attention across the rows of a
+column, with queries attending only to the support, costs $O\big((P+1)(n+n_q)\,n\,d\big)$. The lifted fusion adds
+$O\big(|S|(1+K)^2+(1+K)^3\big)$ per query, which is negligible for $K=1$. The cost is linear in the number of queries,
+so a whole episode of 48 queries is answered in one pass. Measured on one CPU thread for the small models of the early
+protocols, 43~ms per task of 480 queries are needed by the plain transformer, 56~ms by the network with lifted sites
+and 38~ms by the closed form anchor. Only the free head and the gate are added by UPT to the network with lifted
+sites. For comparison, about 0.66~s per episode and condition were needed by TabPFN-3.5 with eight estimators on an
+NVIDIA L4 GPU.
+
+\begin{algorithm}[t]
+\caption{UPT prediction for one episode}
+\label{alg:upt}
+\begin{algorithmic}[1]
+\Require support $\D$, query rows with masks, trained UPT
+\State standardize inputs per episode and the target by the support mean and standard deviation (SF)
+\State fit the anchor $(\mu_x,A,D,\psi^0,\mu_y,v_y)$ on the incomplete support by EM and factor analysis
+\State for each query row, compute the anchor posterior mean $\hat y$ from its observed set $S$
+\State build cell tokens; missing cells use the missing embedding
+\State run the backbone (row attention, column attention; queries attend to the support only)
+\For{each query row and each observed query cell $j\in S$}
+  \State read $(\delta^{\rm off}_j,\delta^{\rm slope}_j,\delta^{D}_j,s_j)$ and form the site of
+  Eqs.~\eqref{eq:corrected}--\eqref{eq:corrected-o}
+\EndFor
+\State fuse the sites by Eqs.~\eqref{eq:fused-prec}--\eqref{eq:product} and take the target marginal $p_{\rm site}$
+\State read $p_{\rm free}$ and $\pi$ from the target token
+\State return $\pi\,p_{\rm site}+(1-\pi)\,p_{\rm free}$ in raw units; average over eight embedding draws
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Implementation details}
+\label{sec:impl}
+
+\subsubsection{Architecture}
+The small models of the early protocols use an embedding width of 64, four layers, four attention heads and a feed
+forward width of 128, about 0.2 million parameters. The large models UPT-L and PFN-L use a width of 128, eight layers,
+eight heads and a feed forward width of 512, about 2.1 million parameters. The lifted state has one nuisance dimension.
+
+\subsubsection{Synthetic prior}
+Pretraining tasks draw $P=5$ sensors from the model of Eq.~\eqref{eq:synthetic}. The target $y$, the shared
+disturbance $u$ and the noise terms $\epsilon_j$ are independent standard normal for every row. The parameters of each
+task are drawn once: $a_j$ has a random sign and a magnitude uniform on $[0.6,1.8]$, $c_j\sim\N(0,0.4^2)$, $f_j$ is
+uniform on $[0.5,2.5]$, $d_j\sim\N(0,0.7^2)$ and $\sigma_j$ is uniform on $[0.15,0.8]$. A task has 48 support rows, in which
+every input is missing independently with probability 0.2, and 48 query rows. Each training query either keeps all
+five inputs or drops one of them, the six cases being equally likely.
+
+\subsubsection{Pretraining}
+AdamW with cosine decay is used. Small models are trained for 30,000 steps on 16 tasks of 16 queries with a learning
+rate of $10^{-3}$, and large models for 40,000 steps on 32 tasks of 16 queries with a learning rate of
+$5\times10^{-4}$.
+
+\subsubsection{Fine tuning}
+UPT and the matched PFN, TNP-D and CNP baselines share this recipe on every network: 4,000 episodes from the source
+period, 2,000 AdamW steps with a learning rate of $3\times10^{-4}$ and cosine decay, 64 episodes of 8 queries per step,
+and query masks equal to the natural mask with at most one extra dropped sensor. Each of these models is trained with
+three seeds.
+
+\subsubsection{Objective}
+UPT-SF and UPT$^\ast$ are fine tuned with the objective of Eq.~\eqref{eq:loss}; the earlier models UPT and UPT-L, and
+the comparator PFN-L, use the NLL alone. PFN-L-SF uses the same objective as UPT-SF.
+
+\subsubsection{Prediction}
+UPT averages eight predictives with independently drawn column embeddings. The pool with a pretrained model uses the
+fourfold cross fit of Algorithm~\ref{alg:crossfit}, the grid $G_1$ and the equal mixture of the three seeds of UPT-SF.
+
+\subsubsection{Compute}
+The proposed models were trained and scored on single NVIDIA A100 and L4 GPUs. Fine tuning UPT-L takes about 15
+minutes per network and seed. One to two hours per network of 1,200 to 1,500 episodes were needed by TabPFN v2 under
+shared load, and 44 to 47 minutes per network by TabPFN-3.5 on an L4 GPU.

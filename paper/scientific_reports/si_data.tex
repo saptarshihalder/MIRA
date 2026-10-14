@@ -1,0 +1,37 @@
+% Supplementary Note 9: data and protocol.
+\section{Sensor networks, windows and protocol}\label{sn:data}
+
+\paragraph{Networks.} Supplementary Table~\ref{tab:s-networks} lists the seven networks. The last column shows why peaked predictions matter: on river gauges, most targets take a value that already occurs among the $48$ calibration rows, because discharge is reported with few digits and changes slowly.
+
+\begin{table}[ht]
+\caption{\label{tab:s-networks}The seven sensor networks.}
+\centering\footnotesize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Network & Quantity & Sensors & Interval & Windows & Groups & Repeated \\
+\midrule
+USGS New York & river discharge & 290 & 30 min & 528 & 11 & @@rep_usgs_ny_f@@ \\
+USGS Washington & river discharge & 237 & 30 min & 527 & 11 & @@rep_usgs_wa_f@@ \\
+USGS Pennsylvania & river discharge & 304 & 30 min & 528 & 11 & @@rep_usgs_q_f@@ \\
+DWD pressure & air pressure & 206 & 60 min & 190 & 4 & @@rep_dwd_p_f@@ \\
+DWD temperature & air temperature & 487 & 60 min & 188 & 4 & @@rep_dwd_t2m_f@@ \\
+AURN PM$_{2.5}$ & fine particles & 145 & 60 min & 191 & 4 & @@rep_aurn_pm25_f@@ \\
+AURN NO$_2$ & nitrogen dioxide & 137 & 60 min & 192 & 4 & @@rep_aurn_no2_f@@ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Windows are test windows between 10 September and 12 October 2026, and groups are test periods of three days (rivers) or one week. Repeated is the share of query targets that equal one of the $48$ calibration targets of their window.
+\end{minipage}
+\end{table}
+
+\paragraph{Source and test periods.} Training windows come from 1 March to 30 June 2026 for the river networks, from 1 May 2025 to 31 March 2026 for the weather networks and from 1 January 2025 to 31 March 2026 for the air-quality networks. The neighbours of a target were computed on the same periods. The $48$ test targets of each network were drawn with a fixed seed among the sensors that had not been test targets in any earlier experiment. They are never used as targets during development or training, although their readings can appear among the inputs of other targets.
+
+\paragraph{Reporting steps.} The gauges report discharge in steps of $0.01$ cubic feet per second below $10$ cubic feet per second and with three significant digits above. The German weather service reports pressure in steps of $0.1$ hPa and temperature in steps of $0.1$ $^\circ$C. The air-quality networks report more digits than the instruments resolve, and a step of $0.1$ $\mu$g\,m$^{-3}$ is used for them. This value is a convention of this study.
+
+\paragraph{Development windows.} Four of the networks (New York, Washington, air pressure and PM$_{2.5}$) had been used in an earlier experiment with other target sensors, on windows between 1 July and 8 September 2026 for the rivers and between 1 April and 9 September 2026 for the other two. These windows lie after the source periods and before the test period, and outputs of TabPFN-3.5 on them were available. Every second window was used to choose the final design, $2{,}181$ windows in $92$ groups. The networks compared on them were trained without the target sensors of these windows.
+
+\paragraph{What was learned on the development windows.} The first design of the present network had three blocks, tokens of size $64$ and no paths, sizes or distances ($163{,}250$ weights), and it was trained on the density at the target instead of the probability of the reporting step. Its log density was much higher than that of TabPFN-3.5, but its CRPS on the river networks was about $26\%$ worse. The reason is the rounding of the discharge: a density with extremely narrow peaks at earlier values is rewarded by the log density without being a better forecast. The training loss was therefore changed to the reporting step, which lowered the CRPS on the two river networks by $7$ to $13\%$. The paths, sizes and distances and the larger token size lowered it further. After $3{,}000$ training steps, the CRPS of the final design relative to TabPFN-3.5 on the development windows of the four networks, in the order given above, was $1.16$, $1.13$, $0.87$ and $0.98$ with all sensors and $1.10$, $1.10$, $0.78$ and $0.98$ with six lost sensors. It was thus known before the test that UPT alone would probably not reach TabPFN-3.5 on rivers with all sensors working.
+
+\paragraph{Order of events.} The test windows were built and stored with checksums in October 2026, and the outputs of TabPFN-3.5 on them were computed at that time, for an evaluation of the earlier version of this method (Supplementary Note~\ref{sn:earlier}). The network of this paper was designed afterwards. A first list of runs and comparisons was written down for the first design. That design was replaced after the comparison on the development windows, before any network had been scored on a test window. The final design, the runs, the scores and the nine primary comparisons were then written into a dated addendum to the protocol, the networks were trained, and every network was scored on the test windows once. The design was therefore not tuned on the test windows, but it was made with knowledge of how the earlier version and TabPFN-3.5 had performed on them.

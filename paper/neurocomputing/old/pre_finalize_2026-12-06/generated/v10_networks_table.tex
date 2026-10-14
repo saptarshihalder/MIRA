@@ -1,0 +1,20 @@
+\begin{table*}[t]\centering\footnotesize
+\caption{\label{tab:v10-networks}Gains of UPT-SF per network in protocol v10.}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{vs TabPFN v2} & \multicolumn{3}{c}{vs PFN-L} & \multicolumn{3}{c}{vs TNP-D} & \multicolumn{3}{c}{vs Krig.\ (cal.)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Network & all & $-3$ & $-6$ & all & $-3$ & $-6$ & all & $-3$ & $-6$ & all & $-3$ & $-6$ \\
+\midrule
+USGS NY & -1.35 & -1.21 & -0.90 & broken & broken & broken & broken & broken & broken & broken & broken & broken \\
+USGS WA & -1.80 & -1.72 & -1.57 & +0.59 & +0.56 & +0.51 & +0.80 & +0.83 & +0.87 & +1.37 & +1.26 & +1.20 \\
+DWD pressure & +0.41 & +0.65 & +1.68 & +0.55 & +0.47 & +0.36 & +0.65 & +0.75 & +1.62 & +0.71 & +0.71 & +0.87 \\
+AURN PM$_{2.5}$ & -0.03$^\circ$ & +0.02$^\circ$ & +0.28 & +0.13 & +0.12 & +0.11 & +0.20 & +0.20 & +0.27 & +0.33 & +0.30 & +0.29 \\
+\midrule
+All four, NLL & -0.75 & -0.63 & -0.21$^\circ$ & broken & broken & broken & broken & broken & broken & broken & broken & broken \\
+All four, CRPS$/s_y$ & +0.002$^\circ$ & +0.018 & +0.078 & +0.001 & +0.001 & +0.002 & +0.022 & +0.033 & +0.060 & +0.099 & +0.102 & +0.123 \\
+\bottomrule
+\end{tabular}
+\tabnote{NLL gain of UPT-SF over each baseline (positive favours UPT-SF). $^\circ$: the 95\% interval includes zero. broken: mean dominated by 15 New York episodes with identical support targets. Pooled rows: preregistered tests over all four networks; last row: CRPS divided by the support standard deviation $s_y$.}
+\end{table*}

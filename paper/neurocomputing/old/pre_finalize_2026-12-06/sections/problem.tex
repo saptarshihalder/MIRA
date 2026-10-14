@@ -1,0 +1,107 @@
+\section{Problem formulation}
+\label{sec:problem}
+
+\subsection{Episodes}
+\label{sec:prob-episodes}
+
+An episode concerns one target sensor, its $P$ input sensors and one window of time. Its support is the set of $n$
+labelled rows
+\begin{equation}
+  \D=\{(x_i,m_i,y_i)\}_{i=1}^{n},
+  \label{eq:support}
+\end{equation}
+where $x_i\in\R^P$ holds the input readings of row $i$, $y_i\in\R$ is its target reading, and the mask
+\begin{equation}
+  m_i\in\{0,1\}^P
+  \label{eq:mask}
+\end{equation}
+records which inputs are observed: the reading $x_{ij}$ of input $j$ is observed only if $m_{ij}=1$. A query is the
+vector of readings $x_S$ of an observed subset $S\subseteq\{1,\dots,P\}$ of the inputs, and the model returns a
+predictive density for the target,
+\begin{equation}
+  q(y\mid x_S,\D).
+  \label{eq:predictive}
+\end{equation}
+In all experiments on real networks $n=48$ and $P=11$, and each episode is scored on $n_q=48$ query rows. The support
+mask and the query mask play different roles. The first decides which calibration information exists, and the second
+decides which evidence is available for the current prediction.
+
+\subsection{Scoring}
+\label{sec:prob-scoring}
+
+Predictions are scored by the negative log likelihood (NLL) of the held out target, the strictly proper logarithmic
+score~\citep{gneiting2007scoring}, in nats per query,
+\begin{equation}
+  \NLL=-\log q(y\mid x_S,\D).
+  \label{eq:nll}
+\end{equation}
+The continuous ranked probability score (CRPS), the root mean squared error (RMSE) of the predictive mean and the
+coverage of the central 90\% interval are also reported.
+
+\subsection{Learning setting}
+\label{sec:prob-learning}
+
+The proposed transformers and the neural process baselines are first trained on synthetic tasks, then fine tuned on
+episodes from the \emph{source} period of a network with a shared recipe, and finally evaluated on fixed episodes from
+a later \emph{test} period. Deep kriging is trained directly on the source period. Neural model parameters are fixed at
+test time, and pretrained foundation models are used in context only. Episode specific fits, including the classical
+baselines and the pooling weights, use support labels only.
+
+\subsection{Sensor failure}
+\label{sec:prob-failure}
+
+In the condition ``$+k$ dropped'', $k$ further observed inputs are removed at random from each query, on top of the
+natural missingness of the data. Results are reported for $k=0$, also called ``all inputs'' or ``all sensors'', and for
+$k=3$ and $k=6$.
+
+A predictor is required to be defined for every subset of inputs, to give a prediction that does not depend on the
+stored value of a missing cell, and to remain well calibrated when inputs fail in combinations that have not been
+seen. The first two requirements are architectural. The third is empirical, and it is measured by the experiments.
+Throughout, missingness is assumed to carry no information beyond the observed readings, in two senses. For the
+support, the masks $m_i$ are missing at random given the observed entries of each row, as required by the likelihood
+based fit of the anchor in Section~\ref{sec:anchor}; the simulated support dropout is missing completely at random. For
+a query, the mask $S$ is independent of the target and the nuisance given the observed readings $x_S$. If a sensor
+fails because its reading is extreme, the failure itself is evidence, and a selection model would be
+needed~\citep{rubin1976inference,little2019statistical}.
+
+The notation used in the rest of the paper is collected in Table~\ref{tab:notation}.
+
+\begin{table*}[t]
+\caption{Notation.}
+\label{tab:notation}
+\centering\footnotesize
+\begin{tabular}{@{}p{0.17\textwidth}p{0.31\textwidth}p{0.17\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$P$, $n$, $n_q$ & input sensors (11), support rows (48), query rows (48) &
+$\mu_{x,j}$, $A_j$, $D_j$, $\psi^0_j$ & anchor mean, target slope, nuisance loading, noise variance of sensor $j$ \\
+$\D$, $x_i$, $m_i$, $y_i$ & support; inputs, mask and target of row $i$ &
+$\mu_y$, $v_y$ & anchor prior mean and variance of the target \\
+$S$, $x_S$ & observed subset of a query, its readings &
+$\hat y$ & anchor posterior mean, the linearization point \\
+$k$ & further inputs dropped per query (0, 3, 6) &
+$\delta^{\rm off}_j$, $\delta^{\rm slope}_j$, $\delta^{D}_j$, $s_j$ & learned corrections to the site of sensor $j$ \\
+$q(y\mid x_S,\D)$ & predictive density of the target &
+$o_j$ & pseudo reading of sensor $j$ \\
+$z=(y,h)$, $K$ & latent state (target $y$, nuisance $h\in\R^K$), nuisance dimension &
+$\bar y$, $s_y$ & mean and standard deviation of the support targets \\
+$(\Lambda,\eta)$, $\mathcal{G}$ & natural parameters of a Gaussian factor, their monoid &
+$\varphi_1$, $\varphi_2$, $b$ & outputs of the Gaussian free head, bound on its log variance \\
+$s(j)$, $F(m)$ & site of sensor $j$, natural parameters for mask $m$ &
+$p_{\rm site}$, $p_{\rm free}$, $p_{\rm UPT}$ & predictive of the lifted sites, of the free head, of UPT \\
+$(\Lambda_j,\eta_j)$, $(\Lambda_0,\eta_0)$ & natural parameters of the site of sensor $j$, of the prior &
+$g$, $\pi$, $\sigma(\cdot)$ & gate logit, gate (weight of $p_{\rm site}$), logistic function \\
+$(\Lambda_S,\eta_S)$ & natural parameters of the fused sites of $S$ &
+$d$, $L$ & embedding width, number of transformer blocks \\
+$w_j$, $c_j$, $\psi_j$, $e_j$ & loading, offset, noise variance and noise of sensor $j$ &
+$p_F$, $w$ & predictive of a pretrained model, weight of UPT in the pool with it \\
+$a_j$, $d_j$ & response of sensor $j$ to the target and to the disturbance &
+$V$, $G_0$, $G_1$ & folds of the cross fit, grids of candidate weights \\
+$u$, $\sigma_j$, $\epsilon_j$ & shared disturbance, noise scale, standard normal noise &
+$N_c$, $\Delta_c$, $\xi$ & clusters, mean gain of cluster $c$, normal quantile \\
+$t_j$ & scalar site of sensor $j$ over the target &
+NLL, CRPS & negative log likelihood, continuous ranked probability score \\
+\bottomrule
+\end{tabular}
+\end{table*}

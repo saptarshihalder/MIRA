@@ -1,0 +1,190 @@
+# Protocol of the evidence-gated joint network (Scientific Reports version)
+
+Written on 24 December 2026, before any of the networks below was scored on a test window. This file is not
+registered anywhere and was not under version control when it was written; it records the order of the work, nothing more.
+
+## What was known before
+
+* The 2,344 test windows (7 networks, 10 September to 12 October 2026) and the outputs of TabPFN-3.5 on them were built
+  in October 2026 for protocols v16 and v17 of the earlier model (`experiments/lifted_cavity`). Their results are known:
+  on these windows the earlier model lost to TabPFN-3.5 on river gauges and helped it by 0.02 to 0.03 nats when attached.
+* The windows are therefore not untouched by the project, only by the present networks.
+* All design choices of the present network were made on the last quarter of the source periods
+  (`train.py --split train`, 40 windows per network, seed 777). Runs: d1 (three kinds of worlds, log loss only),
+  d2 (CRPS term added; pointer added to the matched transformer), d3 (value worlds added).
+
+Development scores (mean over the seven networks, standardized targets; 0 / 3 / 6 further sensors removed):
+
+| run | steps | log loss | squared error | CRPS |
+|---|---|---|---|---|
+| d1 joint | 1,200 | -2.101 / -2.090 / -2.018 | .177 / .195 / .224 | |
+| d2 joint | 400 of 800 | -2.015 / -2.002 / -1.933 | .179 / .194 / .223 | .164 / .173 / .191 |
+| d2 matched transformer | 400 of 800 | -2.089 / -2.041 / -1.953 | .216 / .232 / .253 | .188 / .197 / .212 |
+| d3 joint | 400 of 800 | -2.193 / -2.143 / -2.027 | .189 / .211 / .239 | .170 / .182 / .203 |
+| d3 joint | 800 | -2.211 / -2.169 / -2.059 | .183 / .206 / .235 | .167 / .180 / .200 |
+
+Value worlds lower the log loss by about 0.1 to 0.2 nats and raise CRPS and squared error slightly. They are kept,
+because the log loss is the primary score. This trade is a known property of the design and will be stated.
+
+## Frozen design
+
+`joint.py` and `plain.py` with their default arguments; `train.py --split full --steps 2000` with all other arguments at
+their defaults. Test targets of each network are never training targets (`data.raw`).
+
+| name | arguments | seeds |
+|---|---|---|
+| f_joint | --model joint --drop any | 1, 2, 3 |
+| f_plain | --model plain --drop any | 1, 2, 3 |
+| o_joint | --model joint --drop one | 1, 2 |
+| o_plain | --model plain --drop one | 1, 2 |
+| o_joint_lam0 | --model joint --drop one --lam 0 | 1 |
+| a_novalue, a_norepeat, a_nolocal, a_noglobal | --model joint --drop any with one kind of worlds removed | 1 |
+
+A run that diverges is repeated once with seed + 10 and reported. No other run is added after scoring.
+
+## Scoring (once)
+
+* UPT = equal-weight pool of the densities of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3.
+* Conditions: all available sensors, and the stored masks with 3 and 6 further sensors removed (shared with TabPFN-3.5).
+* Unit: mean over the 48 queries of a window; paired differences; mean within each of the 49 groups (network and test
+  period); mean over groups; t interval with 48 degrees of freedom.
+* The 17 windows on which TabPFN-3.5 is undefined (constant calibration targets) are left out of all comparisons with it.
+
+Primary comparisons (log loss, Bonferroni, 99.17% intervals, joint level 95%), all against TabPFN-3.5:
+
+1. UPT alone with 0, 3 and 6 removed sensors.
+2. UPT combined with TabPFN-3.5 with 0, 3 and 6 removed sensors. Weight per window and condition from the 4-fold
+   cross-fit of the calibration rows (rule P3 of protocol v15, unchanged: `pool_eval15.stack_weight`, grid G1).
+
+An endpoint is met when its interval excludes zero. All six are reported whatever they show.
+
+Secondary (95%, descriptive): UPT against the matched transformer, the closed-form Gaussian and Bayesian regression; CRPS,
+RMSE and coverage for all methods; per-network results; the combination of the matched transformer with TabPFN-3.5.
+
+Further planned analyses:
+
+* Unseen failures: o_joint and o_plain (trained with at most one removed sensor) and f_joint and f_plain scored with
+  0 to 10 removed sensors, nested random order (`evaluate.py --curve`), mean of the single networks. o_joint_lam0 shows
+  the role of the likelihood of the readings.
+* Forecast of failure cost (`forecast.py`): for each window the cost of losing a set of sensors is computed from the
+  written density before any query is seen, and compared with the realized increase of the log loss.
+* Ablations: f_joint seed 1 against the four a_* runs.
+* Sensitivity to the smallest target noise: floors 3e-4 and 3e-3 instead of 1e-3 calibration standard deviations.
+* Time per window and per query on the laptop processor.
+
+---
+
+# Addendum of 24 December 2026, 22:40 (IST): new design, new training, new endpoints
+
+Written before any network of this folder was scored on a test window. It replaces "Frozen design", the run list and the
+endpoints above. The text above is left as it was.
+
+## Why the first frozen design was given up
+
+The first design (d3: 163,250 weights) was compared with the stored outputs of TabPFN-3.5 on *development windows*: the
+windows of protocols v13 and v15 (four networks, April or July to 9 September 2026) that end before the test period, rebuilt
+by `devpanel.py` (largest relative error of the stored squared errors: 0). Their targets are never test targets, and the
+networks compared on them were trained with `--dev`, which also keeps these targets out of training. Findings:
+
+1. The log density at the target was far better than that of TabPFN-3.5 (+0.96 nats with all sensors), but the CRPS was 25 to
+   28% *worse* on river gauges. River flow is reported in steps (0.01 ft3/s below 10 ft3/s, three significant digits above)
+   and stays constant for hours. A density that puts very narrow peaks on values seen before earns a high log density
+   without forecasting better.
+2. The networks are therefore trained on the probability of the reporting step that holds the target (`--cell 1`,
+   `data.step`, `joint.mix_logcell`) instead of the density at the target. This alone lowered the CRPS on rivers by 7 to 13%.
+3. The stored outputs of TabPFN-3.5 hold its density at the target, its mean, its CRPS, its squared error and its coverage,
+   but not the probability of a reporting step. That probability is approximated by density times step, at most 1. The
+   approximation favours TabPFN-3.5 when its peak is narrower than the step.
+4. CRPS is not affected by rounding in this way and is exact for both models. It becomes the main score.
+
+## Development scores (every second development window, 2,181 windows, 92 groups, networks trained for 3,000 steps)
+
+Ratio of the CRPS to that of TabPFN-3.5 (below 1: better), New York / Washington / air pressure / PM2.5:
+
+| run | weights | 0 lost | 6 lost |
+|---|---|---|---|
+| d3_density: first design, density at the target | 163,250 | 1.277 / 1.255 / .899 / .985 | 1.318 / 1.263 / .841 / .991 |
+| d3_cell: + reporting step | 163,250 | 1.190 / 1.153 / .873 / .985 | 1.153 / 1.129 / .783 / .985 |
+| p3_cell: + paths between rows (slide 3) | 180,278 | 1.174 / 1.155 / .877 / .988 | 1.123 / 1.112 / .782 / .986 |
+| p3b_cell: + distance-biased attention | 180,338 | 1.190 / 1.149 / .879 / .989 | 1.130 / 1.118 / .784 / .986 |
+| p3s_cell: p3_cell + three sizes per world | 181,829 | 1.171 / 1.150 / .872 / .987 | 1.111 / 1.098 / .779 / .984 |
+| p3sb_cell: both | 181,889 | 1.166 / 1.144 / .874 / .988 | 1.112 / 1.105 / .780 / .985 |
+| p3w_cell: p3_cell, width 128, 4 blocks | 902,326 | 1.148 / 1.131 / .871 / .981 | 1.110 / 1.103 / .780 / .982 |
+| **p3sbw_cell: all of it** | 905,493 | 1.155 / 1.125 / .868 / .980 | 1.100 / 1.096 / .776 / .981 |
+| plain_cell: first matched transformer, reporting step | 173,469 | 1.294 / 1.350 / .961 / 1.011 | 1.327 / 1.295 / .872 / 1.005 |
+
+On these windows the final design is worse than TabPFN-3.5 on rivers and better on air pressure and PM2.5. This was known
+before the test windows were scored.
+
+Combination with TabPFN-3.5 (`devcomb.py`, weight from the stored 4-fold cross-fit of the calibration rows, scored at the
+reporting step), p3w_cell: +0.107 [+0.089, +0.125], +0.106 [+0.088, +0.125], +0.135 [+0.109, +0.160] nats with 0, 3 and 6
+sensors lost. The weight with the highest cross-fit likelihood ("best") and its posterior mean ("mean") gave the same gain;
+"best" is used because it is the rule of protocol v15.
+
+## Final design and runs
+
+`joint.py`: `d=128, layers=4, ff=256, slide=3, sizes=True, pair=True` (905,493 weights). `plain.py`: `d=128, layers=4, ff=256,
+near=True, pair=True` (881,133 weights); the matched transformer receives the same local statistics and the same distance-biased
+attention. Both: `train.py --split full --batch 64 --queries 24 --micro 1 --per-net 600 --reuse 3 --cell 1`, all other
+arguments at their defaults, one GPU of Google Colab (`colab/remote_final.py` holds the exact commands). The f runs take 10,000
+steps, the o runs 5,000. No `--dev`: the development targets return to the training set. (A first start of the f runs was lost
+with its machine before it was read or scored; the same commands were started again.)
+
+| name | arguments | seeds |
+|---|---|---|
+| f_joint | --model joint --drop any | 1, 2, 3 |
+| f_plain | --model plain --drop any | 1, 2, 3 |
+| o_joint | --model joint --drop one | 1, 2 |
+| o_plain | --model plain --drop one | 1, 2 |
+| o_joint_lam0 | --model joint --drop one --lam 0 | 1 |
+
+Ablations are made on the development windows only (3,000 steps, seed 1, `--dev`): the final design without paths, without
+sizes, without repeat and value worlds, without local worlds, without distance bias, with the density instead of the reporting
+step, without the likelihood of the readings, and the final matched transformer. The full design is trained once more with the
+same budget (a_full), and `ablate.py` compares every variant with it, paired by window.
+
+A run that diverges is repeated once with seed + 10 and reported. No other run is added after scoring.
+
+Added on 25 December 2026, 00:25 (IST), before any test window was scored: two further ablations on the development windows with
+the same budget. `a_global` keeps only the two global worlds. `a_vote` keeps one world without shared factors, that is, one
+Gaussian vote per sensor about the target (the class of Theorem 1), written by the same transformer.
+
+Changed on 25 December 2026, 01:05 (IST), before any test window was scored and before any o or a run was started: the list of
+further runs is shortened to save computing time. o_joint and o_plain (at most one lost sensor) are trained once, with the same
+budget as the ablations (3,000 steps, seed 1, `--dev`), and are compared with a_full and a_plain, which differ from them only in
+the number of lost sensors in training. The ablations are a_vote, a_global, a_lam0 and a_plain against a_full. The other variants
+listed above (without paths, sizes, repeat and value worlds, local worlds or distance bias, density instead of reporting step) and
+o_joint_lam0 are not run. The six final networks, the nine primary comparisons and the scoring do not change.
+
+Added on 25 December 2026, 01:08 (IST), before any test window was scored to the knowledge of the project: the connection to the Colab machine
+that trained the six final networks was lost during training, and none of its networks or scores has been read. The same six
+commands are started again on a processor (`cpu_final.py`); only the device and the interval between checkpoints differ. If the
+networks of the Colab machine are recovered complete, they are the final networks, because they were started first, and the
+networks trained here are discarded without being scored. Otherwise the networks trained here are the final networks. The choice
+does not depend on any score.
+
+Correction: the entry above stamped 01:05 (IST) was already in the file at 01:01 (IST), so its stamp is a few minutes late.
+
+## Scoring (once)
+
+UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,
+the 49 groups and the 17 windows on which TabPFN-3.5 is undefined are as above.
+
+*CRPS ratio.* The CRPS of a window is its mean over the 48 queries, divided by the standard deviation of the target in the
+calibration table, so that every window counts alike whatever the size of its river. For every group the logarithm of the ratio
+of the mean CRPS of two methods is computed; the mean over the 49 groups gets a t interval with 48 degrees of freedom.
+
+*Log loss at the reporting step.* Minus the logarithm of the probability of the reporting step that holds the target; for
+TabPFN-3.5 the approximation of finding 3. Paired differences, mean within groups, t interval over groups.
+
+Primary comparisons (nine, Bonferroni: 99.44% intervals, joint level 95%), each with 0, 3 and 6 lost sensors:
+
+1. CRPS ratio of UPT to the matched transformer.
+2. CRPS ratio of UPT to TabPFN-3.5.
+3. Log loss at the reporting step of UPT combined with TabPFN-3.5 against TabPFN-3.5 alone (rule "best").
+
+All nine are reported whatever they show.
+
+Secondary (95%, descriptive): the same scores for all other pairs of methods, RMSE, log density, coverage, results per network,
+the combination of the matched transformer with TabPFN-3.5. Further analyses as planned above: unseen failures (`--curve`),
+forecasts of failure cost for all 2,048 patterns (`atlas.py`, which replaces `forecast.py`), noise floors 3e-4 and 3e-3, time.

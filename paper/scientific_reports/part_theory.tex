@@ -1,0 +1,92 @@
+\section{Results}\label{sec:results}
+
+\subsection{One vote per sensor cannot work}\label{sec:limit}
+
+A small example shows the problem. Two gauges, $x_1$ and $x_2$, measure the same quantity $y$, and a common disturbance pushes one up and the other down by the same amount. Alone, each gauge is unreliable, because the size of the disturbance is unknown. Together they are precise, because the disturbance cancels in their sum. How much a reading of $x_1$ should count therefore depends on whether $x_2$ is working. A network that gives $x_1$ one fixed vote cannot express this.
+
+To make the statement general, let $S$ be the set of working sensors, $x_S$ their readings, $p(y\mid x_S)$ the true conditional density of the target, and $q_S(y\mid x_S)$ the prediction of a network. The \emph{excess loss} is the average logarithmic loss of the network beyond the smallest possible one,
+\begin{equation}
+R_S=\mathbb{E}\!\left[\log\frac{p(y\mid x_S)}{q_S(y\mid x_S)}\right]\ \ge\ 0 .
+\label{eq:excess}
+\end{equation}
+It is measured in nats and is zero only for a perfect prediction. A \emph{sensor-wise network} multiplies one expert $g_j$ per working sensor,
+\begin{equation}
+q_S(y\mid x_S)\ \propto\ q_0(y)\prod_{j\in S}g_j(y,x_j) .
+\label{eq:poe}
+\end{equation}
+The prior expert $q_0$ and the experts $g_j$ can be any positive functions, computed by networks of any size.
+
+\begin{theorem}[A floor for one vote per sensor]\label{thm:floor}
+Let $j$ and $k$ be two sensors. For every sensor-wise network,
+\begin{equation}
+R_{\emptyset}+R_{\{j\}}+R_{\{k\}}+R_{\{j,k\}}\ \ge\ \frac{M^2}{8+2M} .
+\label{eq:floor}
+\end{equation}
+The number $M\ge0$ measures how strongly the two sensors interact. It depends only on the data-generating law and is defined in Methods. It is zero only if the interaction carries no information about the target.
+\end{theorem}
+
+The proof (Supplementary Note 2) uses one identity. In the combination of the four log predictions in which the patterns $\{j,k\}$ and $\emptyset$ count positively and $\{j\}$ and $\{k\}$ negatively, all experts cancel, whatever they are. The truth does not cancel, so the network must be wrong somewhere. The same bound holds when any set of other sensors is working as well.
+
+Figure~\ref{fig:floor} shows that the floor is what networks reach in practice. For the two-gauge example the smallest possible sum over \emph{all} experts can be computed exactly, and it is @@floor_exact@@ nats. Sensor-wise networks with @@floor_pmin@@ to @@floor_pmax@@ weights stop at @@floor_best@@ nats or above. The same networks reach @@lifted_best@@ nats when each sensor votes on the target and the disturbance together instead of on the target alone. The error is therefore not a matter of size or training. It comes from the space in which the votes are combined.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_floor.pdf}
+\caption{\textbf{One vote per sensor has a permanent error.} (a) Each gauge votes on the target $y$. (b) Each gauge votes on the target and the disturbance $u$ together. (c) Excess loss of trained networks of different size for $d=1$, summed over the four patterns of working gauges. Each dot is one network, lines join the medians, and values below $10^{-5}$ are drawn at $10^{-5}$. (d) Excess loss for different strengths of the disturbance, the exact minimum over all possible votes on $y$, and the bound of Theorem~\ref{thm:floor}.}\label{fig:floor}
+\end{figure}
+
+\subsection{One joint density answers every pattern}\label{sec:guarantee}
+
+The alternative is a network that writes one joint density $Q(y,x_1,\dots,x_P)$ of the target and all readings, and answers every pattern by conditioning it,
+\begin{equation}
+q_S(y\mid x_S)=Q(y\mid x_S) .
+\label{eq:conditional}
+\end{equation}
+All $2^P$ answers then come from one object, and one number controls all of them. Let $J$ be the excess loss of the joint density,
+\begin{equation}
+J=\mathbb{E}\!\left[\log\frac{p(y,x)}{Q(y,x)}\right] ,
+\label{eq:joint}
+\end{equation}
+where $p(y,x)$ is the true joint density.
+
+\begin{theorem}[One number bounds every failure]\label{thm:one}
+Let $q_S$ come from one joint density $Q$ by equation~\eqref{eq:conditional}. Then, for every set $S$ of working sensors and every larger set $T$ that contains it,
+\begin{equation}
+R_S\ \le\ R_T+I_{S\to T} ,
+\label{eq:failure}
+\end{equation}
+\begin{equation}
+\max_{S}R_S\ \le\ J .
+\label{eq:max}
+\end{equation}
+Here $I_{S\to T}$ is the excess loss of $Q$ when it predicts the lost readings from the surviving ones.
+\end{theorem}
+
+The first inequality says what a failure can cost: at most the error that the network makes when it fills in the lost readings. The second says that training one number, the joint loss, protects every pattern at once. Neither inequality uses anything about the network or about the data. They hold for any weights, before, during and after training, and they give one generalization bound for all patterns instead of $2^P$ separate ones (Supplementary Note 3). A network that answers the patterns separately has no such guarantee: it can be perfect on every training pattern and arbitrarily bad on the next one.
+
+The tie is not a restriction. The best possible answers under all patterns are themselves the conditionals of one density, the law of a new instant given the calibration window. A network whose answers contradict each other is therefore wrong under some pattern, whatever the truth is, and the size of the contradiction gives a lower bound on its excess loss (Supplementary Note~3). Nor does the tie leave a floor like that of Theorem~\ref{thm:floor}. For every law with finite variance and finite entropy, a pool of finitely many Gaussian densities brings $J$, and with it the excess loss under all patterns, as close to zero as desired. Under mild conditions, a network that writes such pools can do this for all windows at once (Supplementary Note~6).
+
+Theorem~\ref{thm:one} thus replaces $2^P$ questions by one number. By the chain rule, this number is the sum of $P+1$ ordinary prediction errors: of the target from all sensors, and of each sensor from the sensors before it in any fixed order (Supplementary Note~3). A network can be trained on it directly. Most of these errors, however, concern situations in which many sensors are missing. The next result shows that it is enough to look at the loss of a single sensor. It applies to every density with a \emph{hidden state}: a random quantity such that the readings are independent of each other once it is known. In the example of the two gauges, the target and the disturbance together are a hidden state. In a pool of Gaussian densities, it consists of the component and the values of the disturbances that the readings share.
+
+\begin{theorem}[$P+2$ numbers control $2^P$ failures]\label{thm:few}
+Let $Q$ be a density with a hidden state, and let
+\begin{equation}
+B=R_{\{1,\dots,P\}}+\sum_{j=1}^{P}I_j+D .
+\label{eq:few-sum}
+\end{equation}
+The first term is the excess loss when all sensors work. $I_j$ is the excess loss of $Q$ when it predicts the reading of sensor $j$ from the other $P-1$ readings. $D\ge0$ compares how often each hidden state occurs in the data with how often it occurs under $Q$, and it is zero when the two agree. Then, for every true law,
+\begin{equation}
+\max_{S}R_S\ \le\ J\ \le\ B\ \le\ (P+1)\,J .
+\label{eq:few}
+\end{equation}
+\end{theorem}
+
+For the networks in this paper, thirteen numbers control $2{,}048$ patterns. A network that has learned to predict the target from all sensors, to fill in any \emph{single} lost reading and to know how often each hidden state occurs is safe when any \emph{number} of sensors fails. The last inequality is the converse: these numbers are small whenever $J$ is small, so nothing superfluous is asked of the network. The theorem makes no assumption about the true law, it contains no unknown constant, and neither side can be improved. The proof takes less than a page (Supplementary Note~4). Once the hidden state is known, the readings are independent, so the errors of single readings add up to the error of all readings, and $D$ accounts for the state itself. Known inequalities of this kind do not use a hidden state. They carry a constant that grows without bound when sensors are almost copies of each other\cite{ascolani2024entropy,caputo2015tensorization}, as neighbouring sensors often are, and they do not hold for mixtures in general\cite{gay2025tensorization}. They have been used to study how masked language models learn\cite{li2024promises}. If the target depends one-to-one on every reading, even the fill-in losses are not needed: exact target predictions under the $P+1$ patterns with at most one failed sensor determine the whole density (Supplementary Note~5).
+
+Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors and three regimes, for which all $256$ true conditional densities are known. A joint density and a mask-aware network are trained only on the nine patterns with at most one failed sensor. At every stage of training, all $256$ excess losses of the joint density lie below $J$, and $J$ lies below the sum $B$ of the ten numbers of Theorem~\ref{thm:few}, which is never more than @@pat_ratio@@ times as large (Fig.~\ref{fig:patterns}a). After training, the joint density is within @@pat_joint_max@@ nats of the truth on every pattern, although it has never seen $247$ of them. The mask-aware network also learns its nine patterns, up to @@pat_plain_seen@@ nats, but with four failed sensors its excess loss is @@pat_plain4@@ nats (Fig.~\ref{fig:patterns}c). Its error on the unseen patterns stops falling early, while its training loss keeps improving (Fig.~\ref{fig:patterns}b). The cause is not a lack of capacity: trained on all $256$ patterns, the same network reaches @@pat_plain_all@@ nats.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_patterns.pdf}
+\caption{\textbf{One number controls all failure patterns.} A law with eight sensors and three regimes, for which every true conditional density is known. (a) Excess loss of a joint density on all $256$ patterns during training on nine of them, its joint excess loss $J$ and the sum $B$ of Theorem~\ref{thm:few}. (b) Mean excess loss on the nine training patterns and on the $247$ unseen patterns during training. (c) Excess loss after training by the number of failed sensors; thin lines are single runs. Values below $10^{-4}$ are drawn at $10^{-4}$.}\label{fig:patterns}
+\end{figure}

@@ -21,7 +21,11 @@ The manuscript was compiled with Tectonic 0.17.0, which runs the required biblio
 tectonic main.tex --keep-logs --keep-intermediates
 ~~~
 
-All content files, class files, bibliography data and included figures are in this package. The paper uses the supplied cas-dc layout with the a4paper and fleqn options, numeric natbib citations, and cas-model2-names bibliography style. No custom geometry or substitute conference style is used. The template's highlights page is included before the numbered article.
+All content files, class files, bibliography data and included figures are in this package. The paper uses the supplied cas-dc layout with the a4paper and fleqn options and numeric natbib citations. The bibliography style is cas-model2-names-unsrt.bst, a copy of the supplied cas-model2-names.bst with its two SORT commands removed, so that references are numbered in the order of first citation. No custom geometry or substitute conference style is used. The template's highlights page is included before the numbered article.
+
+## Tables
+
+The tables in generated/ were first written by the table tools and then finalized by hand for submission (short captions, notes below each table via the `\tabnote` macro of main.tex, true minus signs). Regenerating them with the table tools, or running `tools/short_captions.py`, would replace those notes; compare with the committed versions before doing so. The appendix (sections/appendix.tex) holds the protocol record, the complete endpoint list and the failure analysis.
 
 ## Figures
 

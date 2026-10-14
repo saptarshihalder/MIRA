@@ -1,0 +1,23 @@
+\begin{table*}[t]\centering\footnotesize
+\caption{\label{tab:v10-networks}Gains of UPT-SF per network in protocol v10.}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{vs TabPFN v2} & \multicolumn{3}{c}{vs PFN-L} & \multicolumn{3}{c}{vs TNP-D} & \multicolumn{3}{c}{vs Krig.\ (cal.)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Network & all & $-3$ & $-6$ & all & $-3$ & $-6$ & all & $-3$ & $-6$ & all & $-3$ & $-6$ \\
+\midrule
+USGS NY & \ensuremath{-1.35} & \ensuremath{-1.21} & \ensuremath{-0.90} & broken & broken & broken & broken & broken & broken & broken & broken & broken \\
+USGS WA & \ensuremath{-1.80} & \ensuremath{-1.72} & \ensuremath{-1.57} & \ensuremath{+0.59} & \ensuremath{+0.56} & \ensuremath{+0.51} & \ensuremath{+0.80} & \ensuremath{+0.83} & \ensuremath{+0.87} & \ensuremath{+1.37} & \ensuremath{+1.26} & \ensuremath{+1.20} \\
+DWD pressure & \ensuremath{+0.41} & \ensuremath{+0.65} & \ensuremath{+1.68} & \ensuremath{+0.55} & \ensuremath{+0.47} & \ensuremath{+0.36} & \ensuremath{+0.65} & \ensuremath{+0.75} & \ensuremath{+1.62} & \ensuremath{+0.71} & \ensuremath{+0.71} & \ensuremath{+0.87} \\
+AURN PM$_{2.5}$ & \ensuremath{-0.03}$^\circ$ & \ensuremath{+0.02}$^\circ$ & \ensuremath{+0.28} & \ensuremath{+0.13} & \ensuremath{+0.12} & \ensuremath{+0.11} & \ensuremath{+0.20} & \ensuremath{+0.20} & \ensuremath{+0.27} & \ensuremath{+0.33} & \ensuremath{+0.30} & \ensuremath{+0.29} \\
+\midrule
+All four, NLL & \ensuremath{-0.75} & \ensuremath{-0.63} & \ensuremath{-0.21}$^\circ$ & broken & broken & broken & broken & broken & broken & broken & broken & broken \\
+All four, CRPS$/s_y$ & \ensuremath{+0.002}$^\circ$ & \ensuremath{+0.018} & \ensuremath{+0.078} & \ensuremath{+0.001} & \ensuremath{+0.001} & \ensuremath{+0.002} & \ensuremath{+0.022} & \ensuremath{+0.033} & \ensuremath{+0.060} & \ensuremath{+0.099} & \ensuremath{+0.102} & \ensuremath{+0.123} \\
+\bottomrule
+\end{tabular}
+\tabnote{NLL gain of UPT-SF over each baseline (positive favours UPT-SF). $^\circ$: the 95\% interval includes zero.
+broken: mean dominated by 15 New York episodes with identical support targets. Pooled rows: preregistered tests over
+all four networks; last row: CRPS divided by the support standard deviation $s_y$. TabPFN comparisons exclude
+constant-support episodes; the other comparisons retain them.}
+\end{table*}

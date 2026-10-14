@@ -1,0 +1,16 @@
+{
+ "pat_ratio": "1.9",
+ "pat_joint_max": "0.0012",
+ "pat_nolik_seen": "0.004",
+ "pat_nolik_max": "0.22 to 0.34",
+ "pat_nolik_J": "0.85 to 1.65",
+ "pat_nolik_D": "57 to 86",
+ "pat_plain_seen": "0.012",
+ "pat_plain4": "0.86 to 0.94",
+ "pat_plain_all": "0.023 to 0.024",
+ "floor_pmin": "34",
+ "floor_pmax": "133{,}638",
+ "floor_best": "0.655",
+ "lifted_best": "$1\\times10^{-5}$",
+ "floor_exact": "0.654"
+}

@@ -1,0 +1,107 @@
+\section{Introduction}
+\label{sec:intro}
+
+Sensor networks now monitor traffic, air quality, weather and rivers at a density that no maintenance budget can keep
+fully running. Instruments drift, lose power, are vandalized or are removed for repair, and the network is still
+expected to provide answers. Virtual sensing, also known as spatial kriging, meets this need by predicting the reading
+of a target sensor from the readings of its neighbours~\citep{wu2021ignnk,cini2022grin}. A good virtual sensor fills
+gaps in a record, stands in for an instrument that has failed, and allows cheap software sensors to be placed where no
+hardware exists.
+
+Three features make the problem harder than it first appears. First, every deployment is different. The relation
+between a target and its neighbours changes from site to site and over time, and only a short labelled record is
+available for each new deployment. Second, noise is shared. Weather fronts, traffic waves and local emissions move
+several neighbours at once, so the neighbours are not independent once the target is known. Third, sensors fail in
+combinations. At prediction time an arbitrary subset of the neighbours is available, and that subset has often never
+been observed together in the labelled record.
+
+In-context learning is a natural answer to the first difficulty. A model receives the labelled rows of a deployment,
+referred to as the support, together with a query made of whatever neighbour readings happen to be available, and a
+predictive distribution for the target is returned. Once trained, such a model adapts to a new deployment from its
+support alone, as is done by neural processes~\citep{garnelo2018cnp,nguyen2022tnp} and prior-fitted
+networks~\citep{muller2022pfn,hollmann2025tabpfnv2}. The pretrained tabular foundation model TabPFN v2 is a strong
+example~\citep{hollmann2025tabpfnv2}. Its predictive distribution, however, degrades quickly when input sensors go
+missing: on four networks recorded in 2026, an average of 0.86 nats of log likelihood is lost once six inputs fail.
+The difficulty is not the size of the model. A flexible network has to learn, from data, how to behave on every one of
+the $2^P$ possible patterns of missing inputs, where $P$ is the number of input sensors, and there is no reason for it
+to behave sensibly on a pattern that has rarely been observed.
+
+In this paper the problem is approached from the opposite direction. Instead of relying on a flexible model to learn
+how to handle missing inputs, the predictors that handle them by construction are identified, and that structure is
+then built into a transformer. The analysis has three parts, and each part becomes a component of the architecture.
+
+First, products of sites characterize additive evidence. Suppose that each sensor contributes one static Gaussian
+factor, called a site, and that the prediction is the product of the observed sites with a prior. A missing sensor then
+contributes nothing, and every pattern of missing inputs is handled in the same way. It is shown that this is not a
+convenient design choice but a universal property: within static, sensor-local sites, requiring that the evidence of
+disjoint groups of sensors adds up characterizes the products of sites (Proposition~\ref{prop:free}).
+
+Second, sites must be lifted to represent shared noise. Products of sites over the target alone, as commonly used in
+products of experts~\citep{hinton2002poe,wu2018mvae}, cannot fuse sensors whose noise is shared. It is proved that such
+a product can match every single sensor posterior and still be wrong for every pair of sensors, and that it can even
+give a reading the wrong sign (Proposition~\ref{prop:scalar} and Figure~\ref{fig:shared-noise}). Sites defined over a
+joint state of the target and a small shared nuisance are exact for factor-structured noise, and, under standard
+identifiability conditions, at least as many nuisance dimensions as shared factors are required
+(Propositions~\ref{prop:exact} and~\ref{prop:rank}).
+
+Third, the linear pool joins structure and flexibility. Real sensors respond nonlinearly and real noise is only
+approximately factor-structured, so real data are fitted better by a flexible predictor. The two are combined by the
+linear opinion pool, which is the pooling rule that commutes with marginalization~\citep{mcconway1981marginalization}.
+On every single query, its log likelihood is never worse than that of a component by more than the logarithm of the
+weight of that component (Proposition~\ref{prop:pool}).
+
+These three results define the \emph{Universal Pool Transformer} (UPT). The whole support and the query are read by
+one cell-token transformer. A correction to its lifted site is emitted by each observed query cell, the sites are
+fused exactly by adding natural parameters, and an unconstrained predictive and a gate that mixes the two by a linear
+pool are emitted by the target token (Figure~\ref{fig:architecture}). At initialization the lifted sites of UPT give
+exactly the closed-form factor analysis posterior of the support, and UPT is never worse than this posterior by more
+than 0.0182 nats on any query. Learning therefore starts from a sound statistical model and adds only what the data
+support. After training, the corrections of each site may depend on the whole query through attention, so the exact
+static theory describes the anchor from which UPT starts, while the per-query pool guarantee continues to hold for the
+trained network (Section~\ref{sec:after-training}).
+
+The same pool also serves as an interface. A pretrained foundation model gives a predictive distribution for every
+query, and UPT can be attached to it with the same rule that joins its own two heads. The weight is chosen separately
+for every deployment by a cross fit of the labelled rows of that deployment, so that no test label is used and nothing
+is retrained. A twofold cross fit understates the model that improves faster with more support rows; the final rule
+therefore uses four folds, a wider weight grid and a density mixture across training seeds.
+
+The proposed transformers are pretrained once on synthetic tasks and then fine tuned once on the historical source
+period of each sensor network. After that, every new window and every new target sensor is handled in context from its
+48 labelled rows without retraining, while the foundation models are used without any fine tuning.
+
+The evaluation is held to a strict standard. Each of thirteen protocols was committed to a version-controlled
+repository before any score on its test data existed, and every preregistered outcome is reported. The protocols cover
+thirteen sensor networks in five domains, seven of them recorded in 2026, and include tasks recorded after the release
+of the newest foundation model. The baselines include a transformer of matched size and training, the neural processes
+TNP-D and CNP, deep and classical kriging, TabPFN v2, and TabPFN-3.5, the newest tabular foundation model, released in
+September 2026~\citep{jaeger2026tabpfn35}.
+
+The contributions of the paper are as follows:
+\begin{alphlist}
+  \item \textbf{A theory of additive evidence for missing inputs.} Products are shown to characterize static,
+  sensor-local Gaussian sites whose evidence adds over disjoint sensor sets. Scalar sites are proved to fail under
+  shared noise, lifted sites are shown to be exact and, under identifiability conditions, minimal, and a per-query
+  loss bound is given for the linear pool.
+  \item \textbf{The Universal Pool Transformer.} A transformer is proposed whose query tokens parameterize lifted
+  sites, which are joined with a free predictive head through a learned linear pool. The model is initialized at the
+  closed-form posterior and is equivariant to the units of the target.
+  \item \textbf{A structured layer for pretrained models.} The pool attaches UPT to any pretrained predictor that
+  returns a predictive density, with the same per-query guarantee, and the weight is chosen per deployment by a
+  learning-curve-aware cross fit of support labels.
+  \item \textbf{Preregistered evidence on thirteen networks.} UPT-SF has a lower mean NLL than an equally sized plain
+  transformer on twelve of thirteen networks, and with a common target pipeline, head and objective the lifted sites
+  improve the plain transformer with all inputs on all nine networks where both were trained. UPT outperforms TNP-D and
+  calibrated deep kriging in the preregistered pooled tests on the six-network and three-network panels. Attached to
+  TabPFN v2, it gains \XOne{} nats with all inputs and \XTwoSix{} nats with six inputs missing; attached to TabPFN-3.5,
+  it gains \VOne{} and \VTwoSix{} nats, and \GOne{} nats with all inputs on the 2,327 post-release tasks on which
+  TabPFN-3.5 is defined.
+\end{alphlist}
+
+The rest of the paper is organized as follows. Related work is reviewed in Section~\ref{sec:related}, and the problem
+is stated in Section~\ref{sec:problem}. The theory is developed in Section~\ref{sec:theory}, which ends with its
+proofs. UPT and its implementation details are presented in Section~\ref{sec:model}, and its attachment to pretrained
+models is described in Section~\ref{sec:pretrained}. The data and the preregistered protocols are described in
+Section~\ref{sec:protocol}, the results are reported in Section~\ref{sec:results} and discussed in
+Section~\ref{sec:discussion}, and conclusions and future scope are given in Section~\ref{sec:conclusion}. The complete
+protocol record, every preregistered endpoint and a failure analysis are given in the appendices.

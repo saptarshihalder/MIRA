@@ -1,0 +1,223 @@
+\section{Results}
+\label{sec:results}
+
+The results are organized around six aspects:
+\begin{alphlist}
+  \item the performance of UPT on its own (Section~\ref{sec:res-alone});
+  \item the robustness that UPT gives a pretrained foundation model when sensors fail (Section~\ref{sec:res-v2});
+  \item comparisons with alternative pooling partners (Section~\ref{sec:res-partner});
+  \item the transfer to the newest foundation model and to data that this model cannot have seen
+  (Sections~\ref{sec:res-tabpfn35} and~\ref{sec:res-fresh});
+  \item the performance of sharper combinations (Section~\ref{sec:res-beyond});
+  \item calibration and point error (Section~\ref{sec:res-metrics}).
+\end{alphlist}
+The main preregistered tests of protocols v10 to v17 are listed in Table~\ref{tab:fresh}, and Section~\ref{sec:res-summary}
+summarizes the outcome of every preregistered endpoint, all of which are listed in Appendix~\ref{app:record}.
+
+\input{generated/fresh_endpoints_table}
+
+\subsection{UPT on its own}
+\label{sec:res-alone}
+
+UPT-SF, the final model, is compared with every baseline on all thirteen networks in Table~\ref{tab:main}; these
+values come from the descriptive analysis of protocol v10, while the preregistered tests of the nine earlier networks
+used the model of their own protocol. UPT-SF obtains a lower mean NLL than PFN-L, the plain transformer of the same
+size, on twelve of the thirteen networks, at every level of sensor loss. Because UPT-SF also includes the SF pipeline,
+the mixture head and the CRPS term, the contribution of the lifted sites is measured by the matched comparisons of
+Table~\ref{tab:ablation}. With the target pipeline, head and objective held fixed, UPT-L improves on PFN-L with all
+inputs on all nine networks where both were trained, by 0.005 to 1.31 nats, and with six inputs dropped on eight of
+them. With the SF pipeline and CRPS term on both models, UPT-SF improves on PFN-L-SF at every level on the four networks
+where PFN-L-SF is stable, by 0.013 to 0.133 nats. The preregistered tests against the plain transformer, which use
+matched pipelines, all pass: $+0.170$, $+0.361$ and $+0.029$ nats in protocols v6, v7 and v9.
+
+Against the neural processes the margin is large. In the preregistered test on six networks, TNP-D is outperformed by
+UPT by $+0.38$ nats with all inputs, $+0.53$ with three inputs dropped and $+1.05$ with six dropped. UPT is also better
+than CNP on every network where CNP trained stably; CNP diverged on the Intel laboratory, which widens the pooled
+interval so much that the test with all inputs does not pass. Deep kriging, even after recalibration on every support,
+trails UPT by 0.7 to 1.3 nats in the pooled preregistered tests on the six-network v8 panel and the three-network v9
+panel. A model learned from the history of each network does not transfer well when the relation between sensors
+drifts, whereas in-context models adapt to every new window. On the four networks of protocol v10, UPT-SF again
+outperforms PFN-L, TNP-D and calibrated kriging on Washington rivers, pressure and PM$_{2.5}$ at every level of sensor
+loss, by 0.11 to 1.62 nats with every interval above zero, and in CRPS pooled over all four networks. The pooled NLL
+tests of v10 against these baselines nevertheless fail, because 15 New York episodes whose support targets are all
+identical dominate the mean (Appendix~\ref{app:failures}).
+
+The comparison with TabPFN v2 shows the pattern that motivates the rest of the paper. With all inputs, TabPFN v2 alone
+is better on five of the thirteen networks, most clearly on the rivers, where its predictive is far sharper, and the
+pooled preregistered tests of UPT alone against TabPFN v2 in protocols v9 and v10 fail for this reason. As sensors fail,
+the order reverses. In the preregistered test on the three networks of protocol v7, TabPFN v2 is outperformed by the
+small UPT of that protocol by $+0.32$ nats with three inputs dropped and by $+0.99$ nats with six dropped. UPT-SF is
+better than TabPFN v2 on ten of the thirteen networks with six inputs dropped, and pooled over all thirteen it gains
+$+0.33$ nats $[+0.23,+0.43]$ there. On the pressure network it wins at every level, by 0.41 to 1.68 nats. TabPFN v2 is
+sharp when everything is observed and fragile otherwise, while UPT degrades gracefully. The two are complementary, and
+the linear pool is built to exploit exactly this complementarity.
+
+\input{generated/main_table}
+
+\input{generated/ablation_table}
+
+\subsection{Robustness of TabPFN v2 with UPT attached}
+\label{sec:res-v2}
+
+When attached to TabPFN v2 by the twofold rule, UPT-SF improves the log likelihood on the four networks recorded in
+2026 in every preregistered test (Table~\ref{tab:fresh}, protocol v11, the 5,303 of \FreshEpisodes{} episodes on which
+TabPFN v2 is defined). The gain grows with the number of failed inputs: \XOne{} nats with all inputs, \XTwoThree{} with
+three dropped and \XTwoSix{} with six dropped. It also holds on every network separately, by 0.07 to 0.44 nats with all
+inputs and by 0.16 to 1.69 nats with six inputs dropped (Table~\ref{tab:pool}). The mechanism is shown in
+Figure~\ref{fig:robust}a. On average, 0.86 nats are lost by TabPFN v2 when six inputs fail, while far less is lost by
+the attached model.
+
+The weights chosen by the cross fit are easy to interpret, although no test label was used to choose them. With all
+inputs, 72 to 83\% of the weight is given to TabPFN v2 on the two river networks, whose nearly deterministic targets
+suit its sharp predictive, and 68 to 91\% to UPT on the pressure and PM$_{2.5}$ networks. As inputs fail, the weight on
+UPT grows on every network, up to 97\% on pressure with six inputs dropped.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pool_fresh.pdf}
+\caption{\label{fig:robust}Robustness to failing inputs. (a) Mean NLL on the four networks recorded in 2026, relative to
+TabPFN v2 with all inputs, as further inputs are dropped from each query. (b) Gain in NLL of UPT-SF attached to
+TabPFN-3.5 over TabPFN-3.5 alone on the tasks recorded after the release of TabPFN-3.5, per network with 95\% $t$
+intervals over windows (descriptive) and on all seven networks together ($^*$preregistered tests with 97.5\%
+intervals; an open marker means that the interval reaches zero).}
+\end{figure*}
+
+The mean NLL of every pool with TabPFN v2 on the four networks recorded in 2026 is given in Table~\ref{tab:pool},
+together with the weight that the cross fit placed on the partner.
+
+\input{generated/pool_table}
+
+\subsection{Comparison with alternative pooling partners}
+\label{sec:res-partner}
+
+Mixing predictives tends to help when one of them fails, so any reasonable partner might be expected to help TabPFN v2.
+This is tested directly in protocol v12, with the same pooling rule, the same TabPFN v2 outputs and the same cross-fit
+masks for every partner. Pooling does help on its own: TabPFN v2 is also improved when a plain transformer or the
+closed-form sites are attached, by about 0.05 to 0.07 nats with all inputs and about 0.5 nats with six inputs dropped.
+UPT, however, is a clearly better partner than both. The plain transformer of equal size, PFN-L, is outperformed by
+\YOneZero{} nats with all inputs and \YOneSix{} with six dropped, and the closed-form lifted sites by \YTwoZero{} and
+\YTwoSix{} nats (Table~\ref{tab:fresh}). These comparisons are between complete partners: PFN-L lacks the SF pipeline,
+mixture head and CRPS term of UPT-SF, and the largest margin appears on the pressure network, where UPT attached to
+TabPFN v2 scores $-0.60$ nats against $-0.12$ for PFN-L attached in the same way.
+
+\subsection{The newest foundation model}
+\label{sec:res-tabpfn35}
+
+TabPFN-3.5 is far stronger than TabPFN v2 on these networks, by 0.3 to 0.8 nats with all inputs and by 0.6 to 1.6 nats
+with six inputs dropped, so it degrades much less when inputs fail. It is still improved by the unchanged twofold pool
+(protocol v13): by \ZOne{} nats with all inputs, and by \ZTwoThree{} and \ZTwoSix{} nats with three and six inputs
+dropped. On the pressure network UPT alone is better than TabPFN-3.5 at every level ($-0.57$ against $-0.47$ nats with
+all inputs), and UPT is again a better partner than the plain transformer, by 0.05 to 0.07 nats. On the two river
+networks, however, the twofold pool lost 0.015 to 0.03 nats against TabPFN-3.5.
+
+This pattern is consistent with the support-size bias of Section~\ref{sec:lcbias}. With the final rule, selected on
+development networks before any confirmatory score (protocol v15), the gains grow to \VOne{}, \VTwoThree{} and
+\VTwoSix{} nats, the twofold pool is outperformed by the attached model at every level (\VPoolZero{} nats with all
+inputs), and the river losses shrink by 72 to 93\%, to at most 0.008 nats. As shown in Figure~\ref{fig:crossfit}, the
+final rule improves on the twofold rule in every one of the 33 measured combinations of network and condition (12 in
+the original periods and 21 in the post-release tasks), and the improvement is largest on the rivers. A stronger claim
+was also preregistered, namely that the attached model is never worse than TabPFN-3.5 by more than 0.005 nats on any
+single network and condition; \VThreePass{} of \VThreeN{} such tests pass, and the three that fail are rivers with
+inputs dropped, by at most 0.008 nats.
+
+\subsection{Tasks recorded after the release of TabPFN-3.5}
+\label{sec:res-fresh}
+
+The test periods of the earlier protocols end on September 30, 2026, and so mostly precede the publication of
+TabPFN-3.5, whose training data could therefore overlap with them. The final rule was therefore frozen and scored once
+on new prediction tasks, recorded between September 10 and October 12, 2026, after the weights were published, on 48
+target sensors per network that had not been used by any protocol. On the four networks of protocol v10 (protocol v16,
+\FEpisodes{} tasks), TabPFN-3.5 is outperformed by the attached model with all inputs by \FOne{} nats. With inputs
+dropped the gains, \FTwoThree{} and \FTwoSix{}, are of the size predicted by protocol v15 for this mix of networks, but
+with only 30 windows their intervals touch zero. The three networks of protocol v9 were then added in protocol v17, and
+the \GEpisodes{} tasks on which TabPFN-3.5 is defined were tested on seven networks and \GClusters{} windows, at the
+stricter 97.5\% level required for a second look. The attached model wins with all inputs (\GOne{} nats) and with three
+inputs dropped (\GTwoThree{}). With six dropped the gain is again positive, \GTwoSix{}, but its interval reaches zero.
+
+The sources of the gains are shown in Figure~\ref{fig:robust}b. The gains are largest where UPT alone already beats
+TabPFN-3.5, on pressure and temperature, clear on air quality, where both of its members are outperformed by the
+attached model, and close to zero on rivers, which tie with all inputs and lose at most 0.009 nats with inputs dropped.
+
+The weight behind these gains follows the relative skill of the two models. In Figure~\ref{fig:weights}, the mean
+weight placed on UPT-SF by the final rule is plotted against the difference in NLL between UPT-SF alone and TabPFN-3.5,
+for every network and condition. The weight falls steadily as TabPFN-3.5 becomes the better model, although no test
+label is used. Across the original test periods and the post-release tasks, rivers, where TabPFN-3.5 is better by 1.9
+to 2.7 nats, receive 2 to 9\% weight on UPT, and pressure and temperature, where UPT alone is better, receive 69 to
+88\%. Air quality networks, where UPT-SF alone is clearly worse but both members are outperformed by the attached model,
+keep a weight near one half, which indicates that the two models make different errors there.
+
+The whole curve of every network as inputs are dropped is shown in Figure~\ref{fig:fresh-curves}. On pressure and
+temperature UPT-SF alone stays below TabPFN-3.5 at every level, and on these networks and on air quality the attached
+model stays below both of its members. On rivers UPT-SF alone is far worse, yet the attached model follows TabPFN-3.5 to
+within 0.009 nats, because the weight has moved almost entirely to it.
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/weights.pdf}
+\caption{\label{fig:weights}Mean weight on UPT-SF in the pool with TabPFN-3.5 against the NLL of UPT-SF alone minus the
+NLL of TabPFN-3.5 (symmetric logarithmic axis), per network and condition, on the original test periods (open circles)
+and on the post release tasks (filled circles).}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fresh_curves.pdf}
+\caption{\label{fig:fresh-curves}Mean NLL as inputs are dropped, on every network, for the tasks recorded after the
+release of TabPFN-3.5: TabPFN-3.5 alone, UPT-SF alone and UPT-SF attached to TabPFN-3.5 with the final rule.}
+\end{figure*}
+
+\subsection{Sharper combinations}
+\label{sec:res-beyond}
+
+A linear pool can never be sharper than its sharpest member on a single query. Four combinations that can be sharper
+were therefore tested in protocol v14: the prediction of UPT as an extra input column of TabPFN-3.5, its mean and log
+standard deviation as two columns, TabPFN-3.5 trained on the residuals of UPT, and the logarithmic pool
+\begin{equation}
+  p(y)\ \propto\ p_F(y)^{\,\alpha_F}\,\N\big(y;m_{\rm UPT},v_{\rm UPT}\big)^{\,\alpha_U},
+  \label{eq:logpool}
+\end{equation}
+where $m_{\rm UPT}$ and $v_{\rm UPT}$ are the mean and variance of the predictive of UPT and the exponents $\alpha_F$
+and $\alpha_U$ are cross fitted. Development on the networks of protocol v9 selected the logarithmic pool, which beat
+TabPFN-3.5 there at every level. On the confirmation networks it failed every endpoint (\ROne{}, \RTwoThree{} and
+\RTwoSix{} nats) and lost up to 0.12 nats on rivers, where too much trust was placed in UPT by the cross-fitted
+exponents. Unlike the linear pool, the logarithmic pool has no loss bound, and the confirmation exposed exactly this
+weakness. The preregistered comparison therefore supports the linear pool as the combination of a structured model
+and a foundation model.
+
+\subsection{Calibration and error on every network}
+\label{sec:res-metrics}
+
+A predictive that is both accurate and honest about its uncertainty is rewarded by the log likelihood. These two aspects
+are separated for every network and model in Tables~\ref{tab:per-network-0}, \ref{tab:per-network-3}
+and~\ref{tab:per-network-6} (Appendix~\ref{app:tables}), which give the NLL, the CRPS and the RMSE of the predictive
+mean, both divided by the support standard deviation, and the coverage of the central 90\% interval.
+
+The structure of UPT shows most clearly in calibration. The 90\% interval of UPT-SF covers 87 to 92\% of the held-out
+targets with all inputs and still 85 to 92\% with six inputs dropped, on every one of the thirteen networks. TabPFN v2
+is equally well calibrated with all inputs, at 87 to 92\% on the seven networks where its coverage was recorded, but
+with six inputs dropped its coverage falls to 72 to 86\%, and that of calibrated kriging to 73 to 88\%. PFN-L errs on
+the other side and is often conservative, with coverage up to 98\% on the pressure network. Among the models whose CRPS
+was recorded, UPT-SF has the lowest CRPS on 8 of the 13 networks with all inputs and on 10 of 13 with six inputs
+dropped; on the seven networks of 2026, where TabPFN v2 is included in this comparison, it is lowest on two networks
+with all inputs and on four with six dropped.
+
+The error of the predictive mean behaves differently. Here the plain transformer is often as good as UPT-SF or slightly
+better, and the lowest error is obtained by UPT-SF on only two or three networks in each condition. The gains of UPT
+therefore come mainly from a sharper and better calibrated predictive distribution rather than from a better point
+prediction. This is the property rewarded by the log likelihood, and it is also the property exploited by the linear
+pool with a foundation model.
+
+\subsection{Summary of preregistered outcomes}
+\label{sec:res-summary}
+
+Every preregistered endpoint is listed in Appendix~\ref{app:record}. The superiority endpoints that test UPT as a
+partner of a foundation model with the linear pool pass in every protocol on the original test periods (v11, v12, v13
+and v15); the stricter v15 endpoint of noninferiority on every single network passes with all inputs and fails
+narrowly on rivers with inputs dropped. On post-release tasks the final rule passes with all inputs in v16 and v17 and
+with three inputs dropped in v17. The remaining failed endpoints have specific causes. First, UPT alone is less sharp
+than TabPFN v2 when most inputs are observed, most strongly on river networks; this decides the pooled tests of UPT
+alone against TabPFN v2 in v6 (all inputs), v9 and v10. Second, 15 New York episodes with a constant support target
+dominate the pooled v10 NLL means of UPT-SF and calibrated kriging (Appendix~\ref{app:failures}). Third, CNP diverged
+on the Intel laboratory; in v5 the linear pool did not beat a pool of two transformer seeds and the geometric pool
+failed; and the logarithmic pool of v14 and the six-dropped post-release endpoints did not reach significance. None of
+these failures affects the per-query guarantee of the pool.

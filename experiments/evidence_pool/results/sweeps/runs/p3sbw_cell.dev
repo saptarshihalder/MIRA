@@ -1,0 +1,12 @@
+== runs/p3sbw_cell  (2197 windows, 4s)
+  lost 0: nll +0.715 [+0.622, +0.808] | bin -0.115 [-0.178, -0.053] | new -0.040 [-0.092, +0.013] | cov 0.901 vs 0.885
+      usgs_ny    gain nll +0.953 bin -0.083 new -0.086 | ratio rmse 1.193 mae 1.100 crps 1.155 per window 1.091 standardized 1.106
+      usgs_wa    gain nll +1.292 bin -0.584 new -0.255 | ratio rmse 1.099 mae 1.069 crps 1.125 per window 1.092 standardized 1.086
+      dwd_p      gain nll +0.245 bin +0.200 new +0.209 | ratio rmse 0.902 mae 0.893 crps 0.868 per window 0.866 standardized 0.885
+      aurn_pm25  gain nll +0.372 bin +0.006 new -0.007 | ratio rmse 0.989 mae 0.968 crps 0.980 per window 0.972 standardized 0.978
+  lost 3: nll +0.753 [+0.653, +0.852] | bin -0.109 [-0.171, -0.047] | new -0.077 [-0.134, -0.020] | cov 0.912 vs 0.910
+  lost 6: nll +0.825 [+0.723, +0.928] | bin -0.078 [-0.147, -0.009] | new -0.081 [-0.148, -0.013] | cov 0.924 vs 0.925
+      usgs_ny    gain nll +1.109 bin -0.034 new -0.200 | ratio rmse 1.098 mae 1.085 crps 1.100 per window 1.067 standardized 1.082
+      usgs_wa    gain nll +1.468 bin -0.584 new -0.422 | ratio rmse 1.048 mae 1.106 crps 1.096 per window 1.080 standardized 1.071
+      dwd_p      gain nll +0.351 bin +0.297 new +0.338 | ratio rmse 0.832 mae 0.794 crps 0.776 per window 0.769 standardized 0.797
+      aurn_pm25  gain nll +0.374 bin +0.007 new -0.019 | ratio rmse 0.989 mae 0.976 crps 0.981 per window 0.975 standardized 0.979

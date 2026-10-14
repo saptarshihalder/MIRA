@@ -88,6 +88,11 @@ def title(ax, x, y, label, text):
     txt(ax, x, y, f"({label})  {text}", 19, ha="left", weight="bold")
 
 
+def sublabel(ax, xc, y, label, text):
+    """Panel label centred below a panel, e.g. '(a) Two correlated sensors'."""
+    txt(ax, xc, y, f"({label})  {text}", 19, ha="center", va="center", weight="bold")
+
+
 def sensor(ax, x, y, color, missing=False, scale=1):
     w, h = .44 * scale, .53 * scale
     box(ax, x-w/2, y-h/2, w, h, color=PALE if missing else "white",
@@ -327,11 +332,14 @@ def cavity():
 
 
 def analytical():
-    f,ax=canvas(5.2)
-    txt(ax,.3,4.96,"Analytical example: shared noise changes how a sensor should be weighted",19,ha="left",weight="bold")
-    title(ax,.3,4.54,"a","Two correlated sensors")
-    title(ax,5.05,4.54,"b","Coefficient of the first reading")
-    title(ax,9.8,4.54,"c","Lifted sites preserve the nuisance")
+    # Panel labels sit below the panels; the drawing area spans y in [Y0, Y0+H].
+    H,Y0=4.55,-.2
+    f=plt.figure(figsize=(14.4,H))
+    ax=f.add_axes([0,0,1,1]); ax.set_xlim(0,14.4); ax.set_ylim(Y0,Y0+H); ax.axis("off")
+    fy=lambda y:(y-Y0)/H
+    sublabel(ax,2.45,.1,"a","Two correlated sensors")
+    sublabel(ax,7.20,.1,"b","Coefficient of the first reading")
+    sublabel(ax,11.95,.1,"c","Lifted sites preserve the nuisance")
     a=np.array([1.,1.]); d=np.array([1.,.5]); sigma=.05
     cov=np.outer(a,a)+np.outer(d,d)+sigma**2*np.eye(2)
     beta=a@np.linalg.inv(cov)
@@ -358,7 +366,7 @@ def analytical():
     txt(ax,2.45,.91,r"$x_2=y+0.5u+0.05\epsilon_2$",20)
     txt(ax,2.45,.57,r"Independent $y,u,\epsilon_1,\epsilon_2\sim\mathcal{N}(0,1)$",16)
     # Exact bars and labels; no stochastic sampling.
-    plotax=f.add_axes([5.68/14.4,1.69/5.2,3.18/14.4,2.07/5.2])
+    plotax=f.add_axes([5.68/14.4,fy(1.69),3.18/14.4,2.07/H])
     values=[single[0],poe[0],beta[0]]
     labs=["Bayes\nfirst sensor", "Scalar sites\nboth sensors", "Bayes\nboth sensors"]
     colors=[BLUE,"#929aa2",ORANGE]
@@ -377,7 +385,7 @@ def analytical():
     txt(ax,7.20,.53,"The second sensor makes noise subtraction possible",13.8)
 
     # Exact likelihood bands and posterior in the lifted latent space.
-    ga=f.add_axes([10.42/14.4,1.67/5.2,3.10/14.4,2.07/5.2])
+    ga=f.add_axes([10.42/14.4,fy(1.67),3.10/14.4,2.07/H])
     reading=np.array([.6,.9]); W=np.stack((a,d),axis=1)
     prec=np.eye(2)+W.T@W/sigma**2
     V=np.linalg.inv(prec); m=V@(W.T@reading/sigma**2)

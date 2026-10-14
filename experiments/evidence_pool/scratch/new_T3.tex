@@ -1,0 +1,80 @@
+\section{Theorem 3: which errors must be small}\label{sn:few}
+
+Theorem~\ref{thm:s-one} bounds every pattern by the joint excess loss $J(Q)$. This section bounds $J(Q)$ itself by $P+2$ simple numbers. The bound applies to every density with a hidden state. It needs no assumption about the true law, and it contains no unknown constant.
+
+\paragraph{Densities with a hidden state.} Let $h$ be a random quantity with the law $\nu$, and let the readings be independent of each other when $h$ is known:
+\begin{equation}
+Q(x)=\int\prod_{j=1}^{P}Q_j(x_j\mid h)\ \nu(dh) .
+\label{eq:s-hidden}
+\end{equation}
+Then $h$ is called a \emph{hidden state} of $Q$. The pools of the main text have this form. A world $c$ with hidden factors $f$ gives the hidden state $h=(c,f)$ with the law $\omega_cN(f;0,I_R)$, because the readings of a world are independent Gaussian variables once its factors are known. If the worlds have several sizes, the size belongs to $h$ as well.
+
+\paragraph{The $P+2$ numbers.} The first number is $R_{\{1,\dots,P\}}$, the excess loss with all sensors. The next $P$ numbers are the \emph{fill-in losses}. The fill-in loss of reading $j$ is the excess loss of $Q$ when it predicts reading $j$ from the $P-1$ other readings $x_{-j}$,
+\begin{equation}
+I_j=\mathbb{E}\,\mathrm{KL}\!\left(p(x_j\mid X_{-j})\,\|\,Q(x_j\mid X_{-j})\right) .
+\label{eq:s-fill}
+\end{equation}
+The last number concerns the hidden state. For given readings, $Q$ assigns the posterior law $Q(h\mid x)$ to the hidden state. The mean of this posterior under the true law, $\bar\nu(h)=\mathbb{E}[Q(h\mid X)]$, says how often each hidden state occurs in the data. The \emph{state error} compares it with how often the state occurs under $Q$,
+\begin{equation}
+D=\mathrm{KL}\!\left(\bar\nu\,\|\,\nu\right)\ \ge\ 0 .
+\label{eq:s-state}
+\end{equation}
+
+\begin{theorem}[$P+2$ numbers control $2^P$ failures]\label{thm:s-few}
+Let $Q$ have a hidden state, let $J(Q)$ be finite, and let
+\begin{equation}
+B=R_{\{1,\dots,P\}}+\sum_{j=1}^{P}I_j+D .
+\label{eq:s-sumB}
+\end{equation}
+Then, for every true law,
+\begin{equation}
+\max_SR_S\ \le\ J(Q)\ \le\ B\ \le\ (P+1)\,J(Q) .
+\label{eq:s-few}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1, the hidden state costs nothing.} Give every instant a hidden state $h$ drawn from $Q(h\mid X)$. The pair $(h,X)$ then has the law $\tilde p(h,x)=p(x)\,Q(h\mid x)$. Under $Q$ it has the law $Q(x)\,Q(h\mid x)$. The ratio of the two is $p(x)/Q(x)$ and does not depend on $h$, so
+\begin{equation}
+\mathrm{KL}\bigl(\tilde p(h,x)\,\|\,Q(h,x)\bigr)=\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr) .
+\label{eq:s-label}
+\end{equation}
+Let $p_h$ be the law of the readings of those instants that received the state $h$. The chain rule, with the hidden state first, gives
+\begin{equation}
+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr)=D+\mathbb{E}\,\mathrm{KL}\bigl(p_h(x)\,\|\,Q(x\mid h)\bigr) ,
+\label{eq:s-split}
+\end{equation}
+where the expectation is over states $h$ with the law $\bar\nu$.
+
+\emph{Step 2, errors of single readings add up.} When $h$ is known, the readings are independent under $Q$. The chain rule over the readings therefore gives
+\begin{equation}
+\mathrm{KL}\bigl(p_h(x)\,\|\,Q(x\mid h)\bigr)=\sum_{j=1}^{P}\mathbb{E}\,\mathrm{KL}\bigl(p_h(x_j\mid x_1,\dots,x_{j-1})\,\|\,Q_j(x_j\mid h)\bigr) .
+\label{eq:s-add}
+\end{equation}
+The law of $x_j$ given the readings before it is an average of the laws of $x_j$ given all other readings. The divergence is convex, so the sum does not become smaller when $x_1,\dots,x_{j-1}$ is replaced by $x_{-j}$.
+
+\emph{Step 3, the hidden state is removed again.} After this replacement and the average over $h$, the $j$-th term is the divergence of the pair $(h,X)$ minus the divergence of the pair $(h,X_{-j})$, again by the chain rule. The first is $\mathrm{KL}(p(x)\,\|\,Q(x))$ by equation~\eqref{eq:s-label}. The second is at least the divergence of $X_{-j}$ alone. The $j$-th term is therefore at most
+\begin{equation}
+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr)-\mathrm{KL}\bigl(p(x_{-j})\,\|\,Q(x_{-j})\bigr)=I_j .
+\label{eq:s-term}
+\end{equation}
+Equations~\eqref{eq:s-split} to~\eqref{eq:s-term} together give
+\begin{equation}
+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr)\ \le\ \sum_{j=1}^{P}I_j+D .
+\label{eq:s-readings}
+\end{equation}
+Since $J(Q)=R_{\{1,\dots,P\}}+\mathrm{KL}(p(x)\,\|\,Q(x))$, this proves $J(Q)\le B$.
+
+\emph{Step 4, the other direction.} By equations~\eqref{eq:s-term} and~\eqref{eq:s-split}, each of the numbers $I_1,\dots,I_P$ and $D$ is at most $\mathrm{KL}(p(x)\,\|\,Q(x))$. Hence $B\le R_{\{1,\dots,P\}}+(P+1)\,\mathrm{KL}(p(x)\,\|\,Q(x))\le(P+1)\,J(Q)$. The first inequality in equation~\eqref{eq:s-few} is Theorem~\ref{thm:s-one}.
+\end{proof}
+
+\paragraph{Neither side can be improved.} If the readings are independent under $p$ and under $Q$ and the hidden state is constant, then $J(Q)=B$. For the other side, let $Q$ be uniform on the $2^P$ strings of zeros and ones, with the string itself as the hidden state. Let the truth be uniform on the strings with an even number of ones, and let the target be predicted correctly from all readings. Any $P-1$ readings are then uniform under both laws, so $I_j=\log2$ for every $j$. Moreover $D=\log2$ and $J(Q)=\log2$, which gives $B=(P+1)\,J(Q)$.
+
+\paragraph{Why the state error is needed.} Suppose that the sensors are almost copies of each other. Every reading is then easy to fill in from the others, and small fill-in losses say little about the common level of the readings. The common level is a hidden factor, and the state error measures whether its law is right. In the same way, all fill-in losses can be zero although the weights of two worlds are wrong, if the worlds are so far apart that any $P-1$ readings reveal the world. The state error is the one number that detects both.
+
+\paragraph{Relation to known inequalities.} Bounds on the divergence of a whole vector by the losses of its single coordinates are called approximate tensorizations of entropy\cite{marton2013inequality,caputo2015tensorization}. They are used to analyse Gibbs samplers\cite{ascolani2024entropy}, and they contain the fill-in losses only. The price is a constant. For a single Gaussian world its best value is $1/\lambda$, where $\lambda$ is the smallest eigenvalue of the precision matrix of the readings after rescaling to a unit diagonal, and it grows without bound when sensors become copies of each other. @@lambda_long@@ Counting the hidden state removes the constant.
+
+\paragraph{A formula for the state error.} Bayes' rule gives $\bar\nu(h)/\nu(h)=\mathbb{E}_Q[\,p(X)/Q(X)\mid h\,]$. A hidden state is thus too rare under $Q$ when the readings that it produces are more likely in truth than under $Q$. This formula and its analogue for each regime of the true law were used to compute $D$ in Fig.~2a of the main text.
+
+\paragraph{Numerical check.} The inequalities were checked in closed form on $24{,}000$ random pairs of Gaussian laws with two to eight sensors and one to three hidden factors, and by exact summation on $12{,}000$ random pairs of discrete laws with two to four sensors and up to four hidden states. They held in every case. The largest ratio of $\mathrm{KL}(p(x)\,\|\,Q(x))$ to $\sum_jI_j+D$ was $1.000$, and the largest ratio of $\sum_jI_j+D$ to $(P+1)\,\mathrm{KL}(p(x)\,\|\,Q(x))$ was $0.989$. On the Gaussian pairs, the bound with the constant $1/\lambda$ was larger than $\sum_jI_j+D$ by a factor of $9.5$ in the median and by a factor of more than $160$ in a quarter of the cases.
+

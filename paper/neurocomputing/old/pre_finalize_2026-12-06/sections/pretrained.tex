@@ -1,0 +1,88 @@
+\section{UPT as a structured layer for pretrained models}
+\label{sec:pretrained}
+
+A predictive density for every query is also returned by a pretrained foundation model $F$, such as TabPFN v2 or
+TabPFN-3.5. Such a model is sharp where its vast synthetic prior fits the data, and it degrades when inputs go missing
+in unfamiliar patterns. UPT is exact for missing inputs under its lifted model and adapts its corrections to the
+network at hand. Because the pool of Eq.~\eqref{eq:linpool} does not depend on where its components come from, UPT can
+be attached to $F$ with the same rule that joins its own two heads:
+\begin{equation}
+  p(y)=w\,p_{\rm UPT}(y)+(1-w)\,p_F(y),
+  \label{eq:attach}
+\end{equation}
+where all three densities are conditioned on the query readings $x_S$ and the support $\D$, $p_F$ is the predictive
+of $F$, and $w\in[0,1]$ is the weight of UPT. This attached model is written as
+UPT\,$\oplus$\,$F$. By Proposition~\ref{prop:pool}, on every query at most $-\log(1-w)$ nats are lost against $F$ and
+at most $-\log w$ against UPT. Nothing is retrained, and $F$ is used exactly as published.
+
+\subsection{Choice of the weight without test labels}
+\label{sec:crossfit}
+
+The appropriate weight differs between deployments. On a smooth river network a foundation model can be far sharper
+than any model trained on five synthetic sensors, while on a pressure network with strong shared disturbances the
+lifted sites carry information that is missed by $F$. The weight $w$ is therefore chosen separately for every episode
+and condition by stacking~\citep{yao2018stacking} on a cross fit of the labelled rows of the episode
+(Algorithm~\ref{alg:crossfit}). The support is split into $V$ folds. Each fold is predicted by both models from the
+remaining folds, with the held out inputs masked exactly as in the test condition, and $w$ is chosen on a grid to
+maximize the summed log density of the pool on all 48 held out rows. If $F$ is undefined for an episode, for instance
+because every support target is identical, its density is left out and $w=1$.
+
+The folds are contiguous blocks of the support rows in their stored order, and since the rows of an episode are drawn
+at random from its window, each block is a random subset of 12 rows when $V=4$. The extra missingness of a held out row
+is one seeded draw per row and condition, shared by both models: $k$ further observed inputs are removed, but at least
+one input is always kept. Held out rows start from the support masks, which may include the simulated dropout, so they
+can be somewhat sparser than the test queries. A held out row on which either model is undefined, for instance because
+the targets of the training folds are all equal, is left out of the sum, and $w=1$ if no row remains. In the benchmark
+the extra missingness of a condition is known. In deployment it is known too, because the missing inputs of a query are
+always visible at prediction time, so the held out rows can be given the mask of the query; only the condition level
+rule has been evaluated.
+
+\begin{algorithm}[t]
+\caption{Weight of UPT in the pool with a pretrained model}
+\label{alg:crossfit}
+\begin{algorithmic}[1]
+\Require support $\D$ of $n$ rows, test condition (extra inputs dropped), number of folds $V$, grid $G$
+\State split the support rows into $V$ folds $\D_1,\dots,\D_V$
+\For{$v=1,\dots,V$}
+  \State apply the extra missingness of the test condition to the inputs of $\D_v$
+  \State predict $\D_v$ with UPT and with $F$, both given only $\D\setminus\D_v$
+\EndFor
+\State $w^\star=\arg\max_{w\in G}\sum_{i=1}^{n}\log\big(w\,p_{{\rm UPT},i}+(1-w)\,p_{F,i}\big)$, where
+\Statex \quad $p_{\cdot,i}=p_\cdot(y_i\mid x_i,\tilde S_i,\D\setminus\D_{v(i)})$, $v(i)$ is the fold of row $i$
+\Statex \quad and $\tilde S_i$ its masked set of inputs
+\State \Return $w^\star$, used for every query of the episode in that condition
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Learning curve bias of the cross fit}
+\label{sec:lcbias}
+
+A cross fit with $V$ folds scores each model after only a fraction $(V-1)/V$ of the support has been seen, whereas at
+test time all of it is seen. If the two models improve at different rates as rows are added, they are misjudged by the
+cross fit by different amounts. UPT starts from a prior that was fine tuned on the network, so its accuracy depends
+less on the number of support rows. A foundation model that relies on in context learning alone has a steeper learning
+curve, so its test time quality is understated by a twofold cross fit, which fits on 24 rows, and the weight is pushed
+towards UPT. The bias shrinks as $V$ grows. The first pools used $V=2$, the grid
+\begin{equation}
+  G_0=\{0.02,0.04,\dots,0.98\}
+  \label{eq:grid0}
+\end{equation}
+and a separate weight for each training seed of UPT. Guided by this argument, and selected on development networks
+before any confirmatory score, the final rule uses $V=4$, so that each model is fitted on 36 rows, widens the grid to
+\begin{equation}
+  G_1=G_0\cup\{0.001,0.003,0.01,0.99,0.997,0.999\},
+  \label{eq:grid1}
+\end{equation}
+and pools $F$ with the equal mixture of the three training seeds of UPT. The price is four additional calls of $F$ per
+episode and condition. The argument is confirmed by the experiments: on river networks, the weight given to UPT is cut
+by a third to two thirds by the fourfold rule, and the remaining losses against TabPFN-3.5 by 72 to 93\%
+(Section~\ref{sec:res-tabpfn35} and Figure~\ref{fig:crossfit}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/crossfit.pdf}
+\caption{\label{fig:crossfit}Learning curve aware weights. Gain in NLL of UPT-SF attached to TabPFN-3.5 over
+TabPFN-3.5 alone, with the weight chosen by a twofold cross fit (open circles) and by the fourfold rule (filled
+circles), for every network and condition: (a) the original test periods of the four networks recorded in 2026;
+(b) the tasks recorded after the release of TabPFN-3.5.}
+\end{figure*}

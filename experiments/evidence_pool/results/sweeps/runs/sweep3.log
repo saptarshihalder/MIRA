@@ -1,0 +1,9 @@
+p3b_cell exit 0
+p3s_cell exit 0
+p3b_cell scored
+p3s_cell scored
+p3sb_cell exit 0
+p3sb_cell scored
+p3sbw_cell exit 0
+p3sbw_cell scored
+sweep done

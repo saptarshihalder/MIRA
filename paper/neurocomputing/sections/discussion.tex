@@ -1,0 +1,70 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Benefit of structure for a flexible model}
+\label{sec:disc-structure}
+
+The results follow a consistent pattern across five domains. A flexible model, whether one of the proposed transformers
+or a pretrained foundation model, is excellent on the patterns of inputs it knows and unreliable on the patterns it does
+not. The lifted sites behave the other way round. They are exact for every pattern of missing inputs under their model,
+and they lose only where the model is wrong. These complementary failure modes are turned into a strength by the linear
+pool, because Proposition~\ref{prop:pool} guarantees that the combination is never much worse than its better component
+on any single query. The matched comparisons of Table~\ref{tab:ablation}, which share backbone, data, head family and
+objective, show that the site head and gate improve a plain transformer, and the comparison with the closed-form anchor
+shows that the learned system adds substantially to the static structure.
+
+\subsection{Practical recommendations}
+\label{sec:disc-use}
+
+Three practical recommendations follow. Where no strong pretrained model is available, or where inputs fail often, UPT
+on its own is a strong choice: it outperforms equally sized plain transformers, neural processes and deep kriging in the
+controlled and preregistered comparisons, and its predictions degrade gracefully as sensors fail. Where a strong
+foundation model is available, attaching UPT to it is preferable to choosing between the two, since the sharpness of
+the foundation model on familiar inputs and the robustness of the lifted sites on unfamiliar ones are both inherited by
+the attached model, and the weight adapts to every deployment using support labels only. Finally, when the weight is
+chosen by cross fitting on a short support, the folds should leave each model most of the support; with 48 labelled
+rows, the final rule of four folds, a wider grid and a seed-density mixture clearly improved on the initial twofold rule.
+
+\subsection{Cost}
+\label{sec:disc-cost}
+
+UPT-SF costs eight forward passes of a 2.1 million parameter network per episode, one for each draw of the column
+embeddings, and its heads add less than 0.1\% to the parameters of the backbone. Attaching it to a foundation model
+requires both models and, with the final rule, four extra calls of the foundation model per episode and condition to
+set the weight. One call of TabPFN-3.5 took about two thirds of a second on an L4 GPU, so the overhead is modest
+compared with the cost of maintaining physical sensors.
+
+\subsection{Limitations}
+\label{sec:disc-limits}
+
+The study has clear boundaries.
+\begin{alphlist}
+  \item \emph{Temporal structure.} Support and query rows are drawn at random from the same window, so the evaluation
+  measures inference within a window rather than temporal extrapolation, and the anchor treats rows as independent.
+  Models that exploit temporal dynamics, such as GRIN or CSDI~\citep{cini2022grin,tashiro2021csdi}, may be stronger when
+  a long, contiguous record is available.
+  \item \emph{Model scope.} The synthetic prior of UPT is narrow, with five sensors and one factor, which limits UPT
+  alone on near-deterministic targets such as river discharge. The lifted state has one nuisance dimension on every
+  network, and the learned corrections are trained in the sign convention of the factor solver.
+  \item \emph{Pooling.} The pooling interface was evaluated only with TabPFN v2 and TabPFN-3.5; its guarantee holds for
+  any predictive density, but its gains with other foundation models, such as TabICL~\citep{qu2025tabicl}, remain to be
+  measured. The weight was fitted per dropout condition, with held-out rows that can be sparser than test queries; a
+  query-specific weight was not evaluated. The final rule changes folds, grid and seed aggregation together, and their
+  separate contributions were not isolated.
+  \item \emph{Evidence.} The comparisons of UPT-SF with PFN-L and of UPT with other pooling partners concern complete
+  systems; only the matched comparisons isolate the lifted sites. Some river columns refer to slightly different
+  episode sets, because TabPFN excludes constant-support episodes. The pooled intervals weight network windows equally
+  (Appendix~\ref{app:estimand}), and the post-release tests have 49 windows, too few to resolve the gain of 0.017 nats
+  with six inputs dropped at the stricter level of a second look.
+  \item \emph{Data and missingness.} The data of 2025 and 2026 are provisional, which is why a content digest of every
+  snapshot is recorded. Missingness is assumed to carry no information about the target; when sensors fail because of
+  the quantity they measure, a model of the failure process is needed.
+\end{alphlist}
+
+\subsection{Broader impact}
+\label{sec:disc-impact}
+
+Virtual sensors can extend the environmental monitoring of air quality, weather and rivers to places and times that are
+not covered by physical instruments. They should not be trusted blindly in safety-critical settings such as flood
+warning. Calibrated predictive distributions, the per-query guarantee of the pool and the open reporting of every
+preregistered outcome are intended to make that trust measurable.
