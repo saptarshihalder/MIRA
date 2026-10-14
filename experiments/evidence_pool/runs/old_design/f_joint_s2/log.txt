@@ -1,0 +1,2 @@
+{"out": "runs\\f_joint_s2", "model": "joint", "split": "full", "steps": 2000, "batch": 32, "queries": 16, "lr": 0.001, "lam": 0.1, "crps": 1.0, "drop": "any", "seed": 2, "threads": 5, "micro": 2, "per_net": 300, "reuse": 2, "val_every": 500, "arch": "{}", "nets": "all", "small_support": 0.25, "device": "cpu", "val_n": 40} parameters 163250
+100 nll -1.0911 x 0.4112 87s

@@ -1,0 +1,138 @@
+\section{The protocol record}
+\label{app:record}
+\label{sec:record}
+
+Every protocol is a file \path{docs/LIFTED_CAVITY_PROTOCOL_V*.md} in the project repository, which will be made
+available later, and every result file is in \path{artifacts/reports/lifted_cavity_paper/runs}. The protocols, the
+commit that froze each of them before its new comparisons were computed, and their outcomes are listed in
+Table~\ref{tab:protocols}; dates are in 2026, in Indian Standard Time. Every endpoint of protocols v6 to v10, which
+evaluate UPT on its own, is listed with its gain and interval in Table~\ref{tab:all-endpoints}, and the endpoints of
+protocols v10 to v17 are listed in Table~\ref{tab:fresh}.
+
+\begin{table*}[t]
+\caption{\label{tab:protocols}Preregistered protocols.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}p{0.06\textwidth}p{0.12\textwidth}p{0.33\textwidth}p{0.435\textwidth}@{}}
+\toprule
+Protocol & Commit, date & Purpose & Outcome \\
+\midrule
+v5 & \texttt{27e8637}, Oct 11 & Pool a transformer with lifted sites on new Beijing pollutants & Linear pool beats the
+transformer ($+0.024$); it does not beat a pool of two transformer seeds; geometric pool fails \\
+v6 & \texttt{f8eb0c0}, Oct 11 & UPT on METR-LA, PEMS-BAY, Intel & Beats the matched transformer ($+0.170$) and a pool of two
+transformers ($+0.126$), extrapolates to 16 sensors ($+0.156$); loses to TabPFN v2 with all inputs ($-0.255$) \\
+v7 & \texttt{a45b2cf}, Oct 11 & UPT against TabPFN v2 under sensor loss on PeMS03, PeMS08, China air & Beats TabPFN v2 with
+three ($+0.320$) and six ($+0.989$) inputs dropped and the matched transformer ($+0.361$); all pass \\
+v8 & \texttt{c1853a8}, Oct 11 & Neural process and kriging baselines on six networks & Beats TNP-D ($+0.38$ to $+1.05$)
+and calibrated kriging ($+1.01$ to $+1.32$); against CNP fails with all inputs because CNP diverges on Intel \\
+v9 & \texttt{4b4a026}, Oct 12 & Three new networks of 2026, larger models & Beats PFN-L ($+0.029$), TNP-D ($+0.258$) and
+kriging ($+0.708$) and TabPFN v2 in CRPS; loses to TabPFN v2 in NLL, because of the river network \\
+v10 & \texttt{82c873a}, Oct 12 & Scale-free UPT on four new networks of 2026 & Pooled tests of UPT-SF alone fail: against
+TabPFN v2 the two river networks decide, although UPT-SF wins on pressure ($+0.41$ to $+1.68$); against PFN-L, TNP-D
+and kriging 15 constant New York episodes break the mean, although UPT-SF wins on the other three networks
+($+0.11$ to $+1.62$) and in CRPS pooled over all four; two candidate models were omitted for compute budget \\
+v11 & \texttt{e2151ff}, Oct 12 & UPT attached to TabPFN v2 & All pass: $+0.171$, $+0.245$, $+0.604$; $+0.910$ over
+UPT-SF alone \\
+v12 & \texttt{fdef392}, Oct 13 & UPT against other partners & All pass: beats PFN-L ($+0.085$ to $+0.125$) and the
+closed-form sites ($+0.097$ to $+0.117$) as partners \\
+v13 & \texttt{99ebbd4}, Oct 13 & UPT attached to TabPFN-3.5 & All pass: $+0.042$, $+0.026$, $+0.025$; rivers lose 0.015
+to 0.029 \\
+v14 & \texttt{b14f6b4}, Oct 13 & Combinations sharper than the linear pool & The selected logarithmic pool fails every
+endpoint \\
+v15 & \texttt{6f29e0d}, Oct 13 & Fourfold cross fit, wider grid and seed-density mixture & Pass: $+0.055$, $+0.040$,
+$+0.040$; noninferiority on every network passes in 9 of 12 \\
+v16 & \texttt{48b0d6e}, Oct 14 & Frozen rule on tasks recorded after TabPFN-3.5 was released & All inputs passes
+($+0.034$); with inputs dropped the intervals touch zero \\
+v17 & \texttt{b6caa5c}, Oct 14 & Combined test on seven networks at 97.5\% & All inputs ($+0.031$) and three dropped
+($+0.020$) pass; six dropped ($+0.017$) does not \\
+\bottomrule
+\end{tabular}
+\tabnote{Each commit preceded the new comparisons of its protocol; protocols v12 to v15 reused previously scored data.}
+\end{table*}
+
+\input{generated/all_endpoints_table}
+
+\subsection{Amendments}
+\label{sec:amendments}
+
+Amendments were committed before the affected results were inspected. In protocol v5, the linear pool endpoints were
+added before any v5 score, with 97.5\% intervals to account for the two pooling rules. Protocol v6 had three
+amendments: logarithmic traffic speeds, recording undefined closed-form scores as missing, and recording undefined
+TabPFN scores on degenerate episodes as missing; the last followed a TabPFN run that stopped on a degenerate Intel
+episode, before the METR-LA and PEMS-BAY scores already written had been inspected. In protocol v8, a vectorized but
+distributionally identical sampler was used for kriging. In protocol v9 the matched transformer PFN-L was retrained,
+because earlier checkpoints had not been kept. Protocol v10 had five amendments: a time zone error in the USGS parser
+was fixed before any panel was built, the USGS download fell back to the Water Data OGC interface, the New York data
+were downloaded locally, two candidate models were dropped for compute budget, and TabPFN v2 was run on a second cloud
+platform with panels verified identical by content digest. Protocol v13 had one amendment about execution only, and in
+protocol v14 four combinations beyond the linear pool were compared, all fixed before any v14 run. Protocols v1 to v4
+developed the lifted sites on synthetic tasks and a first real target, before UPT existed; they are documented in the
+repository and are not used in this paper.
+
+\subsection{Estimand and intervals}
+\label{app:estimand}
+
+The pooled estimand is the mean over network-window clusters, not the mean over equally weighted networks. In v16,
+rivers contribute 22 of 30 clusters, and in v17 they contribute 33 of 49. The interval assumes independent cluster
+means, although adjacent windows share sensor panels, and normal critical values at 30 or 49 clusters are slightly
+narrower than Student-$t$ values. The preregistered intervals are reported as fixed in the protocols; a
+network-balanced or dependence-aware sensitivity analysis was not part of them.
+
+\section{Additional tables}
+\label{app:tables}
+
+The per-network gains of protocol v10 are given in Table~\ref{tab:v10-networks}, the tabular baselines of protocol v6
+in Table~\ref{tab:tabular}, and the per-network calibration and error metrics in Tables~\ref{tab:per-network-0},
+\ref{tab:per-network-3} and~\ref{tab:per-network-6}. TabPFN v2 CRPS and coverage were not recorded on the first six
+networks. LightGBM and iterative imputation fitted on 48 rows are far behind every in-context model, and both collapse
+when inputs fail, since they have no mechanism for patterns of missing inputs not seen in the support.
+
+\input{generated/v10_networks_table}
+
+\begin{table*}[t]
+\caption{\label{tab:tabular}Tabular baselines of protocol v6 (mean test NLL).}
+\centering\footnotesize
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Network & Dropped & PFN & LCT & UPT & TabPFN v2 & LightGBM & Imputation \\
+\midrule
+METR-LA & 0 & $-1.455$ & $-1.104$ & $-1.709$ & $\mathbf{-1.793}$ & $-0.395$ & $-0.811$ \\
+ & 3 & $-1.343$ & $-1.032$ & $\mathbf{-1.623}$ & $-1.552$ & $+0.216$ & $-0.515$ \\
+ & 6 & $-1.063$ & $-0.775$ & $\mathbf{-1.429}$ & $-1.211$ & $+0.926$ & $+0.351$ \\
+PEMS-BAY & 0 & $-2.357$ & $-2.240$ & $-2.490$ & $\mathbf{-2.682}$ & $-1.176$ & $-1.909$ \\
+ & 3 & $-2.223$ & $-2.103$ & $-2.365$ & $\mathbf{-2.457}$ & $-0.886$ & $-1.551$ \\
+ & 6 & $-1.896$ & $-1.827$ & $\mathbf{-2.131}$ & $-2.061$ & $-0.405$ & $-0.493$ \\
+Intel Lab & 0 & $-0.215$ & $+0.410$ & $-0.303$ & $\mathbf{-1.305}$ & $+0.543$ & $-0.162$ \\
+ & 3 & $+0.052$ & $+0.338$ & $\mathbf{-0.080}$ & $+0.821$ & $+5.343$ & $+2.681$ \\
+ & 6 & $+0.626$ & $+0.726$ & $\mathbf{+0.352}$ & $+2.363$ & $+11.79$ & $+27.87$ \\
+\bottomrule
+\end{tabular}
+\tabnote{Lower is better; 0, 3 and 6 further inputs dropped. PFN: plain transformer; LCT: transformer with lifted
+sites only; UPT: small Universal Pool Transformer; all three share backbone and training. Values from
+\texttt{confirm\_v6.json}.}
+\end{table*}
+
+\input{generated/per_network_tables}
+
+\section{Constant-support episodes and river networks}
+\label{app:failures}
+\label{sec:res-failures}
+
+When all 48 support targets of an episode are identical, the SF standardization falls to its small numerical floor and
+the predictive becomes extremely narrow. This happens in 43 episodes of protocol v10, 15 in New York and 28 in
+Washington, and in 17 of the post-release tasks. TabPFN refuses all of them, so they are excluded from every comparison
+with it by protocol. In Washington the queries of these episodes share the constant value, the narrow predictive
+scores very well, and the mean of UPT-SF in Table~\ref{tab:main} is flattered: $-3.31$ nats over all 1,439 episodes
+against $-3.17$ on the 1,411 where TabPFN is defined. In New York the queries differ from the constant support and
+score NLL values of the order of $10^5$ nats per episode. These 15 episodes dominate the mean of UPT-SF on that network
+and break the v10 comparisons of UPT alone with PFN-L, TNP-D and kriging. On the other 1,422 New York episodes UPT-SF
+scores $-2.29$, $-2.19$ and $-1.98$ nats with 0, 3 and 6 inputs dropped. The calibrated kriging baseline fails on the
+same episodes for the same reason, which explains its mean of $+85$ nats there, and PFN-L-SF is unstable on them and on
+nearly constant river episodes elsewhere (the label ``broken'' in Tables~\ref{tab:ablation} and~\ref{tab:v10-networks}).
+A larger scale floor is a natural mitigation but would require a new evaluation, so no corrected score is claimed.
+
+On rivers with all inputs, the predictive of TabPFN is far sharper than that of UPT-SF at about the same error of the
+mean: the two differ by only 0.014 and 0.010 in CRPS relative to the support scale on New York and Washington, but by
+more than a nat in NLL. The synthetic prior of UPT, five sensors with one factor, is much narrower than that of TabPFN,
+and widening it is the most direct remedy (Section~\ref{sec:conclusion}). Attached to TabPFN, UPT passes every v11
+endpoint on the same networks, because the weight moves to TabPFN where it is better.

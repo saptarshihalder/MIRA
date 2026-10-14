@@ -1,0 +1,2 @@
+{"out": "scratch/t_cell", "model": "joint", "split": "full", "steps": 6, "batch": 32, "queries": 16, "lr": 0.001, "lam": 0.1, "crps": 1.0, "drop": "any", "seed": 1, "threads": 4, "micro": 2, "per_net": 20, "reuse": 2, "val_every": 500, "arch": "{\"slide\": 3}", "nets": "all", "small_support": 0.25, "device": "cpu", "val_n": 40, "cell": 1, "dev": true} parameters 180278
+done 7 s

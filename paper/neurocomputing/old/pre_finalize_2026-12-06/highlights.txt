@@ -1,0 +1,7 @@
+Highlights (Neurocomputing asks for these as a separate editable file at submission; each is at most 85 characters)
+
+- Products of sensor sites are the universal predictors for missing inputs
+- Sites lifted to a target and nuisance state fuse sensors with shared noise
+- UPT lets transformer tokens parameterize lifted sites joined by a bounded pool
+- Beats matched transformers, TNP-D and deep kriging in preregistered tests
+- Improves TabPFN-3.5, also on tasks recorded after its release

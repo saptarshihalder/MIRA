@@ -1,0 +1,23 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Missing sensors have a structure, and it can be built into a transformer. Within static, sensor-local Gaussian sites,
+products are the predictors whose evidence adds up over groups of sensors, sites must be lifted to a joint state of
+target and nuisance to fuse sensors with shared noise exactly, and the linear opinion pool joins such a structured
+predictor with a flexible one while bounding the loss on every query. The Universal Pool Transformer starts from this
+exact structure and learns context-dependent corrections on top of it. On its own, it attains a lower negative log
+likelihood than an equally sized plain transformer on twelve of thirteen sensor networks, its lifted sites improve the
+plain transformer in matched comparisons, and it outperforms neural processes and calibrated deep kriging in the
+preregistered tests on two panels covering nine networks. Attached to a pretrained foundation model through the same
+pool, it makes TabPFN v2 robust to failing sensors and improves the much stronger TabPFN-3.5, including on data
+recorded after that model was released. These results were obtained under thirteen protocols, each committed before
+its new comparisons were computed, and every preregistered outcome is reported.
+
+The future scope of this work includes the following directions. A richer synthetic prior, with more sensors and more
+than one factor, is the most direct route to closing the gap of UPT alone on near-deterministic targets such as river
+discharge. A lifted state with more than one nuisance dimension may help where several independent disturbances act on
+a network. A temporal extension of the lifted sites would allow the order of time within a window to be exploited. The
+pooling interface can be evaluated with other tabular foundation models, such as TabICL, and the cross fit can be given
+the mask of each query in deployment. A larger scale floor should be evaluated as a remedy for constant support
+targets, and a model of the failure process would extend the method to sensors whose failure depends on the quantity
+they measure.

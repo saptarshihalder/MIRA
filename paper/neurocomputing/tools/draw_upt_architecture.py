@@ -15,7 +15,7 @@ import numpy as np
 import matplotlib.patches as P
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from draw_figures import (canvas, txt, box, arrow, route, title, sensor, matrix_glyph, joint_ellipse, save,  # noqa: E402
+from draw_figures import (canvas, txt, box, arrow, route, title, sublabel, sensor, matrix_glyph, joint_ellipse, save,  # noqa: E402
                           INK, GREY, PALE, BLUE, BLUE_L, TEAL, TEAL_L, PURPLE, PURPLE_L, ORANGE, ORANGE_L,
                           RED, RED_L, SENSORS, LIGHTS)
 
@@ -59,59 +59,66 @@ def density(ax, x0, y0, w, h, mu, sd, color, lw=1.6, fill=None, alpha=.25, weigh
 
 
 def main():
-    f, ax = canvas(8.2)
+    # Panel labels sit below the panels. The top row is drawn on a second, transparent axes shifted up by T,
+    # and the whole drawing is shifted up by B to leave room for the labels of the bottom row.
+    # TRIM removes the empty band above the top row where the panel titles used to be.
+    T, B, TRIM = .45, .45, .45
+    f, ax = canvas(8.2 + T + B - TRIM)
+    ax.set_ylim(-B, 8.2 + T - TRIM)
+    top = f.add_axes([0, 0, 1, 1]); top.set_xlim(0, 14.4); top.set_ylim(-B - T, 8.2 - TRIM); top.axis("off")
+    top.patch.set_alpha(0)
 
     # (a) cells
-    title(ax, .3, 7.92, "a", "Support and query as cells")
-    box(ax, .3, 3.62, 4.05, 4.0, color="white", edge="#aeb6be")
-    yq = cells(ax, .62, 6.86)
-    txt(ax, 3.98, 5.85, "48\nsupport\nrows", 12.5, color="#4a535b")
-    txt(ax, 3.98, yq + .15, "query", 12.5, color="#4a535b")
-    txt(ax, 2.33, 3.86, r"grey: missing cell; sensor 3 is absent from the query", 12, color="#4a535b")
+    sublabel(top, 2.33, 3.33, "a", "Support and query as cells")
+    box(top, .3, 3.62, 4.05, 4.0, color="white", edge="#aeb6be")
+    yq = cells(top, .62, 6.86)
+    txt(top, 3.98, 5.85, "48\nsupport\nrows", 12.5, color="#4a535b")
+    txt(top, 3.98, yq + .15, "query", 12.5, color="#4a535b")
+    txt(top, 2.33, 3.86, r"grey: missing cell; sensor 3 is absent from the query", 12, color="#4a535b")
 
     # (b) backbone
-    title(ax, 4.75, 7.92, "b", "Cell token transformer")
-    box(ax, 4.75, 3.62, 3.75, 4.0, color="white", edge="#aeb6be")
-    box(ax, 5.05, 6.18, 3.15, .95, color=PALE, edge=GREY, radius=.05)
-    txt(ax, 6.62, 6.8, "attention across the cells", 14.5)
-    txt(ax, 6.62, 6.46, "of each row", 14.5)
-    box(ax, 5.05, 4.95, 3.15, .95, color=PALE, edge=GREY, radius=.05)
-    txt(ax, 6.62, 5.57, "attention across the rows", 14.5)
-    txt(ax, 6.62, 5.23, "of each column", 14.5)
-    arrow(ax, (6.62, 6.18), (6.62, 5.93), lw=.9, scale=10)
-    txt(ax, 6.62, 4.6, r"$\times\,L$ blocks;  query rows attend", 13.5, color="#4a535b")
-    txt(ax, 6.62, 4.27, "to support rows only", 13.5, color="#4a535b")
-    txt(ax, 6.62, 3.88, "value or missing embedding + column embedding", 12, color="#4a535b")
-    arrow(ax, (4.35, 5.62), (4.75, 5.62), lw=1.1)
+    sublabel(top, 6.62, 3.33, "b", "Cell token transformer")
+    box(top, 4.75, 3.62, 3.75, 4.0, color="white", edge="#aeb6be")
+    box(top, 5.05, 6.18, 3.15, .95, color=PALE, edge=GREY, radius=.05)
+    txt(top, 6.62, 6.8, "attention across the cells", 14.5)
+    txt(top, 6.62, 6.46, "of each row", 14.5)
+    box(top, 5.05, 4.95, 3.15, .95, color=PALE, edge=GREY, radius=.05)
+    txt(top, 6.62, 5.57, "attention across the rows", 14.5)
+    txt(top, 6.62, 5.23, "of each column", 14.5)
+    arrow(top, (6.62, 6.18), (6.62, 5.93), lw=.9, scale=10)
+    txt(top, 6.62, 4.6, r"$\times\,L$ blocks;  query rows attend", 13.5, color="#4a535b")
+    txt(top, 6.62, 4.27, "to support rows only", 13.5, color="#4a535b")
+    txt(top, 6.62, 3.88, "value or missing embedding + column embedding", 12, color="#4a535b")
+    arrow(top, (4.35, 5.62), (4.75, 5.62), lw=1.1)
 
     # (c) heads
-    title(ax, 8.9, 7.92, "c", "Three heads on the query row")
-    box(ax, 8.9, 3.62, 5.2, 4.0, color="white", edge="#aeb6be")
-    box(ax, 9.15, 5.9, 4.7, 1.45, color=BLUE_L, edge=BLUE, radius=.05)
-    txt(ax, 11.5, 7.07, "Lifted site head (each observed query cell $j$)", 14.5, color=BLUE, weight="bold")
-    txt(ax, 11.5, 6.66, r"corrections $\delta^{\rm off}_j,\ \delta^{\rm slope}_j,\ \delta^{D}_j,\ s_j$", 15)
-    txt(ax, 11.5, 6.22, r"to the anchor site $\Rightarrow$ $(\Lambda_j,\eta_j)$, zero at initialization", 13.5)
-    box(ax, 9.15, 4.92, 4.7, .82, color=ORANGE_L, edge=ORANGE, radius=.05)
-    txt(ax, 11.5, 5.48, "Free head (target token)", 14.5, color=ORANGE, weight="bold")
-    txt(ax, 11.5, 5.13, r"$p_{\rm free}(y)$: Gaussian or three component mixture", 13.5)
-    box(ax, 9.15, 3.88, 4.7, .88, color=GREEN_L, edge=GREEN, radius=.05)
-    txt(ax, 11.5, 4.47, "Gate (target token)", 14.5, color=GREEN, weight="bold")
-    txt(ax, 11.5, 4.1, r"$\pi=\sigma(g)$, gate bias $+4$ at initialization", 13.5)
-    arrow(ax, (8.5, 5.62), (8.9, 5.62), lw=1.1)
+    sublabel(top, 11.5, 3.33, "c", "Three heads on the query row")
+    box(top, 8.9, 3.62, 5.2, 4.0, color="none", edge="#aeb6be")  # transparent: routes on the lower axes pass inside
+    box(top, 9.15, 5.9, 4.7, 1.45, color=BLUE_L, edge=BLUE, radius=.05)
+    txt(top, 11.5, 7.07, "Lifted site head (each observed query cell $j$)", 14.5, color=BLUE, weight="bold")
+    txt(top, 11.5, 6.66, r"corrections $\delta^{\rm off}_j,\ \delta^{\rm slope}_j,\ \delta^{D}_j,\ s_j$", 15)
+    txt(top, 11.5, 6.22, r"to the anchor site (zero at initialization) $\Rightarrow$ $(\Lambda_j,\eta_j)$", 13.5)
+    box(top, 9.15, 4.92, 4.7, .82, color=ORANGE_L, edge=ORANGE, radius=.05)
+    txt(top, 11.5, 5.48, "Free head (target token)", 14.5, color=ORANGE, weight="bold")
+    txt(top, 11.5, 5.13, r"$p_{\rm free}(y)$: Gaussian or three component mixture", 13.5)
+    box(top, 9.15, 3.88, 4.7, .88, color=GREEN_L, edge=GREEN, radius=.05)
+    txt(top, 11.5, 4.47, "Gate (target token)", 14.5, color=GREEN, weight="bold")
+    txt(top, 11.5, 4.1, r"$\pi=\sigma(g)$, gate bias $+4$ at initialization", 13.5)
+    arrow(top, (8.5, 5.62), (8.9, 5.62), lw=1.1)
 
     # (d) anchor
-    title(ax, .3, 3.2, "d", "Anchor fitted on the support")
+    sublabel(ax, 2.33, -.05, "d", "Anchor fitted on the support")
     box(ax, .3, .25, 4.05, 2.65, color=TEAL_L, edge=TEAL)
     txt(ax, 2.33, 2.5, "incomplete support only", 14.5, weight="bold")
     txt(ax, 2.33, 2.1, "EM with missing entries, then", 14)
     txt(ax, 2.33, 1.76, "factor analysis over $z=(y,h)$", 14)
     txt(ax, 2.33, 1.28, r"$x_j = w_j^{\top}z + c_j + e_j,\ \ e_j\sim\mathcal{N}(0,\psi_j)$", 15)
     txt(ax, 2.33, .72, "scale free: target standardized", 13, color="#4a535b")
-    txt(ax, 2.33, .44, "by the support mean and deviation", 13, color="#4a535b")
-    route(ax, [(4.1, 2.9), (4.1, 3.42), (8.62, 3.42), (8.62, 6.45), (9.15, 6.45)], color=TEAL, lw=1.1, style="dashed")
+    txt(ax, 2.33, .44, "by support mean and standard deviation", 13, color="#4a535b")
+    route(ax, [(4.1, 2.9), (4.1, 3.42), (8.62, 3.42), (8.62, 6.45 + T), (9.15, 6.45 + T)], color=TEAL, lw=1.1, style="dashed")
 
     # (e) exact fusion
-    title(ax, 4.75, 3.2, "e", "Exact fusion of lifted sites")
+    sublabel(ax, 6.62, -.05, "e", "Exact fusion of lifted sites")
     box(ax, 4.75, .25, 3.75, 2.65, color="white", edge="#aeb6be")
     txt(ax, 6.0, 2.42, r"$\Lambda=\Lambda_0+\sum_{j\in S}\Lambda_j$", 15.5)
     txt(ax, 6.0, 1.92, r"$\eta=\eta_0+\sum_{j\in S}\eta_j$", 15.5)
@@ -122,7 +129,7 @@ def main():
     txt(ax, 7.62, .5, r"marginal $p_{\rm site}(y)$", 13, color="#4a535b")
 
     # (f) linear pool
-    title(ax, 8.9, 3.2, "f", "Linear opinion pool")
+    sublabel(ax, 11.5, -.05, "f", "Linear opinion pool")
     box(ax, 8.9, .25, 5.2, 2.65, color=ORANGE_L, edge=ORANGE)
     txt(ax, 11.5, 2.5, r"$p_{\rm UPT}(y)=\pi\,p_{\rm site}(y)+(1-\pi)\,p_{\rm free}(y)$", 16)
     txt(ax, 11.5, 2.05, r"$-\log p_{\rm UPT}\leq\min\{-\log p_{\rm site}-\log\pi,\ -\log p_{\rm free}-\log(1-\pi)\}$", 13)
@@ -142,10 +149,10 @@ def main():
     txt(ax, X0 + .3, 1.6, r"$p_{\rm UPT}$", 13)
 
     # flows from the heads into fusion and pool
-    route(ax, [(9.15, 6.0), (8.75, 6.0), (8.75, 3.0), (7.6, 3.0), (7.6, 2.9)], color=BLUE, lw=1.1)
+    route(ax, [(9.15, 6.0 + T), (8.75, 6.0 + T), (8.75, 3.0), (7.6, 3.0), (7.6, 2.9)], color=BLUE, lw=1.1)
     arrow(ax, (8.5, 1.55), (8.9, 1.55), color=BLUE, lw=1.1)
-    route(ax, [(13.85, 5.33), (14.25, 5.33), (14.25, 2.95), (13.5, 2.95), (13.5, 2.9)], color=ORANGE, lw=1.1)
-    route(ax, [(13.85, 4.32), (14.05, 4.32), (14.05, 3.1), (12.6, 3.1), (12.6, 2.9)], color=GREEN, lw=1.1)
+    route(ax, [(13.85, 5.33 + T), (14.25, 5.33 + T), (14.25, 2.95), (13.5, 2.95), (13.5, 2.9)], color=ORANGE, lw=1.1)
+    route(ax, [(13.85, 4.32 + T), (14.05, 4.32 + T), (14.05, 3.1), (12.6, 3.1), (12.6, 2.9)], color=GREEN, lw=1.1)
     save(f, "upt_architecture")
 
 

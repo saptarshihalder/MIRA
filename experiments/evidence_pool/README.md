@@ -1,0 +1,16 @@
+# Universal Pool Transformer: one joint density for every pattern of sensor failures
+
+| File | Purpose |
+|---|---|
+| `joint.py` | the network that writes the density (`JointNet`), exact conditioning (`predictive`), scores |
+| `plain.py` | the matched transformer (one free answer per query) |
+| `data.py` | source windows, closed-form Gaussian model, reporting steps, scoring panels |
+| `train.py` | training; `colab/remote_final.py` lists the exact commands of all networks of the paper |
+| `evaluate.py`, `colab/remote_score.py` | scores on the test windows |
+| `analyze.py`, `extra.py`, `ablate.py`, `lam.py`, `timing.py`, `atlas.py` | statistics, further analyses, ablations, constant of the known inequality without a hidden state, computing time, forecast of failure costs |
+| `theory/` | numerical checks of the theorems (`check_hidden.py`: Theorem 3) and the two experiments with a known law |
+| `PROTOCOL.md` | the plan with its dated amendments |
+| `devpanel.py`, `devscore.py`, `devcomb.py` | development windows (before 10 September 2026) used to choose the design |
+
+Order: `colab/remote_final.py` (training), `colab/remote_score.py` (scores), `analyze.py`, `extra.py`, `lam.py`, `timing.py`,
+then `paper/scientific_reports/tools/make_results.py`.

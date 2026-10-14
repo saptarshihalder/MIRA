@@ -1,0 +1,12 @@
+== runs/p3w_cell  (2197 windows, 2s)
+  lost 0: nll +0.688 [+0.598, +0.777] | bin -0.124 [-0.187, -0.061] | new -0.024 [-0.076, +0.027] | cov 0.901 vs 0.885
+      usgs_ny    gain nll +0.916 bin -0.099 new -0.099 | ratio rmse 1.121 mae 1.105 crps 1.148
+      usgs_wa    gain nll +1.247 bin -0.594 new -0.201 | ratio rmse 1.129 mae 1.085 crps 1.131
+      dwd_p      gain nll +0.234 bin +0.199 new +0.209 | ratio rmse 0.909 mae 0.895 crps 0.871
+      aurn_pm25  gain nll +0.355 bin -0.001 new +0.009 | ratio rmse 0.989 mae 0.970 crps 0.981
+  lost 3: nll +0.725 [+0.628, +0.822] | bin -0.119 [-0.182, -0.056] | new -0.064 [-0.120, -0.007] | cov 0.912 vs 0.910
+  lost 6: nll +0.800 [+0.700, +0.900] | bin -0.088 [-0.158, -0.018] | new -0.070 [-0.137, -0.003] | cov 0.923 vs 0.925
+      usgs_ny    gain nll +1.077 bin -0.050 new -0.210 | ratio rmse 1.110 mae 1.099 crps 1.110
+      usgs_wa    gain nll +1.426 bin -0.598 new -0.388 | ratio rmse 1.063 mae 1.115 crps 1.103
+      dwd_p      gain nll +0.337 bin +0.293 new +0.338 | ratio rmse 0.839 mae 0.798 crps 0.780
+      aurn_pm25  gain nll +0.361 bin +0.001 new -0.003 | ratio rmse 0.989 mae 0.978 crps 0.982

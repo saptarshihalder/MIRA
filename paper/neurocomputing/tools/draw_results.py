@@ -43,6 +43,12 @@ NETCOL = {'Pressure': '#d62728', 'Temperature': '#ff7f0e', 'PM$_{2.5}$': '#2ca02
           'River NY': '#1f77b4', 'River WA': '#17becf', 'River PA': '#9467bd'}
 
 
+def panel_label(ax, text):
+    """Panel label centred below the x axis label of a panel, e.g. '(a) Four networks recorded in 2026'."""
+    ax.annotate(text, xy=(.5, 0), xycoords=ax.xaxis.label, xytext=(0, -5), textcoords='offset points',
+                ha='center', va='top', fontsize=8, fontweight='bold')
+
+
 def t_interval(v):
     """95% t-interval over clusters, from a confirm entry (gain, normal-theory interval at its level, n clusters)."""
     se = (v['hi'] - v['lo']) / (2 * Z[v.get('level', 0.95)])
@@ -67,7 +73,7 @@ def robustness(ax, c12, c13, c15):
     ax.set_ylim(top=1.32)                           # room for the legend above the curves
     ax.set_xticks([0, 3, 6]); ax.set_xlabel('additional inputs dropped')
     ax.set_ylabel('NLL $-$ NLL(TabPFN v2, all inputs)')
-    ax.set_title('(a) Four networks recorded in 2026', loc='left')
+    panel_label(ax, '(a) Four networks recorded in 2026')
     ax.legend(loc='upper left', frameon=False, fontsize=6, handlelength=2.2, borderaxespad=.2)
     ax.grid(alpha=.25, lw=.4)
 
@@ -96,7 +102,7 @@ def forest(ax, c16, c17):
     ax.set_yticks(ys); ax.set_yticklabels(labels); ax.invert_yaxis()
     ax.tick_params(axis='y', length=0)
     ax.set_xlabel('NLL gain of the pool over TabPFN-3.5 (nats)')
-    ax.set_title("(b) Tasks recorded after the release of TabPFN-3.5", loc='left')
+    panel_label(ax, "(b) Tasks recorded after the release of TabPFN-3.5")
     ax.legend(handles=[Line2D([], [], marker=mk, color=col, lw=.9, ms=3, label=lab) for _, lab, mk, col in CONDS],
               loc='lower right', frameon=False, fontsize=6, handlelength=1.6)
     ax.grid(axis='x', alpha=.25, lw=.4)
@@ -124,7 +130,7 @@ def crossfit(axs, c15, c17):
         ax.set_yticks(ys); ax.set_yticklabels(labels, fontsize=6.3); ax.invert_yaxis()
         ax.tick_params(axis='y', length=0)
         ax.set_xlabel('NLL gain of the pool over TabPFN-3.5 (nats)')
-        ax.set_title(title, loc='left')
+        panel_label(ax, title)
         ax.grid(axis='x', alpha=.25, lw=.4)
     axs[1].legend(handles=[Line2D([], [], marker='o', ls='', mfc='white', mec='.3', ms=3.2, label='twofold cross fit'),
                            Line2D([], [], marker='o', ls='', color='.3', ms=3.2, label='fourfold cross fit')],
@@ -148,7 +154,7 @@ def weights(ax, c13, c15, c17):
     ax.set_ylabel('mean stacking weight on UPT-SF')
     hs = [Line2D([], [], marker='o', ls='', color=c, ms=3.4, label=lab) for lab, c in NETCOL.items()]
     hs += [Line2D([], [], marker='o', ls='', color='.3', ms=3.4, label='after release (v16, v17)'),
-           Line2D([], [], marker='o', ls='', mfc='white', mec='.3', ms=3.4, label='original periods (v13, v15)')]
+           Line2D([], [], marker='o', ls='', mfc='white', mec='.3', ms=3.4, label='original periods (v10 networks)')]
     ax.legend(handles=hs, loc='upper right', frameon=False, fontsize=5.4, ncol=2, columnspacing=.5, handletextpad=.2)
     ax.grid(alpha=.25, lw=.4)
 

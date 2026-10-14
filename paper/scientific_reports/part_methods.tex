@@ -1,0 +1,127 @@
+\section{Methods}\label{sec:methods}
+
+\subsection{Prediction problem}\label{sec:m-problem}
+
+A \emph{window} is a short period of one target sensor. It supplies $n=48$ calibration rows. Row $i$ holds the readings $x_{i1},\dots,x_{iP}$ of $P=11$ input sensors, some of them missing, and the value $y_i$ of the target. A \emph{query} is another instant of the same window. It gives the readings $x_S$ of the sensors $S$ that work at that instant, and the task is to predict the density of the target value $y$. Every input and the target are first centred and divided by their standard deviation over the calibration rows, so the network never sees physical units.
+
+The interaction of sensors $j$ and $k$ in Theorem~\ref{thm:floor} is
+\begin{equation}
+\ell(y,x)=\log\frac{p(y\mid x_j,x_k)\,p(y)}{p(y\mid x_j)\,p(y\mid x_k)} ,
+\label{eq:interaction}
+\end{equation}
+where $p(y)$ is the density of the target without any reading. Its size is
+\begin{equation}
+M=\mathbb{E}\,\bigl|\ell(y,x)-\mathrm{med}\bigl(\ell(y,x)\mid x_j,x_k\bigr)\bigr| ,
+\label{eq:size}
+\end{equation}
+where $\mathrm{med}(\cdot\mid x_j,x_k)$ is the median over $y$ for fixed readings.
+
+\subsection{The written density}\label{sec:m-density}
+
+In world $c$, a hidden vector $f$ with $R$ independent standard Gaussian entries drives all sensors and the target:
+\begin{equation}
+x_j=\mu_{cj}+a_{cj}^\top f+\psi_{cj}^{1/2}\,\eta_j ,
+\label{eq:world-x}
+\end{equation}
+\begin{equation}
+y=m_c+b_c^\top f+s_c\,\eta_0 .
+\label{eq:world-y}
+\end{equation}
+The network writes the means $\mu_{cj}$ and $m_c$, the loadings $a_{cj}\in\mathbb{R}^R$ and $b_c\in\mathbb{R}^R$, the variances $\psi_{cj}$ and $s_c^2$, and the weight $\omega_c$ of the world. The noise terms $\eta_j$ and $\eta_0$ are independent standard Gaussian variables. Local worlds have $R=8$ hidden factors and all other worlds $R=5$.
+
+Conditioning on the readings $x_S$ needs three sums over the working sensors,
+\begin{equation}
+A_c=I_R+\sum_{j\in S}\frac{a_{cj}a_{cj}^\top}{\psi_{cj}} ,
+\label{eq:sum-A}
+\end{equation}
+\begin{equation}
+h_c=\sum_{j\in S}\frac{x_j-\mu_{cj}}{\psi_{cj}}\,a_{cj} ,
+\label{eq:sum-h}
+\end{equation}
+\begin{equation}
+e_c=\sum_{j\in S}\left[\frac{(x_j-\mu_{cj})^2}{\psi_{cj}}+\log(2\pi\psi_{cj})\right] ,
+\label{eq:sum-e}
+\end{equation}
+where $I_R$ is the identity matrix. The prediction of world $c$ is Gaussian with mean and variance
+\begin{equation}
+\hat y_c=m_c+b_c^\top A_c^{-1}h_c ,
+\label{eq:pred-mean}
+\end{equation}
+\begin{equation}
+\hat v_c=s_c^2+b_c^\top A_c^{-1}b_c ,
+\label{eq:pred-var}
+\end{equation}
+and the evidence of world $c$ is
+\begin{equation}
+\log Q_c(x_S)=-\tfrac12\left(e_c+\log\det A_c-h_c^\top A_c^{-1}h_c\right) .
+\label{eq:evidence}
+\end{equation}
+Equation~\eqref{eq:bayes} turns the evidence into the weights of the prediction. Every working sensor adds one term to each of the three sums, and a failed sensor adds nothing. The votes are thus cast about the hidden vector $f$ and not about the target.
+
+Two additions give the density heavy tails and keep it a mixture of Gaussian densities. Every world is present in three sizes, in which all its standard deviations are multiplied by $1$, $2$ or $4$, with shares that the network writes. Within each world, the variance of the target noise is larger with a small probability, also written by the network. The network thus describes a window by $146\times3\times2=876$ Gaussian densities. A fixed share of $0.5\%$ of the prediction goes to three broad Gaussian densities, which protect the logarithmic loss against extreme values of the target. The result is still one joint density. Supplementary Note~7 gives the formulas and a test against direct conditioning of the full covariance matrices.
+
+\subsection{The network}\label{sec:m-network}
+
+The input is a table with one row per calibration instant and one column per sensor, plus one column for the target. Each cell is described by six numbers: the value, whether it is present, the value that a closed-form Gaussian model of the window reconstructs from the whole row, the standardized difference between the two, the distance to the nearest value in the same column, and the scatter of the column among similar rows. The closed-form model is a Gaussian density fitted to the incomplete table by expectation--maximization\cite{little2019statistical} and reduced to two shared factors\cite{anderson1956statistical}. A small perceptron turns the six numbers into a token of size $128$, to which a description of the column is added.
+
+Four transformer blocks follow. Each applies attention with four heads among the cells of a row, attention among the cells of a column, and a perceptron with $256$ hidden units. In the attention along a column, a learned linear function of five distances between the two rows is added to the score, so that similar states can find each other. The tokens carry no index of the row or of the sensor, and the written density does not depend on their order.
+
+Linear maps of the final tokens write the four kinds of worlds. The two \emph{global worlds} start at the closed-form model, and the network corrects their means, loadings and variances. A \emph{local world} is centred at a calibration row. Five of its factors are the shared factors of the window, scaled by the network, and the other three point from this row to three other rows that the network selects, so the state can move along paths that were observed. A \emph{repeat world} is centred at a calibration row and has little noise. In a \emph{value world}, the target repeats its value of a calibration row, while the readings follow the closed-form model given that value. All corrections are zero at the start of training, so the network begins as a mixture of classical models: the closed-form model, a local smoother and a nearest-neighbour rule. It has @@params_joint@@ trainable weights. Supplementary Note~8 gives all details.
+
+\subsection{Training}\label{sec:m-training}
+
+Training windows are drawn at random from the source period of the seven networks, with a random target sensor and its eleven input sensors. The $48$ test targets of each network are never used as training targets. For a query with target $y$ and surviving readings $x_S$, the loss is
+\begin{equation}
+-\log\bar Q(y\mid x_S)+\mathrm{CRPS}\bigl(Q(\cdot\mid x_S),y\bigr)-\frac{\lambda_x}{|S|}\log Q(x_S) .
+\label{eq:loss}
+\end{equation}
+Here $\bar Q(y\mid x_S)$ is the average of the predictive density over the \emph{reporting step} that contains $y$, that is, over the interval of values that the instrument reports as $y$. CRPS is the continuous ranked probability score\cite{gneiting2007scoring}, which has a closed form for mixtures of Gaussian densities\cite{grimit2006crps}, $|S|$ is the number of surviving readings, and $\lambda_x=0.1$. The last term is the likelihood of the readings. By Theorem~\ref{thm:one}, the prediction term and the likelihood of the readings together control every failure pattern. For each query, further sensors are removed at random: with probability $0.4$ at most one, otherwise between zero and eight, and at least one reading is always kept.
+
+Each step uses $64$ windows with $24$ queries. The optimizer is AdamW\cite{loshchilov2019adamw} with a learning rate of $10^{-3}$, a warm-up of $100$ steps, a cosine decay to $2\%$ over @@steps@@ steps, a weight decay of $0.01$ and gradient clipping at norm $2$. One quarter of the training tables has $36$ calibration rows instead of $48$, which matches the size used for cross-fitting below. @@train_time@@ Three networks are trained from different random seeds, and their densities are averaged with equal weights, which again gives one joint density.
+
+\subsection{Sensor networks and windows}\label{sec:m-data}
+
+Seven networks from public services are used. Three are networks of river gauges of the U.S.\ Geological Survey\cite{usgs2026nwis} in New York ($290$ gauges), Washington ($237$) and Pennsylvania ($304$), which report river discharge every $30$ minutes. Two are networks of the German weather service\cite{dwd2026}, with $206$ stations for air pressure and $487$ for air temperature. Two belong to the Automatic Urban and Rural Network of the United Kingdom\cite{defra2026ukair,carslaw2012openair}, with $145$ stations for fine particulate matter (PM$_{2.5}$) and $137$ for nitrogen dioxide (NO$_2$). The last four networks report hourly values. Discharge and air quality are used as $\log(1+x)$, the other quantities in their physical units.
+
+Every network has a source period, from which all training windows come, and a later test period. The source periods end on 1 July 2026 for the river networks and on 1 April 2026 for the others. The test windows lie between 10 September and 12 October 2026. They were recorded after the release of the newest comparison model, TabPFN-3.5, on 9 September 2026, so no model can have seen them. A window lasts three days for rivers and seven days otherwise. The eleven inputs of a target are the nearest stations or, for rivers, the gauges with the highest correlation over the source period.
+
+For each network, $48$ target sensors and all test windows were selected with a fixed random seed. The $48$ calibration rows and $48$ queries of a window are drawn at random from the instants at which the target is observed. In addition to the gaps in the records, $20\%$ of the calibration readings are removed at random. This gives $2{,}344$ windows of $335$ targets with $112{,}512$ queries. Every query is answered three times: with all available readings and after the removal of three and of six further sensors chosen at random. The data are provisional and may be revised by their publishers. The exact snapshots are stored with checksums.
+
+\subsection{Comparison methods}\label{sec:m-baselines}
+
+\emph{TabPFN-3.5}\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. It receives the calibration rows and the queries of each window, with missing readings marked as missing, and averages eight estimators, its default. It returns no prediction for the $17$ windows whose calibration targets are all identical. These windows are left out of every comparison with it.
+
+The \emph{matched transformer} separates the effect of the joint density from everything else. It has the same closed-form model, cell features, distances, number and size of blocks, training data, loss and schedule. The difference is that every query travels through the network, and a free output head writes the prediction: eight Gaussian components around the closed-form prediction and two components per calibration row that can repeat its target value. It can express the same kinds of predictions, but nothing ties its answers under different failure patterns together. It has @@params_plain@@ trainable weights and is also averaged over three seeds.
+
+Two classical methods complete the comparison: the closed-form \emph{Gaussian model} described above, conditioned on the surviving readings, and Bayesian linear \emph{regression} of the target on the surviving sensors, fitted to the calibration rows in which all of these sensors are present.
+
+\subsection{Scores and statistics}\label{sec:m-stats}
+
+The main score is the CRPS. It generalizes the absolute error to predictive densities, rewards sharp and calibrated predictions, and is not affected by the rounding of the readings. The CRPS of a window is averaged over its queries and divided by the standard deviation of its calibration targets, so that small and large rivers count alike. The second score is the log loss at the reporting step, the negative logarithm of the probability that a prediction gives to the reporting step that contains the observed value. For discharge the step is $0.01$ cubic feet per second below $10$ and three significant digits above; it is $0.1$ for the other quantities in their physical units. The log loss of the density itself is reported in Supplementary Note~10 only, because it rewards arbitrarily narrow peaks at values that are reported repeatedly. For TabPFN-3.5, whose stored outputs contain the density at the observed value, the probability of the step is approximated by the density times the width of the step, but at most one. The approximation is in favour of TabPFN-3.5 when its peaks are narrower than a step.
+
+Windows of the same days are not independent. All comparisons are therefore paired by window, averaged within each of the $49$ combinations of network and week or three-day period, and then averaged over these $49$ groups. Intervals are $t$ intervals with $48$ degrees of freedom over the groups. CRPS values are compared by the logarithm of their ratio. Nine comparisons were declared as primary before scoring, each three with zero, three and six removed sensors: the CRPS of UPT against the matched transformer, the CRPS of UPT against TabPFN-3.5, and the log loss of UPT combined with TabPFN-3.5 against TabPFN-3.5 alone. Their intervals have a joint level of $95\%$ by the Bonferroni rule, that is $99.44\%$ each. All other intervals are at $95\%$ and are descriptive.
+
+\subsection{Combination with a foundation model}\label{sec:m-attach}
+
+The combination of UPT with TabPFN-3.5 is the weighted average of the two predictive densities\cite{yao2018stacking}. The weight is chosen for every window and failure condition without looking at any query target. The calibration rows are split into four folds, both models predict each fold from the other three, with the same number of sensors removed as in the queries, and the weight with the smallest total log loss at the reporting step is taken from a fixed grid between $0.001$ and $0.999$. An average with weight $w$ on UPT loses at most $\log(1/w)$ nats against UPT and at most $\log(1/(1-w))$ nats against the foundation model.
+
+\subsection{Unseen failures and forecasts of their cost}\label{sec:m-atlas}
+
+For the test of unseen failures, UPT and the matched transformer are each trained twice with one seed and @@steps_one@@ steps: with at most one removed sensor per query, and with the usual number. On the test windows, between zero and ten sensors are then removed from every query in a fixed random order.
+
+The cost of a failure pattern is the increase of the log loss at the reporting step when its sensors are lost. The forecast uses the written density only: $48$ samples of readings and target are drawn from it, and the average increase of the loss over these samples estimates how much information about the target the lost readings carry beyond the surviving ones. The realized cost is the average increase over the $48$ queries of the window. Both are computed for all $2{,}048$ patterns of every sixth test window.
+
+\subsection{Experiments with a known law}\label{sec:m-known}
+
+For Fig.~\ref{fig:floor}, the target $y$ and the disturbance $u$ are independent standard Gaussian variables, and the gauges read
+\begin{equation}
+x_1=y+du+0.3\,\varepsilon_1 ,
+\label{eq:toy1}
+\end{equation}
+\begin{equation}
+x_2=y-du+0.3\,\varepsilon_2 ,
+\label{eq:toy2}
+\end{equation}
+where $d$ is the strength of the disturbance and $\varepsilon_1,\varepsilon_2$ are independent standard Gaussian errors. In the sensor-wise network each gauge has its own perceptron with two hidden layers, whose outputs are the precision and the location of a Gaussian vote on $y$. The second network differs only in that the votes concern the pair $(y,u)$. Both are trained on all four patterns with the exact excess loss. The smallest possible excess loss over all experts is a convex problem, which is solved on a grid (Supplementary Note~2).
+
+For Fig.~\ref{fig:patterns}, the law of eight readings and the target is a pool of three Gaussian worlds with two shared disturbances. The joint model is a pool of eight worlds whose parameters are trained directly. The mask-aware network is a perceptron with three hidden layers of $256$ units, which receives the readings and the pattern and returns a mixture of five Gaussian densities. All $256$ excess losses are estimated on the same @@pat_n@@ samples, against the exact conditional densities. The number $D$ of Theorem~\ref{thm:few} is computed by Monte Carlo integration (Supplementary Note~4).

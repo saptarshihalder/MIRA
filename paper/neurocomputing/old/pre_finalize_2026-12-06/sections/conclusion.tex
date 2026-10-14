@@ -1,0 +1,22 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Missing sensors have a structure, and it is unique. Products of sites are the only predictors whose evidence adds up
+over groups of sensors, sites must be lifted to a joint state of target and nuisance when noise is shared, and the
+linear opinion pool is the rule that joins such a structured predictor with a flexible one while guaranteeing, on every
+query, that little can be lost. All three results are built into one network, the Universal Pool Transformer. On its
+own, a lower negative log likelihood than that of an equally sized plain transformer is obtained by UPT on twelve of
+thirteen sensor networks, the lifted sites help in controlled comparisons with identical target pipelines, and neural
+processes and deep kriging are outperformed in the preregistered tests on nine networks. When attached to a pretrained
+foundation model through the same pool, UPT makes TabPFN v2 robust to failing sensors and improves the much stronger
+TabPFN-3.5, including on data recorded after that model was released, under thirteen protocols, each committed before
+its new comparisons were computed.
+
+The future scope of this work includes the following directions. A richer synthetic prior, with more sensors and more
+than one factor, is the most direct route to closing the gap of UPT alone on near deterministic targets such as river
+discharge. A lifted state with more than one nuisance dimension may help where several independent disturbances act on
+a network. A temporal extension of the lifted sites would allow the order of time within a window to be exploited. The
+pooling interface can be evaluated with other tabular foundation models, such as TabICL, and the cross fit can be given
+the mask of each query in deployment. A larger floor on the standardization scale would remove the failures on
+constant support targets, and a model of the failure process would extend the method to sensors whose failure depends
+on the quantity they measure.

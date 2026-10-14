@@ -1,0 +1,59 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Benefit of structure for a flexible model}
+\label{sec:disc-structure}
+
+The results follow a consistent pattern across five domains. A flexible model, whether one of the proposed transformers
+or a pretrained foundation model, is excellent on the patterns of inputs it knows and unreliable on the patterns it does
+not. The lifted sites behave the other way round. They are exact for every pattern of missing inputs under their model,
+and they lose only where the model is wrong. These complementary failure modes are turned into a strength by the linear
+pool, because Proposition~\ref{prop:pool} guarantees that the combination is never much worse than its better component
+on any single query. The controlled comparisons with plain transformers that share the backbone, data, training and
+target pipeline of UPT (Table~\ref{tab:ablation}), and with the closed form sites, which share the structure but not the
+learning, show that both halves are needed.
+
+\subsection{Practical recommendations}
+\label{sec:disc-use}
+
+Three practical recommendations follow. Where no strong pretrained model is available, or where inputs fail often, UPT
+on its own is a strong choice: equally sized plain transformers, neural processes and deep kriging are outperformed, and
+the predictions degrade gracefully as sensors fail. Where a strong foundation model is available, attaching UPT to it is
+preferable to choosing between the two, since the sharpness of the foundation model on familiar inputs and the
+robustness of the lifted sites on unfamiliar ones are both inherited by the attached model, and the weight adapts to
+every deployment using support labels only. Finally, when the weight is chosen by cross fitting, the number of folds
+should reflect how differently the two models learn; with 48 labelled rows, four folds were clearly better than two.
+
+\subsection{Cost}
+\label{sec:disc-cost}
+
+UPT-SF costs eight forward passes of a 2.1 million parameter network per episode, one for each draw of the column
+embeddings, and less than 0.1\% is added to the backbone by its heads. Attaching it to a foundation model requires both
+models and, with the fourfold rule, four extra calls of the foundation model per episode and condition to set the
+weight. One call of TabPFN-3.5 took about two thirds of a second on an L4 GPU, so the overhead is modest compared with
+the cost of maintaining physical sensors.
+
+\subsection{Limitations}
+\label{sec:disc-limits}
+
+The study has clear boundaries. The order of time within a window is ignored by the episodes, so temporal dynamics are
+not exploited, and models that exploit them, such as GRIN or CSDI~\citep{cini2022grin,tashiro2021csdi}, may be stronger
+when a long, contiguous record is available. The deep kriging baseline works on the local graph of each target rather
+than on the full network. The source and test data of 2025 and 2026 are provisional and may be revised by their
+publishers, which is why a content digest of every snapshot is recorded. The synthetic prior of UPT is narrow, with five
+sensors and one factor, which limits UPT alone on near deterministic targets such as river discharge. The lifted state
+has one nuisance dimension on every network. The pooling interface was evaluated only with the TabPFN family, TabPFN v2
+and TabPFN-3.5; its guarantee holds for any predictive density, but its empirical gains with other tabular foundation
+models, such as TabICL~\citep{qu2025tabicl}, have not been measured. The cross fit was evaluated with the extra
+missingness of each condition known in advance. The tests on data recorded after the release of TabPFN-3.5 have 49
+windows, too few to resolve the gain of 0.017 nats with six inputs dropped at the stricter level of a second look.
+Finally, missingness is assumed to carry no information about the target; when sensors fail because of the quantity
+they measure, a model of the failure process is needed.
+
+\subsection{Broader impact}
+\label{sec:disc-impact}
+
+Virtual sensors can extend the environmental monitoring of air quality, weather and rivers to places and times that are
+not covered by physical instruments. They should not be trusted blindly in safety critical settings such as flood
+warning. Calibrated predictive distributions, the per query guarantee of the pool and the open reporting of every
+failure are intended to make that trust measurable.

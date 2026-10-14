@@ -1,0 +1,25 @@
+\subsection{A transformer that writes the density}\label{sec:model}
+
+The theory asks for a network whose output is a joint density. Figure~\ref{fig:network} shows how UPT builds one. A transformer reads the calibration table of a window once. Its output is not a prediction but a description of the window: a pool of $146$ Gaussian worlds, each with its own mean, shared disturbances, noise levels and weight. There are four kinds of worlds, and each kind stands for a simple idea about the next reading.
+\begin{enumerate}[(a)]
+\item Two \textbf{global worlds}: the window behaves as one Gaussian system in which a few hidden factors move all sensors.
+\item Forty-eight \textbf{local worlds}, one per calibration row: the system is close to the state seen in that row, and it can move from there towards other rows that the network selects.
+\item Forty-eight \textbf{repeat worlds}, one per calibration row: that row occurs again.
+\item Forty-eight \textbf{value worlds}, one per calibration row: the target takes the same value as in that row, while everything else is free. This matters because many instruments report rounded values.
+\end{enumerate}
+Every world is present in three sizes, with its standard deviations multiplied by one, two and four, so that the density can have heavy tails.
+
+After the density is written, the network is not used any more. A query is answered by three sums over the sensors that work (Methods, equations~\eqref{eq:sum-A} to~\eqref{eq:sum-e}). Each working sensor casts one vote in every world. The votes are about the hidden factors of the world, not about the target, so the floor of Theorem~\ref{thm:floor} does not apply. A failed sensor adds nothing. The weight of a world after the readings are known follows from Bayes' rule,
+\begin{equation}
+\pi_c(x_S)=\frac{\omega_c\,Q_c(x_S)}{\sum_b\omega_b\,Q_b(x_S)} ,
+\label{eq:bayes}
+\end{equation}
+where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive} the gate is a free output of the network. Here the gate is computed, and this is what keeps all answers consistent.
+
+Two facts follow for every value of the trained weights (Supplementary Note~6). First, the pool is one joint density, so Theorems~\ref{thm:one} and~\ref{thm:few} apply to it, and it is never worse than its best world by more than the logarithm of one over the weight of that world. The same holds when the densities of several trained networks are averaged. Second, the rule contains attention as a special case. For repeat worlds without shared disturbances, equation~\eqref{eq:bayes} is a softmax attention layer: the calibration rows are the keys, the stored targets are the values, and the score is a sum of one term per sensor. Losing a sensor removes its term from the score, and the result is still the exact conditional of the same density. Attention has been read as inference in a Gaussian mixture before\cite{nguyen2022mgk}. The reading here is exact, and it stays exact when inputs are lost.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_network.pdf}
+\caption{\textbf{The network writes a density once, and every query is answered by conditioning it.} (a) Calibration table of a real window (air temperature), with white cells for missing readings, and the four kinds of worlds that the trained network writes for it, shown for one sensor and the target. Ellipses reach $1.5$ standard deviations, and dots are calibration rows. (b) One query of the same window with zero, three, six and nine failed sensors (crosses), and the predicted probability of small bins of the target.}\label{fig:network}
+\end{figure}

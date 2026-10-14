@@ -1,0 +1,29 @@
+\begin{table*}[t]\centering\footnotesize
+\caption{\label{tab:main}Mean test NLL of UPT-SF and the baselines.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Network & UPT-SF & PFN-L & TabPFN v2 & TNP-D & Krig.\ (cal.) & FA-Gauss. \\
+\midrule
+METR-LA & $\mathbf{-1.82}$/$\mathbf{-1.60}$ & \ensuremath{-1.48}/\ensuremath{-1.09} & \ensuremath{-1.79}/\ensuremath{-1.21} & \ensuremath{-1.37}/\ensuremath{-0.44} & \ensuremath{-0.50}/\ensuremath{+0.30} & \ensuremath{-0.15}/\ensuremath{-0.29} \\
+PEMS-BAY & $\mathbf{-2.68}$/$\mathbf{-2.34}$ & \ensuremath{-2.42}/\ensuremath{-2.03} & \ensuremath{-2.68}/\ensuremath{-2.06} & \ensuremath{-2.11}/\ensuremath{-0.92} & \ensuremath{-1.46}/\ensuremath{-0.57} & \ensuremath{-0.94}/\ensuremath{-1.02} \\
+Intel Lab & \ensuremath{-0.95}/$\mathbf{-0.02}$ & \ensuremath{-0.32}/\ensuremath{+0.79} & $\mathbf{-1.30}$/\ensuremath{+2.36} & \ensuremath{+0.03}/\ensuremath{+1.75} & \ensuremath{+0.94}/\ensuremath{+2.72} & \ensuremath{+0.49}/\ensuremath{+0.64} \\
+PeMS03 & $\mathbf{-1.30}$/$\mathbf{-1.00}$ & \ensuremath{-1.03}/\ensuremath{-0.80} & \ensuremath{-1.04}/\ensuremath{-0.04} & \ensuremath{-0.93}/\ensuremath{-0.16} & \ensuremath{-0.42}/\ensuremath{-0.34} & \ensuremath{-0.57}/\ensuremath{-0.52} \\
+PeMS08 & $\mathbf{-2.54}$/$\mathbf{-2.12}$ & \ensuremath{-1.12}/\ensuremath{-1.01} & \ensuremath{-1.82}/\ensuremath{-0.62} & \ensuremath{-1.07}/\ensuremath{-0.43} & \ensuremath{-0.68}/\ensuremath{-0.94} & \ensuremath{-1.28}/\ensuremath{-1.27} \\
+China air & $\mathbf{-0.25}$/$\mathbf{-0.03}$ & \ensuremath{-0.12}/\ensuremath{+0.06} & \ensuremath{-0.24}/\ensuremath{+0.92} & \ensuremath{-0.05}/\ensuremath{+0.21} & \ensuremath{+0.17}/\ensuremath{+0.51} & \ensuremath{+0.27}/\ensuremath{+0.26} \\
+\midrule
+DWD temp. & $\mathbf{+1.02}$/$\mathbf{+1.22}$ & \ensuremath{+1.04}/\ensuremath{+1.25} & \ensuremath{+1.32}/\ensuremath{+2.14} & \ensuremath{+1.19}/\ensuremath{+1.62} & \ensuremath{+1.39}/\ensuremath{+1.49} & \ensuremath{+1.52}/\ensuremath{+1.45} \\
+AURN NO$_2$ & $\mathbf{+0.22}$/$\mathbf{+0.41}$ & \ensuremath{+0.23}/\ensuremath{+0.44} & \ensuremath{+0.30}/\ensuremath{+0.62} & \ensuremath{+0.31}/\ensuremath{+0.55} & \ensuremath{+0.37}/\ensuremath{+0.54} & \ensuremath{+0.47}/\ensuremath{+0.51} \\
+USGS PA & \ensuremath{-2.62}/\ensuremath{-2.27} & \ensuremath{-2.26}/\ensuremath{-1.97} & $\mathbf{-3.66}$/$\mathbf{-2.72}$ & \ensuremath{-1.82}/\ensuremath{-0.91} & \ensuremath{-0.82}/\ensuremath{-0.37} & \ensuremath{-0.86}/\ensuremath{-1.08} \\
+USGS NY & \ensuremath{+2024.70}/\ensuremath{+1305.58} & \ensuremath{-1.56}/\ensuremath{-1.34} & $\mathbf{-3.63}$/$\mathbf{-2.88}$ & \ensuremath{-1.41}/\ensuremath{-0.75} & \ensuremath{+85.31}/\ensuremath{+85.80} & \ensuremath{-0.17}/\ensuremath{-0.26} \\
+USGS WA & \ensuremath{-3.31}/\ensuremath{-2.98} & \ensuremath{-2.73}/\ensuremath{-2.47} & $\mathbf{-4.97}$/$\mathbf{-4.41}$ & \ensuremath{-2.51}/\ensuremath{-2.11} & \ensuremath{-1.95}/\ensuremath{-1.78} & \ensuremath{-2.22}/\ensuremath{-2.24} \\
+DWD pressure & $\mathbf{-0.57}$/$\mathbf{-0.22}$ & \ensuremath{-0.01}/\ensuremath{+0.14} & \ensuremath{-0.15}/\ensuremath{+1.46} & \ensuremath{+0.09}/\ensuremath{+1.40} & \ensuremath{+0.15}/\ensuremath{+0.65} & \ensuremath{+0.07}/\ensuremath{+0.03} \\
+AURN PM$_{2.5}$ & \ensuremath{-0.40}/$\mathbf{-0.21}$ & \ensuremath{-0.27}/\ensuremath{-0.10} & $\mathbf{-0.43}$/\ensuremath{+0.07} & \ensuremath{-0.21}/\ensuremath{+0.06} & \ensuremath{-0.07}/\ensuremath{+0.08} & \ensuremath{+0.13}/\ensuremath{+0.08} \\
+\bottomrule
+\end{tabular}
+\tabnote{Lower is better; all inputs / six further inputs dropped. Learned models are averaged over three seeds; best
+value per row in bold; networks recorded in 2026 below the rule. On USGS NY the means of UPT-SF and calibrated kriging
+are dominated by 15 episodes with identical support targets (UPT-SF scores $-2.29$ on the other 1,422 episodes with
+all inputs; Appendix~\ref{app:failures}); on USGS WA, 28 such episodes flatter UPT-SF ($-3.17$ without them). TabPFN v2
+excludes these episodes; the other columns retain them.}
+\end{table*}

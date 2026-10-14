@@ -1,0 +1,7 @@
+== runs/plain_cell: combination with TabPFN-3.5 (2181 windows, 79s)
+  lost 0 best: nll +0.779 [+0.676, +0.882] | bin +0.070 [+0.057, +0.083] | by network (gain at the step, weight, rmse ratio) usgs_ny +0.111 0.32 1.043 usgs_wa +0.007 0.09 1.016 dwd_p +0.126 0.73 0.949 aurn_pm25 +0.034 0.49 0.993
+  lost 0 mean: nll +0.775 [+0.674, +0.877] | bin +0.071 [+0.057, +0.085] | by network (gain at the step, weight, rmse ratio) usgs_ny +0.112 0.35 1.041 usgs_wa -0.004 0.14 1.019 dwd_p +0.135 0.67 0.941 aurn_pm25 +0.042 0.49 0.990
+  lost 3 best: nll +0.787 [+0.683, +0.891] | bin +0.063 [+0.051, +0.075] | by network (gain at the step, weight, rmse ratio) usgs_ny +0.101 0.32 1.064 usgs_wa +0.005 0.09 1.018 dwd_p +0.115 0.82 0.933 aurn_pm25 +0.031 0.52 0.995
+  lost 3 mean: nll +0.782 [+0.679, +0.884] | bin +0.063 [+0.050, +0.075] | by network (gain at the step, weight, rmse ratio) usgs_ny +0.100 0.35 1.059 usgs_wa -0.008 0.14 1.022 dwd_p +0.121 0.74 0.928 aurn_pm25 +0.037 0.50 0.992
+  lost 6 best: nll +0.834 [+0.731, +0.937] | bin +0.079 [+0.062, +0.095] | by network (gain at the step, weight, rmse ratio) usgs_ny +0.104 0.34 1.071 usgs_wa +0.007 0.10 1.017 dwd_p +0.171 0.90 0.896 aurn_pm25 +0.031 0.57 0.993
+  lost 6 mean: nll +0.828 [+0.726, +0.930] | bin +0.077 [+0.060, +0.094] | by network (gain at the step, weight, rmse ratio) usgs_ny +0.101 0.37 1.066 usgs_wa -0.006 0.15 1.016 dwd_p +0.176 0.83 0.892 aurn_pm25 +0.038 0.53 0.990

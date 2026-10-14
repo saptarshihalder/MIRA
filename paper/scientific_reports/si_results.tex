@@ -1,0 +1,50 @@
+% Supplementary Note 10: detailed results.
+\section{Detailed results}\label{sn:results}
+
+All values refer to the test windows for which TabPFN-3.5 returns a prediction, unless stated otherwise. Intervals are $t$ intervals over the $49$ groups of network and period. For a single network, they are $t$ intervals over its $4$ or $11$ groups.
+
+\subsection{Primary comparisons}
+
+Supplementary Table~\ref{tab:s-primary} gives the nine comparisons that were declared before scoring.
+
+@@table_primary@@
+
+\subsection{Results of each network}
+
+Supplementary Tables~\ref{tab:s-net-upt} and~\ref{tab:s-net-plain} compare UPT and the matched transformer with TabPFN-3.5 on every network, and Supplementary Table~\ref{tab:s-net-ratio} compares them with each other. Supplementary Tables~\ref{tab:s-net-bin} and~\ref{tab:s-net-rmse} contain the log loss at the reporting step, the error of the predictive mean and the coverage.
+
+@@table_net_upt@@
+
+@@table_net_plain@@
+
+@@table_net_ratio@@
+
+@@table_net_bin@@
+
+@@table_net_rmse@@
+
+\subsection{Log loss of the density}
+
+Supplementary Table~\ref{tab:s-density} gives the log loss of the density at the target. This score is shown for completeness. On gauges with rounded readings, a density with a very narrow peak at an earlier value has a very low loss when the value occurs again, however narrow the peak is, so the score mainly measures how narrow a method lets its peaks become. The smallest standard deviation of the target noise in UPT and in the matched transformer is $10^{-3}$ standard deviations of the calibration targets.
+
+@@table_density@@
+
+@@floor_text@@
+
+\subsection{Failures that training never showed}
+
+Supplementary Table~\ref{tab:s-curve} contains the values behind Fig.~5a and the corresponding CRPS, on all $2{,}344$ test windows. The four networks were trained with the same budget and differ only in the kind of network and in the number of sensors that were removed during training.
+
+@@table_curve@@
+
+\subsection{Forecast of the cost of failures}
+
+Supplementary Table~\ref{tab:s-atlas} compares the forecast and the realized cost by the number of lost sensors, on $@@atlas_windows@@$ windows and all $2{,}047$ patterns with at least one lost sensor. The realized cost of a pattern is an average over only $48$ queries, so its rank correlation with the forecast cannot reach one even for a perfect forecast. The forecast is made for complete readings, whereas the realized cost includes the gaps in the records.
+
+@@table_atlas@@
+
+\subsection{Computing time}
+
+Supplementary Table~\ref{tab:s-time} gives the computing time of the average of three networks. @@time_text@@
+
+@@table_time@@

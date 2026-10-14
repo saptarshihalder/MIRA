@@ -1,0 +1,12 @@
+{
+ "title": "Universal pool transformers answer every pattern of sensor failures with one joint density",
+ "abstract": "Virtual sensors estimate a quantity at one place from the readings of sensors at other places. They must keep working when some of these sensors fail, and $P$ sensors can fail in $2^P$ ways. This paper shows what a neural network needs to be safe under all of them. Networks that multiply one vote per sensor have a minimum error that no width, depth or amount of data removes, as soon as two sensors share a disturbance. A network that writes one joint density of all readings and the target has the opposite property: for any trained weights, one number bounds its excess loss under every pattern, and $P+2$ simple errors control that number. The Universal Pool Transformer (UPT) is built on this result. A transformer reads a short calibration table once and writes a pool of Gaussian components. Every query is then answered by Bayes' rule with the sensors that still work, without running the network again. @@abstract_results@@",
+ "contributions": "[To be completed by the authors.]",
+ "competing": "[To be completed by the authors.]",
+ "funding": "[To be completed by the authors.]",
+ "params_joint": "905{,}493",
+ "params_plain": "881{,}133",
+ "steps": "$10{,}000$",
+ "steps_one": "$3{,}000$",
+ "pat_n": "4{,}000"
+}

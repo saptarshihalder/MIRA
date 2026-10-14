@@ -1,0 +1,39 @@
+\subsection{Accuracy on seven sensor networks}\label{sec:accuracy}
+
+UPT was tested on seven public networks that measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. The test has $@@windows_all@@$ windows from September and October 2026. They are later than all training data, and their target sensors were never training targets. Each window supplies $48$ calibration rows and $48$ queries, and every query is asked three times: with all available sensors and after three or six of them are removed at random. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. Nine comparisons were declared before any network was scored on these windows.
+
+Two competitors matter most. TabPFN-3.5\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. The \emph{matched transformer} has the size, the input features, the training data and the loss of UPT, but every query travels through the network, and every answer is written freely. A difference between UPT and the matched transformer is therefore the effect of the joint density. UPT and the matched transformer are averages of three networks with $0.9$ million weights each.
+
+@@res_accuracy@@
+
+@@table_main@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_results.pdf}
+\caption{\textbf{Results on the seven sensor networks.} (a) and (b) CRPS relative to TabPFN-3.5 with all sensors and with six lost sensors. Values below one are better than TabPFN-3.5. (c) Log loss of TabPFN-3.5 minus the log loss of its weighted average with UPT. Positive values mean that UPT adds information. Lines are $95\%$ intervals over the groups of windows; diamonds are means over all $49$ groups.}\label{fig:results}
+\end{figure}
+
+@@res_combination@@
+
+\subsection{Failures that training never showed}\label{sec:unseen}
+
+In operation, a network will meet failures that its training did not contain. This situation was created on purpose. Both networks were trained again with equal budgets, once with at most one lost sensor per query and once with up to eight. For a joint density, at most one should be enough by Theorem~\ref{thm:few}. All were then tested with up to ten lost sensors (Fig.~\ref{fig:failures}a). @@res_unseen@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_failures.pdf}
+\caption{\textbf{Failures that training never showed, and forecasts of their cost.} (a) Log loss of networks that were trained with at most one lost sensor (solid lines, shaded range) and of networks trained with up to eight lost sensors (dashed lines). (b) Cost of a failure forecast from the written density against the realized cost, for all patterns of $@@atlas_windows@@$ windows in twelve groups of equal size. (c) Cost of losing any two sensors in one air-pressure window, forecast (above the diagonal) and realized (below).}\label{fig:failures}
+\end{figure}
+
+\subsection{The cost of a failure can be forecast}\label{sec:cost}
+
+The written density describes the readings as well as the target. It therefore says how much information every group of sensors carries about the target, and the expected increase of the log loss after the loss of this group can be computed before the failure happens and before the first query. The joint excess loss $J$ also bounds the error of such forecasts (Supplementary Note~3). @@res_cost@@
+
+\subsection{What each part contributes}\label{sec:parts}
+
+@@res_parts@@
+
+@@table_ablation@@
+
+@@res_time@@

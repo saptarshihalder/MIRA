@@ -1,0 +1,28 @@
+\begin{table*}[t]\centering\small
+\caption{\label{tab:pool}Pools with TabPFN v2 on the networks recorded in 2026.}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccc}
+\toprule
+Network & Inputs & UPT-SF$\,\oplus\,$TabPFN & PFN-L$\,\oplus\,$TabPFN & FA$\,\oplus\,$TabPFN & TabPFN v2 \\
+\midrule
+USGS NY (rivers) & all & $\mathbf{-3.699}$ (0.28) & \ensuremath{-3.671} (0.28) & \ensuremath{-3.674} (0.14) & \ensuremath{-3.634} \\
+ & $-3$ & $\mathbf{-3.494}$ (0.36) & \ensuremath{-3.466} (0.35) & \ensuremath{-3.404} (0.25) & \ensuremath{-3.401} \\
+ & $-6$ & $\mathbf{-3.146}$ (0.43) & \ensuremath{-3.139} (0.40) & \ensuremath{-2.979} (0.38) & \ensuremath{-2.879} \\
+\addlinespace
+USGS WA (rivers) & all & \ensuremath{-5.048} (0.17) & $\mathbf{-5.051}$ (0.18) & \ensuremath{-5.042} (0.12) & \ensuremath{-4.971} \\
+ & $-3$ & \ensuremath{-4.871} (0.22) & $\mathbf{-4.877}$ (0.21) & \ensuremath{-4.845} (0.17) & \ensuremath{-4.789} \\
+ & $-6$ & \ensuremath{-4.571} (0.27) & $\mathbf{-4.581}$ (0.23) & \ensuremath{-4.523} (0.25) & \ensuremath{-4.414} \\
+\addlinespace
+DWD pressure & all & $\mathbf{-0.595}$ (0.91) & \ensuremath{-0.125} (0.88) & \ensuremath{-0.332} (0.84) & \ensuremath{-0.152} \\
+ & $-3$ & $\mathbf{-0.469}$ (0.95) & \ensuremath{-0.012} (0.96) & \ensuremath{-0.236} (0.93) & \ensuremath{+0.211} \\
+ & $-6$ & $\mathbf{-0.228}$ (0.97) & \ensuremath{+0.114} (0.96) & \ensuremath{-0.091} (0.96) & \ensuremath{+1.462} \\
+\addlinespace
+AURN PM$_{2.5}$ & all & $\mathbf{-0.561}$ (0.68) & \ensuremath{-0.525} (0.65) & \ensuremath{-0.442} (0.41) & \ensuremath{-0.432} \\
+ & $-3$ & $\mathbf{-0.490}$ (0.74) & \ensuremath{-0.455} (0.69) & \ensuremath{-0.361} (0.57) & \ensuremath{-0.316} \\
+ & $-6$ & $\mathbf{-0.352}$ (0.79) & \ensuremath{-0.322} (0.72) & \ensuremath{-0.231} (0.73) & \ensuremath{+0.074} \\
+\bottomrule
+\end{tabular}
+\tabnote{Mean test NLL (lower is better) on the episodes where TabPFN v2 is defined. In parentheses: mean weight on the
+partner, chosen per episode by the twofold cross fit of its support. Best value per row in bold. The partners are
+complete models: PFN-L lacks the SF pipeline, mixture head and CRPS term of UPT-SF.}
+\end{table*}

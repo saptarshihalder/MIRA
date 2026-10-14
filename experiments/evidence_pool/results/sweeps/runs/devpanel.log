@@ -1,0 +1,4 @@
+usgs_ny windows 1437 undefined 15 largest relative error of the squared errors 0.0 | kept 1103 groups 23
+usgs_wa windows 1439 undefined 28 largest relative error of the squared errors 0.0 | kept 1103 groups 23
+dwd_p windows 1244 undefined 0 largest relative error of the squared errors 0.0 | kept 1100 groups 23
+aurn_pm25 windows 1226 undefined 0 largest relative error of the squared errors 0.0 | kept 1085 groups 23
