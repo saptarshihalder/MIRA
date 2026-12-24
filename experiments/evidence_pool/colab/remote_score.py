@@ -7,8 +7,8 @@ from pathlib import Path
 import data
 from analyze import files
 
-ap = argparse.ArgumentParser(); ap.add_argument('--part', default='main,curve,floor,atlas'); a = ap.parse_args(); t0 = time.time()
-F = lambda m, k='f', s=(1, 2, 3): ','.join(f'runs/{k}_{m}_s{i}' for i in s); G = ['--device', 'cuda', '--chunk', '40']
+ap = argparse.ArgumentParser(); ap.add_argument('--part', default='main,curve,floor,atlas'); ap.add_argument('--device', default='cuda'); a = ap.parse_args(); t0 = time.time()
+F = lambda m, k='f', s=(1, 2, 3): ','.join(f'runs/{k}_{m}_s{i}' for i in s); G = ['--device', a.device, '--chunk', '40' if a.device == 'cuda' else '16', '--top', '512']
 
 
 def run(script, *x):
@@ -29,5 +29,5 @@ for part in a.part.split(','):
             for f in ('3e-4', '3e-3'):
                 run('evaluate.py', '--panel', p, '--runs', F('joint'), '--name', f'upt{f}', '--floor', f, '--out', 'results/floor', *G)
         if part == 'atlas':
-            run('atlas.py', '--panel', p, '--runs', F('joint'), '--out', 'results/atlas', '--every', '6', '--device', 'cuda')
+            run('atlas.py', '--panel', p, '--runs', F('joint'), '--out', 'results/atlas', '--every', '6', '--device', a.device)
 print('scoring done', flush=True)

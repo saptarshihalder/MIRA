@@ -79,7 +79,7 @@ def metrics(lw, m, v, y, top=None, half=None):
 
 
 @torch.no_grad()
-def score_many(models, p, masks, chunk=24, per_query=False, dtype=torch.float32, half=None):
+def score_many(models, p, masks, chunk=24, per_query=False, dtype=torch.float32, half=None, top=None):
     """{condition: per-window (and per-query) scores} in physical units. Joint networks write each window once and answer
     every condition from the same density."""
     n = len(p['sx']); acc = {e: {} for e in masks}; joint = isinstance(models[0], JointNet)
@@ -88,7 +88,7 @@ def score_many(models, p, masks, chunk=24, per_query=False, dtype=torch.float32,
         w = pool_worlds([m.write(b) for m in models]).to(dtype) if joint else None
         for e, qm in masks.items():
             q = escape(*predictive(w, b['qx'].to(dtype), qm[i].to(dtype))[:3]) if joint else predict(models, b, b['qx'], qm[i], dtype)
-            r = {k: v.double() for k, v in metrics(*q, b['qy'].to(dtype), half=None if half is None else (half[i] / s).to(dtype)).items()}
+            r = {k: v.double() for k, v in metrics(*q, b['qy'].to(dtype), top=top, half=None if half is None else (half[i] / s).to(dtype)).items()}
             r = dict(**({'bin': r['bin']} if half is not None else {}), nll=r['nll'] + s.log(), se=r['se'] * s * s, crps=r['crps'] * s, cov=r['cov'], mean=c + s * r['mean'], var=r['var'] * s * s)
             for k, v in r.items():
                 if k not in ('mean', 'var') or per_query:
@@ -121,6 +121,7 @@ def main():
     ap.add_argument('--show', action='store_true', help='print the mean scores'); ap.add_argument('--limit', type=int, default=None); ap.add_argument('--curve', action='store_true', help='score 0..10 lost sensors with nested random masks instead of the stored conditions')
     ap.add_argument('--floor', type=float, default=None, help='sensitivity: replace the smallest target noise (calibration standard deviations)')
     ap.add_argument('--device', default='cpu'); ap.add_argument('--chunk', type=int, default=24)
+    ap.add_argument('--top', type=int, default=None, help='components in the CRPS (default: 512 on a GPU, 48 on a processor)')
     a = ap.parse_args()
     if a.device != 'cpu':
         torch.set_default_device(a.device)
@@ -140,7 +141,7 @@ def main():
         todo.update({f'{a.name}_{Path(r).name}': [m] for r, m in zip(runs, models)})
     for name, ms in todo.items():
         t0 = time.time(); res = dict(yscale=p['yscale'].cpu().numpy())
-        for e, r in score_many(ms, p, conds, chunk=a.chunk, per_query=(name == a.name) and not a.curve, half=half).items():
+        for e, r in score_many(ms, p, conds, chunk=a.chunk, per_query=(name == a.name) and not a.curve, half=half, top=a.top).items():
             for k, v in r.items():
                 if k in ('mean', 'var'):
                     res[f'e{e}_q_{k}'] = v.astype(np.float32)
@@ -153,7 +154,7 @@ def main():
                 m = {e: realdata.crossfit_query_masks_k(realdata.crossfit_masks(panel['pool'], e, realdata.CF_SEED + e), a.cf) for e in panel['conds']}
             m = {e: torch.as_tensor(v, dtype=torch.float32, device=a.device) for e, v in m.items()}
             h = dev(data.step(net, panel['pool']['sy'].double().numpy()).reshape(a.cf * panel['pool']['n'], -1) / 2)      # the folds are contiguous
-            for e, r in score_many(ms, crossfit(panel, a.cf), m, chunk=2 * a.chunk, per_query=True, half=h).items():
+            for e, r in score_many(ms, crossfit(panel, a.cf), m, chunk=2 * a.chunk, per_query=True, half=h, top=a.top).items():
                 for k in ('nll', 'bin'):
                     res[f'cf_e{e}_{k}'] = r[k].reshape(panel['pool']['n'], -1).astype(np.float32)
         np.savez_compressed(out / f'{name}__{tag}.npz', **res)

@@ -165,6 +165,10 @@ does not depend on any score.
 
 Correction: the entry above stamped 01:05 (IST) was already in the file at 01:01 (IST), so its stamp is a few minutes late.
 
+Added on 25 December 2026, 01:21 (IST), before any test window was scored: if the networks trained on a processor are used, the scoring and the
+ablations also run on a processor (`cpu_after.sh`). The CRPS keeps the 512 heaviest components used on a graphics card (`--top 512`),
+so the scores are defined as before. The steps were tried with untrained networks on development windows only.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

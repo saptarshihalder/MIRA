@@ -17,8 +17,11 @@ def go(j):
         return
     base = BASE.replace('--device cuda', '--device cpu'); extra = re.sub(r'--val-every \d+', '--val-every 200', extra)
     with open(f'runs/{name}.out', 'a') as f:
-        r = subprocess.run([sys.executable, 'train.py', '--out', str(out), '--model', model, *base.split(), *extra.split(), '--arch', json.dumps({**(JOINT if model == 'joint' else PLAIN), **arch})],
-                           stdout=f, stderr=subprocess.STDOUT, env=dict(os.environ, OMP_NUM_THREADS='2', MKL_NUM_THREADS='2'))
+        for _ in range(3):                                                  # a killed run continues; a failed one is left for the protocol
+            r = subprocess.run([sys.executable, 'train.py', '--out', str(out), '--model', model, *base.split(), *extra.split(), '--arch', json.dumps({**(JOINT if model == 'joint' else PLAIN), **arch})],
+                               stdout=f, stderr=subprocess.STDOUT, env=dict(os.environ, OMP_NUM_THREADS='2', MKL_NUM_THREADS='2'))
+            if r.returncode >= 0:
+                break
     print(name, 'exit', r.returncode, flush=True)
 
 

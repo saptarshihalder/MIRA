@@ -26,7 +26,7 @@ for n in NETS:
         M.setdefault(('tabpfn', e, 'crps'), []).append(T[f'e{e}_crps'][s] / sd); M.setdefault(('tabpfn', e, 'bin'), []).append(np.maximum(T0[f'e{e}_nll'][s].astype(float) - np.log(w), 0.).mean(1))
     for r, (m, c) in models.items():
         W[r] = sum(v.numel() for v in m.parameters())
-        for e, q in score_many([m.to(a.device).eval()], p, conds, chunk=a.chunk, half=half).items():
+        for e, q in score_many([m.to(a.device).eval()], p, conds, chunk=a.chunk, half=half, top=512).items():
             M.setdefault((r, e, 'crps'), []).append(q['crps'].mean(1) / sd); M.setdefault((r, e, 'bin'), []).append(q['bin'].mean(1))
 M = {k: np.where(np.concatenate(ok), np.concatenate(v), np.nan) for k, v in M.items()}; G, N = np.array(G), np.array(N); base = runs[0]; res = dict(weights=W, windows=int(np.concatenate(ok).sum()), groups=len(set(G)))
 for r in runs:
