@@ -1,39 +1,33 @@
-\subsection{Accuracy on seven sensor networks}\label{sec:accuracy}
+\subsection{A first test and its lesson}\label{sec:first}
 
-UPT was tested on seven public networks that measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. The test has $@@windows_all@@$ windows from September and October 2026. They are later than all training data, and their target sensors were never training targets. Each window supplies $48$ calibration rows and $48$ queries, and every query is asked three times: with all available sensors and after three or six of them are removed at random. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. Nine comparisons were declared before the networks of this paper were scored.
+Seven public sensor networks serve as the test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. A window supplies $48$ calibration rows and $48$ queries, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-TabPFN-3.5\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. The \emph{matched transformer} has the size, the input features, the training data and the prediction loss of UPT, but every query travels through the network, and every answer is written freely. The comparison with it shows what the joint density gains and what it costs. UPT and the matched transformer are averages of three networks with $0.9$ million weights each.
+A first version of the network, UPT-G, had Gaussian worlds only and no reader. It was tested once, on $@@windows_all@@$ windows from September and October 2026 (Supplementary Note, Section~12). It was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer. On failures that training had not shown, UPT-G did better than its counterpart, but this lead depended on the random seed and became smaller with longer training. The tie had a price, and its benefit was uncertain.
 
-@@res_accuracy@@
+Theorem~\ref{thm:one} says where to look for the cause: in the error of the density of the readings. On two river networks, @@rep_read_lo@@ and @@rep_read_hi@@\% of all readings repeat a value that the same gauge has already shown in the window. Gaussian worlds cannot give an exact repetition a probability of its own, but mosaic states can. Theorem~\ref{thm:imagine} offers a second remedy, which is to protect the free network instead of replacing it. Both changes were developed on windows from before 10 September 2026.
 
-@@table_main@@
+\subsection{A second test on later data}\label{sec:second}
+
+The final version was tested once on new days, from 13 October to 23 December 2026. Its networks, eleven primary comparisons and all scripts were published before these data were downloaded. The test has $@@windows2@@$ windows in $@@groups2@@$ groups of network and period. Every query is asked four times: with all sensors, and after three, six or nine of the eleven sensors are lost at random. Because UPT consists of two networks, it is compared with the average of two matched transformers with different seeds, which has about as many weights.
+
+@@res_second@@
+
+@@table_second@@
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_results.pdf}
-\caption{\textbf{Results on the seven sensor networks.} (a) and (b) CRPS relative to TabPFN-3.5 with all sensors and with six lost sensors. Values below one are better than TabPFN-3.5. (c) Log loss of TabPFN-3.5 minus the log loss of its weighted average with UPT. Positive values mean that UPT adds information. Lines are $95\%$ intervals over the groups of windows; diamonds are means over all $49$ groups.}\label{fig:results}
+\includegraphics[width=\textwidth]{figures/fig_second.pdf}
+\caption{\textbf{Second test, 13 October to 23 December 2026.} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Bands are $95\%$ intervals over the $@@groups2@@$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
 \end{figure}
-
-@@res_combination@@
 
 \subsection{Failures that training never showed}\label{sec:unseen}
 
-In operation, a network will meet failures that its training did not contain. To test this, both networks were trained again with equal budgets, once with at most one lost sensor per query and once with up to eight. By Theorem~\ref{thm:few}, at most one should be enough for a joint density that also learns to fill in readings. All four networks were then tested with up to ten lost sensors (Fig.~\ref{fig:failures}a). @@res_unseen@@
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_failures.pdf}
-\caption{\textbf{Failures that training never showed, and forecasts of their cost.} (a) Log loss on the test windows for networks trained with at most one lost sensor (solid lines, shaded range) and with up to eight (dashed lines). (b) CRPS relative to the matched transformer on the development windows, for networks trained with at most one lost sensor. Bands are $95\%$ intervals. (c) Cost of a failure forecast from the written density against the realized cost, for all patterns of $@@atlas_windows@@$ test windows in twelve groups of equal size. (d) Mean rank correlation with the cost realized on $24$ queries among patterns that lose the same number of sensors, for the forecast and for a trial on the other $24$ queries. Vertical lines are $95\%$ intervals.}\label{fig:failures}
-\end{figure}
-
-\subsection{Forecasting the cost of a failure}\label{sec:cost}
-
-The written density also describes the readings. The expected increase of the log loss after the loss of any group of sensors can therefore be computed before the failure happens and before the first query. The joint excess loss $J$ bounds the error of such forecasts (Supplementary Note, Section~3). @@res_cost@@
+In operation, a network will meet failures that its training did not contain. The strictest case is a training that contains no failure at all. One more writer and one more reader were therefore trained on queries from which no sensor was removed. Theorem~\ref{thm:imagine} says that this can be enough, if the density has learned how the readings depend on each other. The two networks were then compared with matched transformers that had been trained with up to eight lost sensors. @@res_never@@
 
 \subsection{What each part contributes}\label{sec:parts}
 
-@@res_parts@@
+@@res_parts2@@
 
-@@table_ablation@@
+@@table_parts@@
 
-@@res_time@@
+Two additions were tried on the development windows and left out (Supplementary Note, Section~10). The first is a critic that weights the imagined rows by their plausibility, trained with a ranking loss, with the log loss of the target, or with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}. It lowers the CRPS by at most @@critic_best@@\%, less than a larger number of imagined rows does. The second pulls the hidden features of a damaged query towards those of the complete query during training. It improves the matched transformer by @@teach_plain_lo@@ to @@teach_plain_hi@@\%, but not the writer. A joint density already ties the two answers together. @@res_time2@@

@@ -1,0 +1,141 @@
+{
+ "networks": {
+  "s1": [
+   [
+    "runs/g_joint_s1"
+   ],
+   [
+    "runs/f_plain_s1"
+   ]
+  ],
+  "s2": [
+   [
+    "runs/g_joint_s2"
+   ],
+   [
+    "runs/f_plain_s2"
+   ]
+  ],
+  "s3": [
+   [
+    "runs/g_joint_s3"
+   ],
+   [
+    "runs/f_plain_s3"
+   ]
+  ],
+  "never": [
+   [
+    "runs/h_joint"
+   ],
+   [
+    "runs/h_plain"
+   ]
+  ],
+  "first": [
+   [
+    "runs/f_joint_s1",
+    "runs/f_joint_s2",
+    "runs/f_joint_s3"
+   ],
+   []
+  ],
+  "gauss": [
+   [
+    "closed"
+   ],
+   []
+  ]
+ },
+ "systems": {
+  "writer_s1": {
+   "s1|U": 1.0
+  },
+  "upt_s1": {
+   "s1|U": 0.5,
+   "s1|D": 0.5
+  },
+  "imagined_s1": {
+   "s1|D": 1.0
+  },
+  "free_s1": {
+   "s1|F": 1.0
+  },
+  "untied_s1": {
+   "s1|U": 0.5,
+   "s1|F": 0.5
+  },
+  "writer_s2": {
+   "s2|U": 1.0
+  },
+  "upt_s2": {
+   "s2|U": 0.5,
+   "s2|D": 0.5
+  },
+  "imagined_s2": {
+   "s2|D": 1.0
+  },
+  "free_s2": {
+   "s2|F": 1.0
+  },
+  "untied_s2": {
+   "s2|U": 0.5,
+   "s2|F": 0.5
+  },
+  "writer_s3": {
+   "s3|U": 1.0
+  },
+  "upt_s3": {
+   "s3|U": 0.5,
+   "s3|D": 0.5
+  },
+  "imagined_s3": {
+   "s3|D": 1.0
+  },
+  "free_s3": {
+   "s3|F": 1.0
+  },
+  "untied_s3": {
+   "s3|U": 0.5,
+   "s3|F": 0.5
+  },
+  "writer_never": {
+   "never|U": 1.0
+  },
+  "upt_never": {
+   "never|U": 0.5,
+   "never|D": 0.5
+  },
+  "imagined_never": {
+   "never|D": 1.0
+  },
+  "free_never": {
+   "never|F": 1.0
+  },
+  "untied_never": {
+   "never|U": 0.5,
+   "never|F": 0.5
+  },
+  "writer_first": {
+   "first|U": 1.0
+  },
+  "writer_gauss": {
+   "gauss|U": 1.0
+  },
+  "pair_s1": {
+   "s1|F": 0.5,
+   "s2|F": 0.5
+  },
+  "pair_s2": {
+   "s2|F": 0.5,
+   "s3|F": 0.5
+  },
+  "pair_s3": {
+   "s3|F": 0.5,
+   "s1|F": 0.5
+  }
+ },
+ "samples": 16,
+ "top": 64,
+ "every": 60
+}

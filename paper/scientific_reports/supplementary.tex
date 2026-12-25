@@ -49,7 +49,7 @@
 
 \maketitle
 
-\noindent This Supplementary Note has twelve sections, which the main text cites by their numbers. Theorems 1 to 4 have the same numbers as in the main text.
+\noindent This Supplementary Note has thirteen sections, which the main text cites by their numbers. Theorems 1 to 4 have the same numbers as in the main text.
 
 % Sections 1 to 7 of the Supplementary Note: definitions, theorems and proofs.
 \section{Notation}\label{sn:notation}
@@ -713,21 +713,92 @@ The first test lies between 10 September and 12 October 2026, the second between
 
 \subsection{Development of the final version}
 
-\paragraph{Diagnosis.} The first test had shown that UPT-G is less accurate than the matched transformer, that the difference arises on the rivers and that it sits at repeated target values. On the development windows of the two river networks, [rep-read-lo] and [rep-read-hi]\% of all single readings repeat a value that the same sensor had in the calibration window, compared with [rep-read-p]\% for air pressure and [rep-read-pm]\% for PM$_{2.5}$. A pool of Gaussian worlds can only imitate such repetitions with narrow peaks, and the repeat worlds of UPT-G expect all sensors to repeat the same row. The density of the readings was therefore wrong where most of the information lay.
+\paragraph{Diagnosis.} The first test had shown that UPT-G is less accurate than the matched transformer, that the difference arises on the rivers and that it sits at repeated target values. On the development windows of the two river networks, 75 and 91\% of all single readings repeat a value that the same sensor had in the calibration window, compared with 32\% for air pressure and 26\% for PM$_{2.5}$. A pool of Gaussian worlds can only imitate such repetitions with narrow peaks, and the repeat worlds of UPT-G expect all sensors to repeat the same row. The density of the readings was therefore wrong where most of the information lay.
 
-\paragraph{Steps.} Mosaic states were introduced first. They raise the log density of the readings by $0.38$ nats per reading on the development windows. The imagining reader and the average of both answers came next. Supplementary Table~\ref{tab:s-explore} gives the effect of each step relative to one matched transformer. The density of the writer alone is already more accurate than the matched transformer, and the more so the more sensors are lost. The reader alone equals the matched transformer without a failure, as it must, and is more accurate after failures. The average of the two is better than each of them. Replacing the imagined answers by the free answers of the same network gives the same accuracy, so the tie costs nothing here.
+\paragraph{Steps.} Mosaic states were introduced first. They raise the log density of the readings by $0.38$ nats per reading on the development windows. The imagining reader and the average of both answers came next. Supplementary Table~\ref{tab:s-explore} gives the effect of each step relative to one matched transformer. The density of the writer alone is already more accurate than the matched transformer, and the more so the more sensors are lost. The reader alone equals the matched transformer without a failure, as it must, and is more accurate after failures. With up to six lost sensors, the average of the two is better than each of them. With eight or ten lost sensors, the writer alone is slightly better than the average. Replacing the imagined answers by the free answers of the same network gives the same accuracy, so the tie costs nothing here.
 
-[table-explore]
+\begin{table}[ht]
+\caption{\label{tab:s-explore}Development of the final version.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Lost sensors & 0 & 3 & 6 & 8 & 10 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Trained with up to eight lost sensors}} \\
+Writer alone & 0.982$\,\pm\,$0.008 & 0.977$\,\pm\,$0.008 & 0.967$\,\pm\,$0.007 & 0.952$\,\pm\,$0.008 & 0.950$\,\pm\,$0.008 \\
+Reader with imagined readings alone & 1.000$\,\pm\,$0.000 & 0.992$\,\pm\,$0.004 & 0.984$\,\pm\,$0.006 & 0.975$\,\pm\,$0.007 & 0.982$\,\pm\,$0.008 \\
+UPT, the average of the two & 0.967$\,\pm\,$0.005 & 0.968$\,\pm\,$0.006 & 0.964$\,\pm\,$0.006 & 0.955$\,\pm\,$0.008 & 0.958$\,\pm\,$0.008 \\
+Writer and free answers, not tied & 0.967$\,\pm\,$0.005 & 0.966$\,\pm\,$0.005 & 0.963$\,\pm\,$0.005 & 0.956$\,\pm\,$0.006 & 0.959$\,\pm\,$0.005 \\
+UPT with $64$ imagined rows & 0.967$\,\pm\,$0.005 & 0.967$\,\pm\,$0.006 & 0.962$\,\pm\,$0.006 & 0.952$\,\pm\,$0.008 & 0.952$\,\pm\,$0.008 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{UPT with a critic that weights the imagined rows}} \\
+Ranking loss & 0.967$\,\pm\,$0.005 & 0.967$\,\pm\,$0.005 & 0.964$\,\pm\,$0.006 & 0.957$\,\pm\,$0.008 & 0.971$\,\pm\,$0.009 \\
+Regression on hidden features & 0.967$\,\pm\,$0.005 & 0.967$\,\pm\,$0.006 & 0.962$\,\pm\,$0.006 & 0.952$\,\pm\,$0.008 & 0.956$\,\pm\,$0.008 \\
+Log loss of the target & 0.967$\,\pm\,$0.005 & 0.967$\,\pm\,$0.006 & 0.961$\,\pm\,$0.006 & 0.951$\,\pm\,$0.008 & 0.955$\,\pm\,$0.008 \\
+All three & 0.967$\,\pm\,$0.005 & 0.967$\,\pm\,$0.006 & 0.962$\,\pm\,$0.006 & 0.953$\,\pm\,$0.008 & 0.961$\,\pm\,$0.008 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Other training of the writer, writer alone}} \\
+As in UPT & 0.993$\,\pm\,$0.014 & 0.980$\,\pm\,$0.015 & 0.964$\,\pm\,$0.012 & 0.931$\,\pm\,$0.014 & 0.939$\,\pm\,$0.011 \\
+Two mosaic states per row & 0.996$\,\pm\,$0.016 & 0.981$\,\pm\,$0.016 & 0.966$\,\pm\,$0.012 & 0.933$\,\pm\,$0.014 & 0.946$\,\pm\,$0.011 \\
+With teacher signal & 0.991$\,\pm\,$0.012 & 0.978$\,\pm\,$0.014 & 0.965$\,\pm\,$0.011 & 0.932$\,\pm\,$0.014 & 0.937$\,\pm\,$0.011 \\
+$\lambda_x=0.3$ & 1.003$\,\pm\,$0.015 & 0.986$\,\pm\,$0.016 & 0.968$\,\pm\,$0.012 & 0.930$\,\pm\,$0.014 & 0.934$\,\pm\,$0.011 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Matched transformer}} \\
+With teacher signal & 0.992$\,\pm\,$0.007 & 0.991$\,\pm\,$0.007 & 0.988$\,\pm\,$0.007 & 0.981$\,\pm\,$0.007 & 0.990$\,\pm\,$0.005 \\
+Trained with at most one lost sensor & 1.001$\,\pm\,$0.011 & 1.015$\,\pm\,$0.010 & 1.084$\,\pm\,$0.025 & 1.255$\,\pm\,$0.049 & 1.203$\,\pm\,$0.038 \\
+Trained without removed sensors & 0.999$\,\pm\,$0.010 & 1.031$\,\pm\,$0.014 & 1.137$\,\pm\,$0.033 & 1.330$\,\pm\,$0.059 & 1.256$\,\pm\,$0.044 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{UPT, trained with fewer failures}} \\
+At most one lost sensor & 0.957$\,\pm\,$0.016 & 0.960$\,\pm\,$0.018 & 0.954$\,\pm\,$0.019 & 0.949$\,\pm\,$0.016 & 0.974$\,\pm\,$0.014 \\
+No removed sensor & 0.957$\,\pm\,$0.017 & 0.962$\,\pm\,$0.017 & 0.962$\,\pm\,$0.021 & 0.958$\,\pm\,$0.016 & 0.979$\,\pm\,$0.013 \\
+\bottomrule
+\end{tabular}
 
-\paragraph{What did not help.} Several additions were tried and left out, because they gained nothing or very little. (a) A \emph{critic} that weights the $16$ imagined rows of a query by their plausibility. It was trained with a ranking loss, with a regression on hidden features of the network as in joint-embedding predictive architectures\cite{assran2023ijepa}, with the log loss of the target, or with all three. The best of them lowers the CRPS of UPT by at most [critic-best]\%, which is as much as $64$ instead of $16$ imagined rows give. (b) A \emph{teacher signal}: during training, the hidden features of a query with lost sensors were pulled towards those of the same query with all sensors, again as in joint-embedding predictive architectures. It lowers the CRPS of the matched transformer by [teach-plain-lo] to [teach-plain-hi]\%, but it does nothing for the writer. A joint density already ties the answer with few sensors to the answer with many. (c) Two mosaic states per calibration row, and a three times larger weight of the likelihood of the readings. (d) Further training of the reader on imagined rows. (e) Rounding the imagined readings to reporting steps.
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+CRPS on development windows relative to one matched transformer that was trained with up to eight lost sensors. The number after $\pm$ is half the width of the $95\%$ interval over $92$ groups. All networks have $3{,}000$ training steps and one seed. The first two blocks use $1{,}099$ windows, the third block and the first row of the fourth use $367$, and all other rows use $184$.
+\end{minipage}
+\end{table}
 
-\paragraph{Training without failures.} The writer and the reader can also be trained without any removed sensor. The records themselves have gaps, so that $1.5\%$ of the readings of the training queries are missing, but $98\%$ of the queries miss at most one. Relative to a matched transformer that was trained with up to eight lost sensors, UPT trained in this way is still more accurate on the development windows with any number of lost sensors, whereas the free answers of its reader become up to [none-free-worst]\% worse (Supplementary Table~\ref{tab:s-explore}). This result was the reason for the third group of primary comparisons in the second test.
+\paragraph{What did not help.} Several additions were tried and left out, because they gained nothing or very little. (a) A \emph{critic} that weights the $16$ imagined rows of a query by their plausibility. It was trained with a ranking loss, with a regression on hidden features of the network as in joint-embedding predictive architectures\cite{assran2023ijepa}, with the log loss of the target, or with all three. The best of them lowers the CRPS of UPT by at most 0.4\%, which is less than $64$ instead of $16$ imagined rows give. (b) A \emph{teacher signal}: during training, the hidden features of a query with lost sensors were pulled towards those of the same query with all sensors, again as in joint-embedding predictive architectures. It lowers the CRPS of the matched transformer by 0.8 to 1.9\%, but it does nothing for the writer. A joint density already ties the answer with few sensors to the answer with many. (c) Two mosaic states per calibration row, and a three times larger weight of the likelihood of the readings. (d) Further training of the reader on imagined rows. (e) Rounding the imagined readings to reporting steps.
+
+\paragraph{Training without failures.} The writer and the reader can also be trained without any removed sensor. The records themselves have gaps, so that $1.5\%$ of the readings of the training queries are missing, but $98\%$ of the queries miss at most one. Relative to a matched transformer that was trained with up to eight lost sensors, UPT trained in this way is still more accurate on the development windows with any number of lost sensors, whereas the free answers of its reader become up to 33\% worse (Supplementary Table~\ref{tab:s-explore}). This result was the reason for the third group of primary comparisons in the second test.
 
 \subsection{The second test}
 
 \paragraph{Protocol.} The final version was fixed, its five new networks were trained, and the protocol with the systems, the eleven primary comparisons, the statistics and the scripts was published in the code repository before the data of the second test were downloaded. [second-events]
 
 \paragraph{Data.} The second test uses the same networks and targets on the days from 13 October to 23 December 2026, which follow directly on the first test. The windows are again three days long for rivers and seven days for the other networks, without gaps between them. The calibration rows, the queries and the $20\%$ of hidden calibration readings were drawn as before with a new random seed. In every query, zero, three, six or nine further sensors are lost in one random order, so that the patterns are nested, and at least one reading always stays. The publishers revise recent values. On the last days of the first test, about half of the river gauges and most stations for PM$_{2.5}$ now show other values than in the first download, whereas the air pressure is unchanged. The files of both tests are therefore frozen with checksums.
+
+% Section 11 of the Supplementary Note: detailed results of the second test.
+\section{Second test: detailed results}\label{sn:second}
+
+This section reports the test of the final version on the days from 13 October to 23 December 2026. The protocol was published before the data were downloaded. Section~\ref{sn:data} describes the windows. In every table, scores are averaged within the $[groups2]$ groups of network and period first and over the groups afterwards.
+
+\paragraph{Systems.} The three seeds of UPT consist of one writer and one reader each. Their counterparts are averages of the free answers of two matched transformers: seeds one and two, two and three, and three and one. The scores of the three seeds are averaged. A further pair of a writer and a reader was trained without removed sensors. It is compared with the average of the matched transformers of the seeds one and two, which were trained with up to eight lost sensors.
+
+\paragraph{Primary comparisons.} Table~1 of the main text gives the primary comparisons. Supplementary Table~\ref{tab:s-nets2} repeats them for every network. [second-nets]
+
+[table-nets2]
+
+\paragraph{Dependence between periods.} Neighbouring periods of one network share the weather and the state of the rivers, so the groups are not strictly independent. Supplementary Table~\ref{tab:s-blocks2} counts two or four neighbouring periods as one group. [second-blocks]
+
+[table-blocks2]
+
+\paragraph{Scores of all systems.} Supplementary Table~\ref{tab:s-scores2} lists the mean CRPS, the log loss at the reporting step and the coverage of the central $90\%$ interval. [second-scores]
+
+[table-scores2]
+
+\paragraph{Further comparisons.} Supplementary Table~\ref{tab:s-pairs} compares the parts of UPT with each other and with one or two matched transformers. [second-pairs]
+
+[table-pairs]
+
+\paragraph{TabPFN-3.5.} [second-tabpfn]
+
+\paragraph{Test of the scripts.} Before the data were downloaded, the final networks were scored on every sixtieth development window to test the scripts from end to end. The targets of these windows were training targets of the final networks in earlier months. Nothing was chosen from the outcome, and the values are not part of the results. They are stored with the code.
+
+\paragraph{Theorem 4 on the known law.} The law of Fig.~2 of the main text was also used to test Theorem~\ref{thm:s-imagine}. A reader, the same perceptron without a pattern input, and a density of the eight readings with eight Gaussian worlds were trained on complete rows only, separately and with three seeds. The other $255$ patterns were answered with $512$ imagined rows per query and compared with the exact conditional densities on $2{,}000$ samples. With all sensors, the excess loss of the reader is at most $[im-full]$ nats, and the excess loss of the density of the readings is at most $[im-readings]$ nats. Their sum bounds the excess loss under every pattern. The largest excess loss over all $256$ patterns and three seeds is $[im-max]$ nats. [im-text]
 
 % Section 12 of the Supplementary Note: detailed results of the first test.
 \section{First test: detailed results}\label{sn:results}
@@ -1267,7 +1338,7 @@ Development windows of four networks between April and early September 2026 ($2{
 
 \subsection{Computing time}
 
-Supplementary Table~\ref{tab:s-time} gives the computing time of the average of three networks. For the $528$ windows from Pennsylvania, TabPFN-3.5 was called three times per window through its public interface: once for the queries under all three failure conditions and twice for a two-fold cross-fit of the calibration rows. This took $993$~s on an L4 graphics processor, or $0.63$~s per call. On the same type of processor, UPT-G made the same predictions in 6.8~s and the matched transformer in 13.4~s, in batches of $96$ windows. A part of this difference is due to the batches. For a single window, UPT-G needs 116~ms on the graphics processor and 46~ms on the server processor for the closed-form model, the density and the answers to $48$ queries, and the matched transformer needs 95~ms and 50~ms. All $2{,}048$ answers for one query take a quarter of the time that the matched transformer needs.
+Supplementary Table~\ref{tab:s-time} gives the computing time of the average of three networks. For the $528$ windows from Pennsylvania, TabPFN-3.5 was called three times per window through its public interface: once for the queries under all three failure conditions and twice for a two-fold cross-fit of the calibration rows. This took $993$~s on an L4 graphics processor, or $0.63$~s per call. On the same type of processor, UPT-G made the same predictions in 6.8~s and the matched transformer in 13.4~s, in batches of $96$ windows. A part of this difference is due to the batches. For a single window, UPT-G needs 116~ms on the graphics processor and 46~ms on the server processor for the closed-form model, the density and the answers to $48$ queries, and the matched transformer needs 95~ms and 50~ms. All $2{,}048$ answers of UPT-G for one query take a quarter of the time that the matched transformer needs.
 
 \begin{table}[ht]
 \caption{\label{tab:s-time}Computing time for one window.}
@@ -1291,14 +1362,14 @@ Milliseconds, medians over repeated runs, for the average of three networks. The
 \end{minipage}
 \end{table}
 
-% Section 12 of the Supplementary Note: record of the earlier version.
-\section{The earlier version of the method}\label{sn:earlier}
+% Section 13 of the Supplementary Note: record of the predecessor.
+\section{The predecessor of the method}\label{sn:earlier}
 
-An earlier version, also called UPT, was evaluated in thirteen protocols, numbered 5 to 17, on thirteen sensor networks. It predicted from votes in a lifted space with one shared disturbance and combined them with a free prediction through a gate that was a free output of the network. Its predictions under different failure patterns were not tied together, and Theorems~\ref{thm:s-one} to~\ref{thm:s-pool} do not apply to it. The present network replaces it. The main results of the earlier version are listed here so that the record is complete.
+A predecessor, also called UPT, was evaluated in thirteen protocols, numbered 5 to 17, on thirteen sensor networks. It predicted from votes in a lifted space with one shared disturbance and combined them with a free prediction through a gate that was a free output of the network. Its predictions under different failure patterns were not tied together, and Theorems~\ref{thm:s-one} to~\ref{thm:s-pool} do not apply to it. UPT-G and the final version replace it. The main results of the predecessor are listed here so that the record is complete.
 \begin{enumerate}[(a)]
 \item It had a lower log loss than a transformer of equal size on $12$ of the $13$ networks.
 \item On its own it lost to TabPFN v2 when all inputs were present and on river gauges in general. On four networks of 2026, the pooled tests of the stand-alone version failed.
-\item Combined with TabPFN-3.5 on the $2{,}344$ test windows of this paper, it lowered the log loss of TabPFN-3.5 by $0.031$ nats with all sensors ($97.5\%$ interval $0.011$ to $0.051$) and by $0.020$ nats with three removed sensors ($0.003$ to $0.037$). With six removed sensors the mean gain was $0.017$ nats, but its interval contained zero ($-0.002$ to $0.036$).
+\item Combined with TabPFN-3.5 on the $2{,}344$ windows of the first test, it lowered the log loss of TabPFN-3.5 by $0.031$ nats with all sensors ($97.5\%$ interval $0.011$ to $0.051$) and by $0.020$ nats with three removed sensors ($0.003$ to $0.037$). With six removed sensors the mean gain was $0.017$ nats, but its interval contained zero ($-0.002$ to $0.036$).
 \item Sharper combination rules than the weighted average failed all of their tests.
 \end{enumerate}
 The protocols, their dates and all of their outcomes, including the failed ones, are part of the code repository.

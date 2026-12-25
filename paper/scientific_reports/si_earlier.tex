@@ -1,11 +1,11 @@
-% Section 12 of the Supplementary Note: record of the earlier version.
-\section{The earlier version of the method}\label{sn:earlier}
+% Section 13 of the Supplementary Note: record of the predecessor.
+\section{The predecessor of the method}\label{sn:earlier}
 
-An earlier version, also called UPT, was evaluated in thirteen protocols, numbered 5 to 17, on thirteen sensor networks. It predicted from votes in a lifted space with one shared disturbance and combined them with a free prediction through a gate that was a free output of the network. Its predictions under different failure patterns were not tied together, and Theorems~\ref{thm:s-one} to~\ref{thm:s-pool} do not apply to it. The present network replaces it. The main results of the earlier version are listed here so that the record is complete.
+A predecessor, also called UPT, was evaluated in thirteen protocols, numbered 5 to 17, on thirteen sensor networks. It predicted from votes in a lifted space with one shared disturbance and combined them with a free prediction through a gate that was a free output of the network. Its predictions under different failure patterns were not tied together, and Theorems~\ref{thm:s-one} to~\ref{thm:s-pool} do not apply to it. UPT-G and the final version replace it. The main results of the predecessor are listed here so that the record is complete.
 \begin{enumerate}[(a)]
 \item It had a lower log loss than a transformer of equal size on $12$ of the $13$ networks.
 \item On its own it lost to TabPFN v2 when all inputs were present and on river gauges in general. On four networks of 2026, the pooled tests of the stand-alone version failed.
-\item Combined with TabPFN-3.5 on the $2{,}344$ test windows of this paper, it lowered the log loss of TabPFN-3.5 by $0.031$ nats with all sensors ($97.5\%$ interval $0.011$ to $0.051$) and by $0.020$ nats with three removed sensors ($0.003$ to $0.037$). With six removed sensors the mean gain was $0.017$ nats, but its interval contained zero ($-0.002$ to $0.036$).
+\item Combined with TabPFN-3.5 on the $2{,}344$ windows of the first test, it lowered the log loss of TabPFN-3.5 by $0.031$ nats with all sensors ($97.5\%$ interval $0.011$ to $0.051$) and by $0.020$ nats with three removed sensors ($0.003$ to $0.037$). With six removed sensors the mean gain was $0.017$ nats, but its interval contained zero ($-0.002$ to $0.036$).
 \item Sharper combination rules than the weighted average failed all of their tests.
 \end{enumerate}
 The protocols, their dates and all of their outcomes, including the failed ones, are part of the code repository.

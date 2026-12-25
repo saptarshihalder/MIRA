@@ -41,13 +41,13 @@ EVERY = 60
 
 
 def prepare():
-    """A writable copy of the code with the saved state of the volume."""
+    """A writable copy of the code with the saved state of the volume and the windows of the second test (second.py), which are uploaded to it."""
     ep = WORK / 'experiments' / 'evidence_pool'
     if not ep.exists():
         shutil.copytree(REPO / 'experiments', WORK / 'experiments')
         for d in ('data_snapshots', 'artifacts'):
             (WORK / d).symlink_to(REPO / d)
-    for k in ('runs', 'results'):
+    for k in ('runs', 'results', 'second_panels'):
         (ep / k).mkdir(exist_ok=True)
         if (VOL / k).exists():
             shutil.copytree(VOL / k, ep / k, dirs_exist_ok=True)

@@ -91,9 +91,9 @@ R_{\emptyset}+R_{\{j\}}+R_{\{k\}}+R_{\{j,k\}}\ \ge\ \frac{M^2}{8+2M} .
 The number $M\ge0$ measures how strongly the two sensors interact. It depends only on the data-generating law and is defined in Methods. It is zero only if the interaction does not depend on the target.
 \end{theorem}
 
-The proof (Supplementary Note, Section~2) uses one identity. In the combination of the four log predictions in which the patterns $\{j,k\}$ and $\emptyset$ count positively and $\{j\}$ and $\{k\}$ negatively, all experts cancel, whatever they are. The truth does not cancel, so the network must be wrong somewhere. The same bound holds when any set of other sensors is working as well.
+In the proof (Supplementary Note, Section~2), the four log predictions are combined in such a way that all experts cancel, whatever they are. The truth does not cancel, so the network must be wrong somewhere.
 
-Figure~\ref{fig:floor} shows that the floor is what networks reach in practice. For the two-gauge example the smallest possible sum over \emph{all} experts can be computed exactly, and it is 0.654 nats. Sensor-wise networks with 34 to 133{,}638 weights stop at 0.655 nats or above. The same networks reach $1\times10^{-5}$ nats when each sensor votes on the target and the disturbance together instead of on the target alone. The error is therefore not a matter of size or training. It comes from the space in which the votes are combined.
+Figure~\ref{fig:floor} shows that networks reach this floor in practice. For the two gauges, the smallest possible sum over \emph{all} experts is 0.654 nats. Sensor-wise networks with 34 to 133{,}638 weights stop at 0.655 nats or above. The same networks reach $1\times10^{-5}$ nats when each sensor votes on the target and the disturbance together. The error is therefore not a matter of size or training. It comes from the space in which the votes are combined.
 
 \begin{figure}[t]
 \centering
@@ -108,7 +108,7 @@ The alternative is a network that writes one joint density $Q(y,x_1,\dots,x_P)$ 
 q_S(y\mid x_S)=Q(y\mid x_S) .
 \label{eq:conditional}
 \end{equation}
-All $2^P$ answers then come from one object, and one number controls all of them. Let $J$ be the excess loss of the joint density,
+All $2^P$ answers then come from one object, and one number controls them, the excess loss of the joint density,
 \begin{equation}
 J=\mathbb{E}\!\left[\log\frac{p(y,x)}{Q(y,x)}\right] ,
 \label{eq:joint}
@@ -128,11 +128,11 @@ R_S\ \le\ R_T+I_{S\to T} ,
 Here $I_{S\to T}$ is the excess loss of $Q$ when it predicts the lost readings from the surviving ones.
 \end{theorem}
 
-The first inequality says what a failure can cost: at most the error that the network makes when it fills in the lost readings. The second says that training one number, the joint loss, protects every pattern at once. Neither inequality uses anything about the network or about the data. They hold for any weights, before, during and after training, and they give one generalization bound for all patterns instead of $2^P$ separate ones (Supplementary Note, Section~3). A network that answers the patterns separately has no such guarantee: it can be perfect on every training pattern and arbitrarily bad on the next one.
+The first inequality says what a failure can cost: at most the error that the network makes when it fills in the lost readings. The second says that training one number protects every pattern at once. Both hold for any weights and any data (Supplementary Note, Section~3). A network that answers the patterns separately has no such guarantee.
 
-The tie is not a restriction. The best possible answers under all patterns are themselves the conditionals of one density, the law of a new instant given the calibration window. A network whose answers contradict each other is therefore wrong under some pattern, whatever the truth is, and the size of the contradiction bounds its excess loss from below (Supplementary Note, Section~3), as is known for pairs of targets\cite{klotergens2026agree}. Nor does the tie leave a floor like that of Theorem~\ref{thm:floor}. For every law with finite variance and finite entropy, a pool of finitely many Gaussian densities brings $J$, and with it the excess loss under all patterns, as close to zero as desired. If the law is itself a mixture of Gaussian densities, the error falls at least as fast as one over the number of densities in the pool. Under mild conditions, a network that writes such pools can do this for all windows at once (Supplementary Note, Section~7).
+The tie is not a restriction. The best possible answers under all patterns are themselves the conditionals of one density. Answers that contradict each other are therefore wrong under some pattern, whatever the truth is\cite{klotergens2026agree}. Nor does the tie leave a floor like that of Theorem~\ref{thm:floor}. For every law with finite variance and entropy, a pool of finitely many Gaussian densities brings $J$ as close to zero as desired, and under mild conditions one network can write such pools for all windows (Supplementary Note, Section~7).
 
-Theorem~\ref{thm:one} thus replaces $2^P$ questions by one number. By the chain rule, this number is the sum of $P+1$ ordinary prediction errors: of the target from all sensors, and of each sensor from the sensors before it in any fixed order (Supplementary Note, Section~3). A network can be trained on it directly. Most of these errors, however, concern situations in which many sensors are missing. The next result shows that it is enough to look at the loss of a single sensor. It applies to every density with a \emph{hidden state}: a random quantity such that the readings are independent of each other once it is known. In the example of the two gauges, the target and the disturbance together are a hidden state. In a pool of Gaussian densities, it consists of the component and the values of the disturbances that the readings share.
+By the chain rule, $J$ is the sum of $P+1$ ordinary prediction errors: of the target from all sensors, and of each sensor from the sensors before it in any fixed order. A network can be trained on it directly. Most of these errors, however, concern situations in which many sensors are missing. The next result shows that the loss of a single sensor is enough. It applies to every density with a \emph{hidden state}, a random quantity such that the readings are independent of each other once it is known. In the example of the two gauges, the target and the disturbance together are a hidden state. In a pool of Gaussian densities, it consists of the component and the disturbances that the readings share.
 
 \begin{theorem}[$P+2$ numbers control $2^P$ failures]\label{thm:few}
 Let $Q$ be a density with a hidden state, and let
@@ -147,9 +147,9 @@ The first term is the excess loss when all sensors work. $I_j$ is the excess los
 \end{equation}
 \end{theorem}
 
-For the networks in this paper, thirteen numbers control $2{,}048$ patterns. A network that has learned to predict the target from all sensors, to fill in any \emph{single} lost reading and to know how often each hidden state occurs is safe when any \emph{number} of sensors fails. The last inequality is the converse: these numbers are small whenever $J$ is small, so nothing superfluous is asked of the network. The theorem makes no assumption about the true law, it contains no unknown constant, and neither side can be improved. In the proof (Supplementary Note, Section~4), the readings are independent once the hidden state is known, so the errors of single readings add up to the error of all readings, and $D$ accounts for the state itself. Known inequalities of this kind do not use a hidden state. They carry a constant that grows without bound when sensors are almost copies of each other\cite{ascolani2024entropy,caputo2015tensorization}, as neighbouring sensors often are, and they do not hold for mixtures in general\cite{gay2025tensorization}. If the target depends one-to-one on every reading and has Gaussian noise, even the fill-in losses are not needed: exact target predictions under the $P+1$ patterns with at most one failed sensor determine the whole density (Supplementary Note, Section~6).
+For the networks in this paper, thirteen numbers control $2{,}048$ patterns. A network that has learned to predict the target from all sensors, to fill in any \emph{single} lost reading and to know how often each hidden state occurs is safe when any \emph{number} of sensors fails. The last inequality is the converse: these numbers are small whenever $J$ is small. The theorem makes no assumption about the true law, it contains no unknown constant, and neither side can be improved (Supplementary Note, Section~4). Known inequalities of this kind do not use a hidden state. Their constant grows without bound when sensors are almost copies of each other\cite{ascolani2024entropy,caputo2015tensorization}, as neighbouring sensors often are, and they do not hold for mixtures in general\cite{gay2025tensorization}.
 
-Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors and three regimes, for which all $256$ true conditional densities are known. A joint density and a mask-aware network are trained only on the nine patterns with at most one failed sensor. At every stage of training, all $256$ excess losses of the joint density lie below $J$, and $J$ lies below the sum $B$ of the ten numbers of Theorem~\ref{thm:few}, which is never more than 1.9 times as large (Fig.~\ref{fig:patterns}a). After training, the joint density is within 0.0012 nats of the truth on every pattern, although it has never seen $247$ of them. The mask-aware network also learns its nine patterns, to 0.012 nats on average, but with four failed sensors its mean excess loss is 0.86 to 0.94 nats (Fig.~\ref{fig:patterns}c). Its error on the unseen patterns stops falling early, while its training loss keeps improving (Fig.~\ref{fig:patterns}b). The cause is not a lack of capacity: trained on all $256$ patterns, the same network reaches 0.023 to 0.024 nats.
+Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors and three regimes, for which all $256$ true conditional densities are known. A joint density and a mask-aware network are trained only on the nine patterns with at most one failed sensor. At every stage of training, all $256$ excess losses of the joint density lie below $J$, and $J$ lies below $B$ (Fig.~\ref{fig:patterns}a). After training, the joint density is within 0.0012 nats of the truth on every pattern. The mask-aware network learns its nine patterns to 0.012 nats on average, but with four failed sensors its mean excess loss is 0.86 to 0.94 nats. Its error on the unseen patterns stops falling early, while its training loss keeps improving (Fig.~\ref{fig:patterns}b,c). The cause is not a lack of capacity: trained on all $256$ patterns, the same network reaches 0.023 to 0.024 nats.
 
 \begin{figure}[t]
 \centering
@@ -159,7 +159,7 @@ Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors and thr
 
 \subsection{Imagined readings protect any predictor}\label{sec:imagine}
 
-Theorem~\ref{thm:one} asks for a joint density of the target and the readings. A density of the readings alone is enough, and it can protect a predictor of any kind. Let $r(y\mid x)$ be a predictor that needs all $P$ readings, for example a network that was trained on complete data only. When sensors fail, the lost readings $u$ are drawn from a density of the readings given the surviving ones, $Q(u\mid x_S)$. The predictor answers as if the drawn readings were real, and its answers are averaged,
+Theorem~\ref{thm:one} asks for a joint density of the target and the readings. A density of the readings alone is enough, and it can protect a predictor of any kind. Let $r(y\mid x)$ be a predictor that needs all $P$ readings, for example a network trained on complete data only. When sensors fail, the lost readings $u$ are drawn from a density of the readings given the surviving ones, the predictor answers as if they were real, and its answers are averaged,
 \begin{equation}
 q_S(y\mid x_S)=\mathbb{E}_{u\sim Q(u\mid x_S)}\bigl[r(y\mid x_S,u)\bigr] .
 \label{eq:imagine}
@@ -174,9 +174,9 @@ R_S\ \le\ R_T(r)+I_{S\to T} .
 Conversely, all answers that come from one joint density can be written in the form of equation~\eqref{eq:imagine}.
 \end{theorem}
 
-The first term is the error of the predictor on complete data. The second is the error of the density when it fills in the lost readings. Accuracy and safety thus become two separate tasks. The predictor never has to see a failure, and without a failure the protection costs nothing. One condition matters: the predictor must not be told which readings are imagined. If it is told, its answers are again $2^P$ separate functions, and the guarantee is lost. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, and it is optimal if the predictor and the law of the inputs are exact\cite{josse2024consistency}. New are the bound for all patterns when both are only approximate, and the converse (Supplementary Note, Section~5).
+The first term is the error of the predictor on complete data, the second the error of the density in filling in the lost readings. Accuracy and safety thus become two separate tasks. The predictor never has to see a failure, and without a failure the protection costs nothing. One condition matters: the predictor must not be told which readings are imagined. If it is told, its answers are again $2^P$ separate functions, and the guarantee is lost. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, and it is optimal if the predictor and the law of the inputs are exact\cite{josse2024consistency}. New are the bound for all patterns when both are only approximate, and the converse (Supplementary Note, Section~5). [imagine-text]
 
-Two predictors that share the density $Q$ can also be averaged. With weights that do not depend on the readings, the average is again one joint density, and with equal weights its log loss at any instant is at most $\log2$ above that of the better predictor.
+Two predictors that share the density $Q$ can also be averaged. If the weights do not depend on the readings, the average is again one joint density, and with equal weights its log loss is at most $\log2$ above that of the better predictor.
 
 \subsection{A writer and a reader}\label{sec:model}
 
@@ -198,95 +198,39 @@ where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{
 
 The second transformer, the \emph{reader}, is an ordinary network that answers queries directly. In UPT it only sees complete rows. The density of the writer imagines the lost readings $16$ times, and the $16$ answers are averaged. The final prediction is the average of the writer's and the reader's answers, with equal and constant weights. By Theorem~\ref{thm:imagine}, it is the conditional of one joint density for any trained weights of the two networks.
 
-\subsection{Accuracy on seven sensor networks}\label{sec:accuracy}
+\subsection{A first test and its lesson}\label{sec:first}
 
-UPT was tested on seven public networks that measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. The test has $2{,}344$ windows from September and October 2026. They are later than all training data, and their target sensors were never training targets. Each window supplies $48$ calibration rows and $48$ queries, and every query is asked three times: with all available sensors and after three or six of them are removed at random. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. Nine comparisons were declared before the networks of this paper were scored.
+Seven public sensor networks serve as the test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. A window supplies $48$ calibration rows and $48$ queries, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-TabPFN-3.5\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. The \emph{matched transformer} has the size, the input features, the training data and the prediction loss of UPT, but every query travels through the network, and every answer is written freely. The comparison with it shows what the joint density gains and what it costs. UPT and the matched transformer are averages of three networks with $0.9$ million weights each.
+A first version of the network, UPT-G, had Gaussian worlds only and no reader. It was tested once, on $2{,}344$ windows from September and October 2026 (Supplementary Note, Section~12). It was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was [pct1-lo] to [pct1-hi]\% higher than that of the matched transformer. On failures that training had not shown, UPT-G did better than its counterpart, but this lead depended on the random seed and became smaller with longer training. The tie had a price, and its benefit was uncertain.
 
-UPT-G is on a par with TabPFN-3.5, a model with $80$ times as many weights. Relative to TabPFN-3.5, its CRPS is 0.995 with all sensors ($99.44\%$ interval 0.962 to 1.030, $P=0.69$), 0.987 with three lost sensors (0.954 to 1.020, $P=0.25$) and 0.974 with six (0.933 to 1.017, $P=0.08$). The intervals exclude a disadvantage of more than $3\%$. The log loss of UPT-G is 0.02 to 0.04 nats higher, with $95\%$ intervals that contain zero. With all sensors, UPT-G is better by 4 to 19\% on the four networks for weather and air quality, and worse by 2 to 5\% on the three river networks.
+Theorem~\ref{thm:one} says where to look for the cause: in the error of the density of the readings. On two river networks, 75 and 91\% of all readings repeat a value that the same gauge has already shown in the window. Gaussian worlds cannot give an exact repetition a probability of its own, but mosaic states can. Theorem~\ref{thm:imagine} offers a second remedy, which is to protect the free network instead of replacing it. Both changes were developed on windows from before 10 September 2026.
 
-The matched transformer is more accurate than UPT-G. The CRPS of UPT-G is 5.1\%, 4.5\% and 4.7\% higher with zero, three and six lost sensors (all $P<10^{-6}$). This is the price of the tie on the kinds of failure that training contained. It is paid on the rivers, where the CRPS of UPT-G is 5 to 9\% higher; on the other networks it lies between 5\% below and 1\% above that of the matched transformer. On the rivers, more than $90\%$ of the difference in log loss arises at target values that repeat a value from the calibration rows. Discharge often stays the same for hours, so 78 to 90\% of the river targets are of this kind, compared with 20 to 39\% elsewhere. The free output gives more probability to the right earlier value than Bayes' rule does (Supplementary Table~\ref{tab:s-repeats}).
+\subsection{A second test on later data}\label{sec:second}
 
-The CRPS of UPT-G is 35 to 52\% lower than that of the Gaussian model and of linear regression, and its central $90\%$ intervals contain 92 to 94\% of the targets.
+The final version was tested once on new days, from 13 October to 23 December 2026. Its networks, eleven primary comparisons and all scripts were published before these data were downloaded. The test has $[windows2]$ windows in $[groups2]$ groups of network and period. Every query is asked four times: with all sensors, and after three, six or nine of the eleven sensors are lost at random. Because UPT consists of two networks, it is compared with the average of two matched transformers with different seeds, which has about as many weights.
 
-\begin{table}[t]
-\caption{\label{tab:main}Scores in the first test.}
-\centering\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrrrrrrr@{}}
-\toprule
- & \multicolumn{3}{c}{CRPS (\%)} & \multicolumn{3}{c}{Log loss (nats)} & \multicolumn{2}{c}{Coverage (\%)} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
-Lost sensors & 0 & 3 & 6 & 0 & 3 & 6 & 0 & 6 \\
-\midrule
-UPT-G & 15.3 & 16.1 & 18.1 & 2.09 & 2.12 & 2.20 & 92 & 94 \\
-Matched transformer & 14.6 & 15.5 & 17.3 & 1.99 & 2.04 & 2.15 & 94 & 93 \\
-TabPFN-3.5 & 15.2 & 16.1 & 18.2 & 2.04 & 2.08 & 2.19 & 90 & 93 \\
-Gaussian model & 25.0 & 25.6 & 27.0 & 3.84 & 3.80 & 3.81 & 75 & 84 \\
-Linear regression & 27.1 & 29.0 & 29.9 & -- & -- & -- & 88 & 84 \\
-\midrule
-UPT-G with TabPFN-3.5 & $\le$15.1 & $\le$16.0 & $\le$17.9 & 1.90 & 1.93 & 2.01 & -- & -- \\
-Matched transformer with TabPFN-3.5 & $\le$14.9 & $\le$15.8 & $\le$17.7 & 1.84 & 1.89 & 1.98 & -- & -- \\
-\bottomrule
-\end{tabular}
+[res-second]
 
-\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-Means over the $49$ groups of network and period. CRPS is given in percent of the standard deviation of the calibration targets, log loss at the reporting step of the instrument; lower is better for both. Coverage is the share of targets inside the central $90\%$ interval. The last two rows are weighted averages of two predictive densities; their CRPS is given as an upper bound.
-\end{minipage}
-\end{table}
+[table-second]
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_results.pdf}
-\caption{\textbf{Results on the seven sensor networks.} (a) and (b) CRPS relative to TabPFN-3.5 with all sensors and with six lost sensors. Values below one are better than TabPFN-3.5. (c) Log loss of TabPFN-3.5 minus the log loss of its weighted average with UPT. Positive values mean that UPT adds information. Lines are $95\%$ intervals over the groups of windows; diamonds are means over all $49$ groups.}\label{fig:results}
+\includegraphics[width=\textwidth]{figures/fig_second.pdf}
+\caption{\textbf{Second test, 13 October to 23 December 2026.} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Bands are $95\%$ intervals over the $[groups2]$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
 \end{figure}
-
-The weighted average of the two densities, with a weight chosen from the calibration rows alone, has a log loss that is 0.145 nats lower than that of TabPFN-3.5 with all sensors ($99.44\%$ interval 0.100 to 0.191), 0.149 nats lower with three lost sensors (0.102 to 0.197) and 0.180 nats lower with six (0.120 to 0.240; all $P<10^{-10}$). It is better in all $49$ groups under all three conditions (Supplementary Fig.~\ref{fig:results}c). A network trained on sensor data thus adds information that the foundation model lacks. The joint density is not the reason: the matched transformer is an even better partner, with gains of 0.196, 0.191 and 0.209 nats.
 
 \subsection{Failures that training never showed}\label{sec:unseen}
 
-In operation, a network will meet failures that its training did not contain. To test this, both networks were trained again with equal budgets, once with at most one lost sensor per query and once with up to eight. By Theorem~\ref{thm:few}, at most one should be enough for a joint density that also learns to fill in readings. All four networks were then tested with up to ten lost sensors (Fig.~\ref{fig:failures}a). With up to six lost sensors, the two networks that had seen at most one are equally accurate: the CRPS of UPT-G divided by that of the matched transformer lies between 1.000 and 1.011, and all $95\%$ intervals contain one. With eight, nine and ten lost sensors, the CRPS of UPT-G is 12\% ($95\%$ interval 9 to 15\%), 19\% (15 to 23\%) and 14\% (11 to 17\%) lower, and its log loss is lower in all $49$ groups, by 0.25, 0.42 and 0.42 nats on average. Training with single failures does not fully replace training with many. With nine lost sensors, it raises the CRPS of UPT-G by 9\%, but that of the matched transformer by 32\%.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_failures.pdf}
-\caption{\textbf{Failures that training never showed, and forecasts of their cost.} (a) Log loss on the test windows for networks trained with at most one lost sensor (solid lines, shaded range) and with up to eight (dashed lines). (b) CRPS relative to the matched transformer on the development windows, for networks trained with at most one lost sensor. Bands are $95\%$ intervals. (c) Cost of a failure forecast from the written density against the realized cost, for all patterns of $392$ test windows in twelve groups of equal size. (d) Mean rank correlation with the cost realized on $24$ queries among patterns that lose the same number of sensors, for the forecast and for a trial on the other $24$ queries. Vertical lines are $95\%$ intervals.}\label{fig:failures}
-\end{figure}
-
-\subsection{Forecasting the cost of a failure}\label{sec:cost}
-
-The written density also describes the readings. The expected increase of the log loss after the loss of any group of sensors can therefore be computed before the failure happens and before the first query. The joint excess loss $J$ bounds the error of such forecasts (Supplementary Note, Section~3). On 392 test windows, the forecast was compared with the realized cost of all $2{,}047$ failure patterns. It separates harmless from costly failures: within a window, its mean rank correlation with the realized cost is 0.56 ($95\%$ interval 0.53 to 0.59). It is only a rough guide, however. The forecasts are too high, by a factor of about two for most groups of patterns (Supplementary Fig.~\ref{fig:failures}c), because the density takes the readings to be more informative than they are. Among patterns that lose equally many sensors, the ranking is weak for small failures, and a trial on $24$ queries with known targets ranks better throughout (Supplementary Fig.~\ref{fig:failures}d). Even so, the forecast finds sensors that matter without any query. Losing the sensor with the highest forecast costs 0.038 nats, compared with 0.007 nats for the average sensor.
+In operation, a network will meet failures that its training did not contain. The strictest case is a training that contains no failure at all. One more writer and one more reader were therefore trained on queries from which no sensor was removed. Theorem~\ref{thm:imagine} says that this can be enough, if the density has learned how the readings depend on each other. The two networks were then compared with matched transformers that had been trained with up to eight lost sensors. [res-never]
 
 \subsection{What each part contributes}\label{sec:parts}
 
-Supplementary Table~\ref{tab:ablation} compares variants of UPT-G on the development windows (Section~\ref{sn:network}). With one vote per sensor, as in Theorem~\ref{thm:s-floor}, the CRPS rises by 37\%, and with the two global worlds alone by 22\%. The likelihood of the readings changes it by less than $1\%$ here, because training with up to eight lost sensors covers most patterns directly. It matters when training shows few failures, as in the test above.
+[res-parts2]
 
-\begin{table}[t]
-\caption{\label{tab:ablation}Parts of UPT-G.}
-\centering\footnotesize
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & & \multicolumn{2}{c}{CRPS relative to UPT-G} \\
-\cmidrule(l){3-4}
-Variant & Weights & No sensor lost & Six lost \\
-\midrule
-UPT-G & 905{,}493 & 1 & 1 \\
-No likelihood of the readings in the loss & 905{,}493 & 0.997 [0.994, 0.999] & 1.007 [1.005, 1.010] \\
-Two global worlds only & 905{,}493 & 1.215 [1.180, 1.252] & 1.229 [1.194, 1.264] \\
-One vote per sensor & 834{,}296 & 1.372 [1.322, 1.423] & 1.358 [1.311, 1.406] \\
-Matched transformer & 881{,}133 & 0.989 [0.980, 0.998] & 0.995 [0.985, 1.006] \\
-\bottomrule
-\end{tabular}
+[table-parts]
 
-\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-Development windows of four networks between April and early September 2026 ($2{,}181$ windows, $92$ groups), one network per variant, $3{,}000$ training steps. Ratios with $95\%$ intervals; values above one mean that the variant is worse.
-\end{minipage}
-\end{table}
-
-All $2{,}048$ answers for one query take a quarter of the time that the matched transformer needs.
+Two additions were tried on the development windows and left out (Supplementary Note, Section~10). The first is a critic that weights the imagined rows by their plausibility, trained with a ranking loss, with the log loss of the target, or with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}. It lowers the CRPS by at most 0.4\%, less than a larger number of imagined rows does. The second pulls the hidden features of a damaged query towards those of the complete query during training. It improves the matched transformer by 0.8 to 1.9\%, but not the writer. A joint density already ties the two answers together. [res-time2]
 
 \section{Discussion}\label{sec:discussion}
 
@@ -320,7 +264,7 @@ where $\mathrm{med}(\cdot\mid x_j,x_k)$ is the median over $y$ for fixed reading
 
 \subsection{The written density}\label{sec:m-density}
 
-In world $c$, a hidden vector $f$ with $R$ independent standard Gaussian entries drives all sensors and the target:
+The density is a pool of $146$ worlds, $Q(y,x)=\sum_c\omega_cQ_c(y,x)$. Ninety-eight of them are Gaussian. In a Gaussian world $c$, a hidden vector $f$ with $R$ independent standard Gaussian entries drives all sensors and the target:
 \begin{equation}
 x_j=\mu_{cj}+a_{cj}^\top f+\psi_{cj}^{1/2}\,\eta_j ,
 \label{eq:world-x}
@@ -329,7 +273,7 @@ x_j=\mu_{cj}+a_{cj}^\top f+\psi_{cj}^{1/2}\,\eta_j ,
 y=m_c+b_c^\top f+s_c\,\eta_0 .
 \label{eq:world-y}
 \end{equation}
-The network writes the means $\mu_{cj}$ and $m_c$, the loadings $a_{cj}\in\mathbb{R}^R$ and $b_c\in\mathbb{R}^R$, the variances $\psi_{cj}$ and $s_c^2$, and the weight $\omega_c$ of the world. The noise terms $\eta_j$ and $\eta_0$ are independent standard Gaussian variables. Local worlds have $R=8$ hidden factors and all other worlds $R=5$.
+The network writes the means $\mu_{cj}$ and $m_c$, the loadings $a_{cj}\in\mathbb{R}^R$ and $b_c\in\mathbb{R}^R$, the variances $\psi_{cj}$ and $s_c^2$, and the weight $\omega_c$ of the world. The noise terms $\eta_j$ and $\eta_0$ are independent standard Gaussian variables. Local worlds have $R=8$ hidden factors, global and value worlds $R=5$.
 
 Conditioning on the readings $x_S$ needs three sums over the working sensors,
 \begin{equation}
@@ -358,62 +302,59 @@ and the evidence of world $c$ is
 \log Q_c(x_S)=-\tfrac12\left(e_c+\log\det A_c-h_c^\top A_c^{-1}h_c\right) .
 \label{eq:evidence}
 \end{equation}
-Equation~\eqref{eq:bayes} turns the evidence into the weights of the prediction. Every working sensor adds one term to each of the three sums, and a failed sensor adds nothing. The votes are thus cast about the hidden vector $f$ and not about the target.
+Every working sensor adds one term to each of the three sums, and a failed sensor adds nothing. The votes are thus cast about the hidden vector $f$ and not about the target. Every Gaussian world is present in three sizes, in which all its standard deviations are multiplied by $1$, $2$ or $4$, and its target noise takes one of two values. The network writes the shares of both.
 
-Two additions give the density heavy tails and keep it a mixture of Gaussian densities. Every world is present in three sizes, in which all its standard deviations are multiplied by $1$, $2$ or $4$, with shares that the network writes. Within each world, the target noise has a larger variance with a certain probability, and the network writes both. The network thus describes a window by $146\times3\times2=876$ Gaussian densities. A fixed share of $0.5\%$ of the prediction goes to three broad Gaussian densities, which protect the logarithmic loss against extreme values of the target. The result is still one joint density. Supplementary Note, Section~8 gives the formulas and a test against direct conditioning of the full covariance matrices.
+The other $48$ worlds are mosaic states. In state $i$ all sensors and the target are independent, and sensor $p$ repeats its reading $x_{kp}$ of calibration row $k$ with probability $A_{pik}$:
+\begin{equation}
+Q_i(x_S)=\prod_{p\in S}\Bigl[\,\sum_{k=1}^{n}A_{pik}\,g_{kp}(x_p)+A_{pi0}\,g_0(x_p)\Bigr] .
+\label{eq:mosaic}
+\end{equation}
+Here $g_{kp}$ is a narrow density around $x_{kp}$ and $g_0$ is a broad one. The narrow density has two parts: an exact repetition, which is uniform over the smallest step between two readings of the sensor, and a Gaussian density for values close by. The target repeats the calibration targets in the same way. Equation~\eqref{eq:bayes} turns the evidence of all worlds into the weights of the prediction. A fixed share of $0.5\%$ of the prediction goes to three broad Gaussian densities, which protect the logarithmic loss against extreme values of the target. The result is still one joint density, and its prediction for a query is a mixture of $735$ Gaussian densities. Supplementary Note, Section~8 gives all formulas and tests them against direct conditioning and numerical integration.
 
-\subsection{The network}\label{sec:m-network}
+\subsection{The writer}\label{sec:m-network}
 
 The input is a table with one row per calibration instant and one column per sensor, plus one column for the target. Each cell of a sensor is described by six numbers: the value, whether it is present, the value that a closed-form Gaussian model of the window reconstructs from the whole row, the standardized difference between the two, the distance to the nearest value in the same column, and the scatter of the column among similar rows. The cells of the target use similar numbers. The closed-form model is a Gaussian density fitted to the incomplete table by expectation--maximization\cite{little2019statistical} and reduced to two shared factors\cite{anderson1956statistical}. A small perceptron turns the six numbers into a token of size $128$, to which a description of the column is added.
 
 Four transformer blocks follow. Each applies attention with four heads among the cells of a row, attention among the cells of a column, and a perceptron with $256$ hidden units. In the attention along a column, a learned linear function of three distances between the two rows and two indicators is added to the score, so that similar states can find each other. The tokens carry no index of the row or of the sensor, and the written density does not depend on their order.
 
-Linear maps of the final tokens write the four kinds of worlds. The two \emph{global worlds} start at the closed-form model, and the network corrects their means, loadings and variances. A \emph{local world} is centred at a calibration row. Five of its factors are the shared factors of the window, scaled by the network, and the other three point from this row to three other rows that the network selects, so the state can move along paths that were observed. A \emph{repeat world} is centred at a calibration row and has little noise. In a \emph{value world}, the target repeats its value of a calibration row, while the readings follow the closed-form model given that value. All corrections are zero or very small at the start of training, so the network begins as a mixture of classical models: the closed-form model, a local smoother and a nearest-neighbour rule. It has 905{,}493 trainable weights. Supplementary Note, Section~9 gives all details.
+Linear maps of the final tokens write the four kinds of worlds. The two \emph{global worlds} start at the closed-form model, and the network corrects their means, loadings and variances. A \emph{local world} is centred at a calibration row. Five of its factors are the shared factors of the window, scaled by the network, and the other three point from this row to three other rows that the network selects, so the state can move along paths that were observed. In a \emph{value world}, the target repeats its value of a calibration row, while the readings follow the closed-form model given that value. The probabilities $A_{pik}$ of a \emph{mosaic state} are the weights of an attention from row $i$ to row $k$ in the column of sensor $p$. All corrections are zero or very small at the start of training, so the network begins as a mixture of classical models: the closed-form model, a local smoother and nearest-neighbour rules. It has 923{,}938 trainable weights. Supplementary Note, Section~9 gives all details.
+
+\subsection{Imagined readings and the reader}\label{sec:m-reader}
+
+The reader is a transformer of the same size with a free output (see \emph{matched transformer} below). In UPT it receives complete rows and is never told which readings are imagined. A lost or missing reading is drawn from the written density given the surviving readings. For this, a world is drawn with its weight $\pi_c(x_S)$ and the readings are then drawn from this world. Sixteen rows are drawn for every query. Their worlds are taken from $16$ slices of equal probability, ordered by the predicted target, which lowers the random error at no cost (Supplementary Note, Section~5). Every reading within half a step of a calibration value of its sensor is set to this value. The reader's $16$ densities are averaged. The prediction of UPT is the mean of this average and of the writer's own conditional density. The two weights of one half were not tuned and never change, because an average with constant weights is again one joint density.
 
 \subsection{Training}\label{sec:m-training}
 
-Training windows are drawn at random from the source period of the seven networks, with a random target sensor and its eleven input sensors. The $48$ test targets of each network are never used as training targets. For a query with target $y$ and surviving readings $x_S$, the loss is
+Training windows are drawn at random from the source period of the seven networks, with a random target sensor and its eleven input sensors. The $48$ test targets of each network are never used as training targets. For a query with target $y$ and surviving readings $x_S$, the loss of the writer is
 \begin{equation}
 -\log\bar Q(y\mid x_S)+\mathrm{CRPS}\bigl(Q(\cdot\mid x_S),y\bigr)-\frac{\lambda_x}{|S|}\log Q(x_S) .
 \label{eq:loss}
 \end{equation}
-Here $\bar Q(y\mid x_S)$ is the average of the predictive density over the \emph{reporting step} that contains $y$, that is, over the interval of values that the instrument reports as $y$. CRPS is the continuous ranked probability score\cite{gneiting2007scoring}, which has a closed form for mixtures of Gaussian densities\cite{grimit2006crps}, $|S|$ is the number of surviving readings, and $\lambda_x=0.1$. The last term is the likelihood of the readings. By Theorem~\ref{thm:one}, the prediction term and the likelihood of the readings together control every failure pattern. For each query, further sensors are removed at random: with probability $0.4$ at most one, otherwise between zero and eight, and at least one reading is always kept.
+Here $\bar Q(y\mid x_S)$ is the average of the predictive density over the \emph{reporting step} that contains $y$, that is, over the interval of values that the instrument reports as $y$. CRPS is the continuous ranked probability score\cite{gneiting2007scoring}, which has a closed form for mixtures of Gaussian densities\cite{grimit2006crps}, $|S|$ is the number of surviving readings, and $\lambda_x=0.1$. The last term is the likelihood of the readings. By Theorem~\ref{thm:one}, the prediction term and the likelihood of the readings together control every failure pattern. The reader is trained separately, with the first two terms. For each query, further sensors are removed at random: with probability $0.4$ at most one, otherwise between zero and eight, and at least one reading is always kept.
 
-Each step uses $64$ windows with $24$ queries. The optimizer is AdamW\cite{loshchilov2019adamw} with a learning rate of $10^{-3}$, a warm-up of $100$ steps, a cosine decay to $2\%$ over $10{,}000$ steps, a weight decay of $0.01$ and gradient clipping at norm $2$. One quarter of the training tables has $36$ calibration rows instead of $48$, which matches the size used for cross-fitting below. The six final networks were trained side by side on one NVIDIA H100 graphics processor in $34$ minutes. Three networks are trained from different random seeds, and their densities are averaged with equal weights, which again gives one joint density.
+Each step uses $64$ windows with $24$ queries. The optimizer is AdamW\cite{loshchilov2019adamw} with a learning rate of $10^{-3}$, a warm-up of $100$ steps, a cosine decay to $2\%$ over $10{,}000$ steps, a weight decay of $0.01$ and gradient clipping at norm $2$. One quarter of the training tables has $36$ calibration rows instead of $48$. Three writers and three readers are trained from different random seeds. On one NVIDIA H100 graphics processor, the six networks of the first test, three of which are the readers of UPT, were trained side by side in $34$ minutes, and the five further networks of the final version in $28$ minutes.
+
+One further writer and one further reader \emph{never see a failure}: they are trained in the same way, but no sensor is removed from any query. The records themselves have gaps, so $1.5\%$ of the readings of these queries are missing, and $98\%$ of the queries miss at most one.
 
 \subsection{Sensor networks and windows}\label{sec:m-data}
 
 Seven networks from public services are used. Three are networks of river gauges of the U.S.\ Geological Survey\cite{usgs2026nwis} in New York ($290$ gauges), Washington ($237$) and Pennsylvania ($304$), which report river discharge every $30$ minutes. Two are networks of the German weather service\cite{dwd2026}, with $206$ stations for air pressure and $487$ for air temperature. Two belong to the Automatic Urban and Rural Network of the United Kingdom\cite{defra2026ukair,carslaw2012openair}, with $145$ stations for fine particulate matter (PM$_{2.5}$) and $137$ for nitrogen dioxide (NO$_2$). The last four networks report hourly values. Discharge and air quality are used as $\log(1+x)$, the other quantities in their physical units.
 
-Every network has a source period, from which all training windows come, and a later test period. The source periods end on 1 July 2026 for the river networks and on 1 April 2026 for the others. The test windows lie between 10 September and 12 October 2026. They were recorded after the weights of the newest comparison model, TabPFN-3.5, had been published on 9 September 2026, so no model can have seen them. A window lasts three days for rivers and seven days otherwise. The eleven inputs of a target are the nearest stations or, for rivers, the gauges with the highest correlation over the source period.
+Every network has a source period, from which all training windows come, and two later test periods. The source periods end on 1 July 2026 for the river networks and on 1 April 2026 for the others. The first test covers 10 September to 12 October 2026, the second 13 October to 23 December 2026. Both were recorded after the weights of the newest comparison model, TabPFN-3.5, had been published on 9 September 2026, so no model can have seen them. A window lasts three days for rivers and seven days otherwise. The eleven inputs of a target are the nearest stations or, for rivers, the gauges with the highest correlation over the source period.
 
-For each network, $48$ target sensors and all test windows were selected with a fixed random seed. The $48$ calibration rows and $48$ queries of a window are drawn at random from the instants at which the target is observed. In addition to the gaps in the records, $20\%$ of the calibration readings are removed at random. This gives $2{,}344$ windows of $335$ targets with $112{,}512$ queries. Every query is answered three times: with all available readings and after the removal of three and of six further sensors chosen at random. The data are provisional and may be revised by their publishers. The exact snapshots are stored with checksums.
+For each network, $48$ target sensors were selected with a fixed random seed. The $48$ calibration rows and $48$ queries of a window are drawn at random from the instants at which the target is observed. In addition to the gaps in the records, $20\%$ of the calibration readings are removed at random. In the second test, every window of these targets with at least $96$ readings is used. This gives $[windows2]$ windows in $[groups2]$ groups. Every query is answered four times: with all available readings and after three, six and nine further sensors are lost in a random order, with at least one reading left. The data are provisional and may be revised by their publishers. The exact snapshots are stored with checksums.
 
 \subsection{Comparison methods}\label{sec:m-baselines}
 
-\emph{TabPFN-3.5}\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. It receives the calibration rows and the queries of each window, with missing readings marked as missing, and averages eight estimators, its default (version 9.1.0 of the Python package). It returns no prediction for the $17$ windows whose calibration targets are all identical. These windows are left out of every comparison with it.
+The \emph{matched transformer} separates the effect of the joint density from everything else. It has the same closed-form model, cell features, distances, number and size of blocks, training data and schedule as the writer, and the same loss without the last term of equation~\eqref{eq:loss}, because it has no density of the readings. The difference is that every query travels through the network, and a free output head writes the prediction: eight Gaussian components around the closed-form prediction and two components per calibration row that can repeat its target value. It is told which sensors have failed, and nothing ties its answers under different failure patterns together. It has 881{,}133 trainable weights. The same three trained networks serve as the readers of UPT and, with their free answers, as the comparison. Because UPT consists of two networks, its counterpart is the average of the free answers of two matched transformers with different seeds, which has about as many weights ($1.76$ million against $1.81$ million).
 
-The \emph{matched transformer} separates the effect of the joint density from everything else. It has the same closed-form model, cell features, distances, number and size of blocks, training data and schedule, and the same loss without the last term of equation~\eqref{eq:loss}, because it has no density of the readings. The difference is that every query travels through the network, and a free output head writes the prediction: eight Gaussian components around the closed-form prediction and two components per calibration row that can repeat its target value. It can express the same kinds of predictions, but nothing ties its answers under different failure patterns together. It has 881{,}133 trainable weights and is also averaged over three seeds.
-
-Two classical methods complete the comparison: the closed-form \emph{Gaussian model} described above, conditioned on the surviving readings, and Bayesian linear \emph{regression} of the target on the surviving sensors. The regression is fitted to the calibration rows in which all of these sensors are present. If there are fewer than $|S|+3$ such rows, it is fitted to all rows, and missing readings are replaced by their calibration mean. This happens for nearly all queries without a lost sensor, for about $80\%$ with three lost sensors and for $1\%$ with six.
+\emph{TabPFN-3.5}\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. It receives the calibration rows and the queries of each window, with missing readings marked as missing, and averages eight estimators, its default (version 9.1.0 of the Python package). It returns no prediction for windows whose calibration targets are all identical, and these windows are left out of every comparison with it. [tabpfn-second] Supplementary Note, Section~12 also describes two classical methods, a closed-form Gaussian model and Bayesian linear regression.
 
 \subsection{Scores and statistics}\label{sec:m-stats}
 
-The main score is the CRPS. It generalizes the absolute error to predictive densities, rewards sharp and calibrated predictions, and is not affected by the rounding of the readings. The CRPS of a window is averaged over its queries and divided by the standard deviation of its calibration targets, so that small and large rivers count alike. The second score is the log loss at the reporting step, the negative logarithm of the probability that a prediction gives to the reporting step that contains the observed value. For discharge the step is $0.01$ cubic feet per second below $10$ and three significant digits above; it is $0.1$ for the other quantities in their physical units. The log loss of the density itself is reported in Supplementary Note, Section~11 only, because it rewards arbitrarily narrow peaks at values that are reported repeatedly. For TabPFN-3.5, whose stored outputs contain the density at the observed value, the probability of the step is approximated by the density times the width of the step, but at most one. The approximation is in favour of TabPFN-3.5 when its peaks are narrower than a step. Its CRPS was computed from $100$ quantiles of the prediction, at the levels $0.005,0.015,\dots,0.995$. For predictions of UPT on development windows, this formula and the closed form differ by at most $0.2\%$ on average for every network.
+The main score is the CRPS. It generalizes the absolute error to predictive densities, rewards sharp and calibrated predictions, and is not affected by the rounding of the readings. The CRPS of a window is averaged over its queries and divided by the standard deviation of its calibration targets, so that small and large rivers count alike. The second score is the log loss at the reporting step, the negative logarithm of the probability that a prediction gives to the reporting step that contains the observed value. For discharge the step is $0.01$ cubic feet per second below $10$ and three significant digits above; it is $0.1$ for the other quantities in their physical units.
 
-Windows of the same days are not independent. All comparisons are therefore paired by window, averaged within each of the $49$ combinations of network and week or three-day period, and then averaged over these $49$ groups. Intervals are $t$ intervals with $48$ degrees of freedom over the groups. CRPS values are compared by the logarithm of their ratio. Nine comparisons were declared as primary before scoring, each three with zero, three and six removed sensors: the CRPS of UPT against the matched transformer, the CRPS of UPT against TabPFN-3.5, and the log loss of UPT combined with TabPFN-3.5 against TabPFN-3.5 alone. Their intervals have a joint level of $95\%$ by the Bonferroni rule, that is $99.44\%$ each. The corresponding tests are two-sided paired $t$ tests with $n=49$ groups at the level $0.05/9=0.0056$. The mean of $49$ groups is close to normally distributed even if the groups are not. As a check, Supplementary Note, Section~11 adds a Wilcoxon signed-rank test and a sign-flip test, which do not assume a normal distribution. These two were added after the scoring. All other intervals are at $95\%$ and are descriptive.
-
-\subsection{Combination with a foundation model}\label{sec:m-attach}
-
-The combination of UPT with TabPFN-3.5 is the weighted average of the two predictive densities\cite{yao2018stacking}. The weight is chosen for every window and failure condition without looking at any query target. The calibration rows are split into four folds, both models predict each fold from the other three, with the same number of sensors removed as in the queries, and the weight with the smallest total log loss at the reporting step is taken from a fixed grid between $0.001$ and $0.999$. An average with weight $w$ on UPT loses at most $\log(1/w)$ nats against UPT and at most $\log(1/(1-w))$ nats against the foundation model.
-
-\subsection{Unseen failures and forecasts of their cost}\label{sec:m-atlas}
-
-For the test of unseen failures, UPT and the matched transformer are each trained twice with one seed and $3{,}000$ steps: with at most one removed sensor per query, and with the usual number. On the test windows, between zero and ten sensors are then removed from every query in a fixed random order.
-
-Two further tests use every second development window (Supplementary Note, Section~10). In the first, UPT is trained with at most one removed sensor and with $\lambda_x=0$. In the second, the matched transformer is \emph{completed}: $16$ samples of all missing readings are drawn from the density of UPT given the surviving ones, the matched transformer answers each completed query, and the $16$ answers are averaged. This is the conditional of one joint density, the product of the answer to complete readings and the density of the readings, so Theorem~\ref{thm:one} applies to it.
-
-The cost of a failure pattern is the increase of the log loss at the reporting step when its sensors are lost. The forecast uses the written density only: $48$ samples of readings and target are drawn from it, and the average increase of the loss over these samples estimates how much information about the target the lost readings carry beyond the surviving ones. The realized cost is the average increase over the $48$ queries of the window. Both are computed for all $2{,}048$ patterns of every sixth test window. For a comparison with a trial, the queries are divided into two halves, and the cost realized on one half is used as a forecast for the other.
+Windows of the same days are not independent. All comparisons are therefore paired by window, averaged within each of the $[groups2]$ groups, the combinations of network and week or three-day period, and then averaged over the groups. CRPS values are compared by the logarithm of their ratio. Where three seeds exist, their scores are averaged first. Eleven comparisons were declared as primary before the data were downloaded: the CRPS of UPT against two matched transformers with zero, three, six and nine lost sensors, the same for UPT that never saw a failure, and the CRPS of UPT against TabPFN-3.5 with zero, three and six lost sensors. Their $t$ intervals have a joint level of $95\%$ by the Bonferroni rule, that is $99.55\%$ each. The corresponding tests are two-sided paired $t$ tests with $n=[groups2]$ groups at the level $0.05/11=0.0045$. The mean of so many groups is close to normally distributed even if the groups are not. As a check, a two-sided Wilcoxon signed-rank test, which does not assume a normal distribution, is reported as well. All other intervals are at $95\%$ and are descriptive. The first test had nine primary comparisons in $49$ groups, with the same score and the same kind of statistics (Supplementary Note, Section~12).
 
 \subsection{Experiments with a known law}\label{sec:m-known}
 
@@ -428,11 +369,13 @@ x_2=y-du+0.3\,\varepsilon_2 ,
 \end{equation}
 where $d$ is the strength of the disturbance and $\varepsilon_1,\varepsilon_2$ are independent standard Gaussian errors. In the sensor-wise network each gauge has its own perceptron with two hidden layers, whose outputs are the precision and the location of a Gaussian vote on $y$. The second network differs only in that the votes concern the pair $(y,u)$. Both are trained on all four patterns with the exact excess loss. The smallest possible excess loss over all experts is a convex problem, which is solved on a grid (Supplementary Note, Section~2).
 
-For Fig.~\ref{fig:patterns}, the law of eight readings and the target is a pool of three Gaussian worlds with two shared disturbances. The joint model is a pool of eight worlds whose parameters are trained directly. The mask-aware network is a perceptron with three hidden layers of $256$ units, which receives the readings and the pattern and returns a mixture of five Gaussian densities. Both are trained on the logarithmic loss of the target, and the joint model also on the likelihood of the surviving readings with the weight $1/8$. All $256$ excess losses are estimated on the same 4{,}000 samples, against the exact conditional densities. The number $D$ of Theorem~\ref{thm:few} is computed by Monte Carlo integration (Supplementary Note, Section~4).
+For Fig.~\ref{fig:patterns}, the law of eight readings and the target is a pool of three Gaussian worlds with two shared disturbances. The joint model is a pool of eight worlds whose parameters are trained directly. The mask-aware network is a perceptron with three hidden layers of $256$ units, which receives the readings and the pattern and returns a mixture of five Gaussian densities. Both are trained on the logarithmic loss of the target, and the joint model also on the likelihood of the surviving readings with the weight $1/8$. All $256$ excess losses are estimated on the same 4{,}000 samples, against the exact conditional densities. The number $D$ of Theorem~\ref{thm:few} is computed by Monte Carlo integration (Supplementary Note, Section~4). For the test of Theorem~\ref{thm:imagine}, a reader without a pattern input and a density of the readings with eight worlds are trained on complete rows only. The other $255$ patterns are answered with $512$ imagined rows.
 
 \subsection{Order of events}\label{sec:m-protocol}
 
-The test windows had been used before. They were built in October 2026 to evaluate an earlier version of this method, and the outputs of TabPFN-3.5 on them were computed at that time (Supplementary Note, Section~12). The present network was designed afterwards. Its design choices were made on windows from the source periods and on development windows of four of the networks between April and early September 2026, for which outputs of TabPFN-3.5 were also available. The networks to be trained, the comparisons and the statistics were then written down in a dated protocol, the networks were trained on the full source periods, and every network was scored on the test windows once. The design was therefore not tuned on the test windows, but it was made with the knowledge of how TabPFN-3.5 and the earlier version had performed on them. Four things were added after the scoring: the two tests that do not assume a normal distribution, the separate evaluation of repeated target values, numerical checks of the scores, and the two tests of unseen failures on development windows. No further network was scored on the test windows.
+The work had three stages. A predecessor of the method was tested in October 2026, on the windows that later became the first test of this paper (Supplementary Note, Section~13). The outputs of TabPFN-3.5 on them were computed at that time. UPT-G, the first version of the present method, was designed afterwards, on windows from the source periods and on development windows of four of the networks between April and early September 2026. Its networks, comparisons and statistics were written down in a dated protocol before it was scored on the first test once. Its design was therefore not tuned on these windows, but it was made with the knowledge of how TabPFN-3.5 and the predecessor had performed on them.
+
+The final version was designed on the same development windows after the result of the first test was known. The second test has no such history. The networks, the systems, the eleven primary comparisons, the statistics and the scripts were published in the code repository on 25 December 2026, before any value of the new days had been read. The data were downloaded afterwards, and every system was scored on them once. [second-changes] What was added after the scoring of the first test is listed in Supplementary Note, Section~10.
 
 \subsection{Use of AI tools}\label{sec:m-ai}
 
@@ -442,7 +385,7 @@ An AI assistant (Claude, Anthropic) was used to help develop and check the proof
 
 \bmhead{Supplementary information}
 
-The Supplementary Information contains the proofs, further details of the network and the data, detailed results and a record of the earlier version of the method.
+The Supplementary Information contains the proofs, further details of the network and the data, detailed results of both tests and a record of the predecessor of the method.
 
 \bmhead{Acknowledgements}
 

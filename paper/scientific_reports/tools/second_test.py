@@ -1,49 +1,75 @@
-"""Numbers and tables of the second test for the paper: values(folder) reads analysis.json (analyze_second.py) and explore.json (explore.py). Called by make_results.py."""
+"""Numbers and tables of the second test for the paper: values(folder, helpers of make_results.py) reads explore.json (explore.py), readings.json,
+second/analysis.json (analyze_second.py), second/windows.json (describe_second.py) and theory/imagined.jsonl (imagined.py)."""
 import json, math
-from pathlib import Path
 
-LOST = (0, 3, 6, 9); WORD = {0: 'zero', 3: 'three', 6: 'six', 9: 'nine'}
+LOST = (0, 3, 6, 9); K5 = ('0', '3', '6', '8', '10')
 
 
 def values(R, fmt):
-    """R: folder of the results; fmt: the helpers f, pv, big, table, NET, span of make_results.py"""
-    f, pv, big, table, NET, span = (fmt[k] for k in ('f', 'pv', 'big', 'table', 'NET', 'span')); V = {}; E = json.loads((R / 'explore.json').read_text())['rows']; pc = lambda v: 100 * (v['ratio'] - 1); q = R / 'readings.json'
-    read = json.loads(q.read_text()); V |= {k: f(100 * read[n]['readings'], 0) for k, n in (('rep_read_lo', 'usgs_ny'), ('rep_read_hi', 'usgs_wa'), ('rep_read_p', 'dwd_p'), ('rep_read_pm', 'aurn_pm25'))}
+    f, pv, big, table, NET, span = (fmt[k] for k in ('f', 'pv', 'big', 'table', 'NET', 'span')); V = {}; E = json.loads((R / 'explore.json').read_text())['rows']; pc = lambda v: 100 * (v['ratio'] - 1)
+    pm = lambda v, d=3: f"{f(v['ratio'], d)}$\\,\\pm\\,${f((v['hi'] - v['lo']) / 2, d)}"; head = lambda n, t: '\\multicolumn{' + str(n) + '}{@{}l@{}}{\\emph{' + t + '}} \\\\'
+    read = json.loads((R / 'readings.json').read_text()); V |= {k: f(100 * read[n]['readings'], 0) for k, n in (('rep_read_lo', 'usgs_ny'), ('rep_read_hi', 'usgs_wa'), ('rep_read_p', 'dwd_p'), ('rep_read_pm', 'aurn_pm25'))}
     # ---------------------------------------------------------------- development of the final version
-    K = ('0', '3', '6', '8', '10'); c = lambda n: [f"{f(E[n][k]['ratio'])}$\\,\\pm\\,${f((E[n][k]['hi'] - E[n][k]['lo']) / 2)}" for k in K]
-    ROW = [('Networks trained with up to eight lost sensors', [('writer', 'Writer alone'), ('imagined', 'Reader with imagined readings alone'), ('upt', 'UPT, average of the two'), ('untied', 'Writer and free answers, not tied'), ('upt64', 'UPT with $64$ imagined rows')]),
+    ROW = [('Trained with up to eight lost sensors', [('writer', 'Writer alone'), ('imagined', 'Reader with imagined readings alone'), ('upt', 'UPT, the average of the two'), ('untied', 'Writer and free answers, not tied'), ('upt64', 'UPT with $64$ imagined rows')]),
            ('UPT with a critic that weights the imagined rows', [('critic_rank', 'Ranking loss'), ('critic_jepa', 'Regression on hidden features'), ('critic_target', 'Log loss of the target'), ('critic_all', 'All three')]),
-           ('Other training of the writer (writer alone)', [('tri_any', 'As in UPT'), ('tri_two', 'Two mosaic states per row'), ('tri_teach', 'With teacher signal'), ('tri_lam3', '$\\lambda_x=0.3$')]),
+           ('Other training of the writer, writer alone', [('tri_any', 'As in UPT'), ('tri_two', 'Two mosaic states per row'), ('tri_teach', 'With teacher signal'), ('tri_lam3', '$\\lambda_x=0.3$')]),
            ('Matched transformer', [('tri_plain_teach', 'With teacher signal'), ('one_free', 'Trained with at most one lost sensor'), ('none_free', 'Trained without removed sensors')]),
-           ('UPT trained with fewer failures', [('one_upt', 'At most one lost sensor'), ('none_upt', 'No removed sensor')])]
+           ('UPT, trained with fewer failures', [('one_upt', 'At most one lost sensor'), ('none_upt', 'No removed sensor')])]
     rows = []
     for t, r in ROW:
-        rows += ['\\midrule'] * bool(rows) + ['\\multicolumn{6}{@{}l@{}}{\\emph{' + t + '}} \\\\'] + [' & '.join([n, *c(k)]) for k, n in r]
-    V['table_explore'] = table('tab:s-explore', 'Development of the final version.', 'lrrrrr', 'Lost sensors & 0 & 3 & 6 & 8 & 10', rows, 'CRPS on development windows relative to one matched transformer that was trained with up to eight lost sensors. The number after $\\pm$ is half the width of the $95\\%$ interval over $92$ groups. All networks have $3{,}000$ training steps and one seed. The first two blocks use $1{,}099$ windows, the third block and the first row of the fourth use $367$, and all other rows use $184$.', 'footnotesize')
-    V['critic_best'] = f(max(100 * (1 - E[f'critic_{c}'][k]['ratio'] / E['upt'][k]['ratio']) for c in ('rank', 'jepa', 'target', 'all') for k in K), 1); t = [-pc(E['tri_plain_teach'][k]) for k in K]; V['teach_plain_lo'], V['teach_plain_hi'] = span(t); V['none_free_worst'] = f(max(pc(E['none_free'][k]) for k in K), 0)
-    V |= {f'dev2_upt_{k}': f(-pc(E['upt'][k]), 1) for k in K} | {f'dev2_none_{k}': f(-pc(E['none_upt'][k]), 1) for k in K}
+        rows += ['\\midrule'] * bool(rows) + [head(6, t)] + [' & '.join([n, *(pm(E[k][x]) for x in K5)]) for k, n in r]
+    V['table_explore'] = table('tab:s-explore', 'Development of the final version.', 'lrrrrr', 'Lost sensors & 0 & 3 & 6 & 8 & 10', rows, 'CRPS on development windows relative to one matched transformer that was trained with up to eight lost sensors. The number after $\\pm$ is half the width of the $95\\%$ interval over $92$ groups. All networks have $3{,}000$ training steps and one seed. The first two blocks use $1{,}099$ windows, the third block and the first row of the fourth use $367$, and all other rows use $184$.', 'footnotesize', sep='\\setlength{\\tabcolsep}{4.6pt}\n')
+    V['critic_best'] = f(max(100 * (1 - E[f'critic_{c}'][k]['ratio'] / E['upt'][k]['ratio']) for c in ('rank', 'jepa', 'target', 'all') for k in K5), 1); V['teach_plain_lo'], V['teach_plain_hi'] = span([-pc(E['tri_plain_teach'][k]) for k in K5], 1); V['none_free_worst'] = f(max(pc(E['none_free'][k]) for k in K5), 0)
+    V |= {f'dev2_upt_{k}': f(-pc(E['upt'][k]), 1) for k in K5} | {f'dev2_none_{k}': f(-pc(E['none_upt'][k]), 1) for k in K5}
     # statements in the text that carry no number of their own
-    assert all(E['none_upt'][k]['hi'] < 1 for k in K) and all(E['writer'][k]['hi'] < 1 for k in K) and all(E['writer'][a]['ratio'] > E['writer'][b]['ratio'] for a, b in zip(K, K[1:])), 'the writer alone is better, and the more so the more sensors are lost'
-    assert abs(E['imagined']['0']['ratio'] - 1) < .002 and all(E['imagined'][k]['hi'] < 1 for k in K[1:]) and all(E['upt'][k]['ratio'] < min(E['writer'][k]['ratio'], E['imagined'][k]['ratio']) for k in K[:4]) and all(abs(E['upt'][k]['ratio'] - E['untied'][k]['ratio']) < .003 for k in K)
+    assert all(E['none_upt'][k]['hi'] < 1 for k in K5) and all(E['writer'][k]['hi'] < 1 for k in K5) and all(E['writer'][a]['ratio'] > E['writer'][b]['ratio'] for a, b in zip(K5, K5[1:])), 'the writer alone is better, and the more so the more sensors are lost'
+    assert abs(E['imagined']['0']['ratio'] - 1) < .002 and all(E['imagined'][k]['hi'] < 1 for k in K5[1:]) and all((E['upt'][k]['ratio'] < min(E['writer'][k]['ratio'], E['imagined'][k]['ratio'])) == (k in ('0', '3', '6')) and E['upt'][k]['ratio'] < E['writer'][k]['ratio'] + .01 for k in K5) and all(abs(E['upt'][k]['ratio'] - E['untied'][k]['ratio']) < .003 for k in K5)
+    # ---------------------------------------------------------------- Theorem 4 on the known law
+    p = R / 'theory' / 'imagined.jsonl'
+    if p.exists():
+        D = [json.loads(l) for l in open(p)]; V.update(imagined_values(D, f, table))
     p = R / 'second' / 'analysis.json'
     if not p.exists():
         return V
     # ---------------------------------------------------------------- the test itself
-    A = json.loads(p.read_text()); P, S, T, N = A['primary'], A['secondary'], A['table'], A['networks']; V.update(windows2=big(A['windows']), groups2=str(A['groups']), **{f'win2_{n}': str(v[0]) for n, v in A['per_network'].items()}, **{f'grp2_{n}': str(v[1]) for n, v in A['per_network'].items()}, **{f'rep2_{n}': f(v, 2) for n, v in A.get('repeated', {}).items()})
+    A = json.loads(p.read_text()); W = json.loads((R / 'second' / 'windows.json').read_text()); P, S, T, N, B = (A[k] for k in ('primary', 'secondary', 'table', 'networks', 'blocks'))
+    V.update(windows2=big(A['windows']), groups2=str(A['groups']), planned2=big(sum(W[n]['planned'] for n, _ in NET)))
+    for n, _ in NET:
+        assert W[n]['windows'] == A['per_network'][n][0] and W[n]['groups'] == A['per_network'][n][1]; V |= {f'win2_{n}': big(W[n]['windows']), f'grp2_{n}': str(W[n]['groups']), f'rep2_{n}': f(W[n]['repeated_targets'], 2)}
     for k, v in P.items():
         V.update({f'r2_{k}': f(v['ratio']), f'lo2_{k}': f(v['lo']), f'hi2_{k}': f(v['hi']), f'pct2_{k}': f(abs(pc(v)), 1), f'p2_{k}': pv(v['p']).strip('$'), f'w2_{k}': pv(v['wilcoxon']).strip('$'), f'better2_{k}': str(v['better']), f'of2_{k}': str(v['groups'])})
     for k, v in S.items():
         a, e = k.split('|'); a = a.replace('/', '_vs_'); V.update({f's2_{a}_{e}': f(v['crps']['ratio']), f's2lo_{a}_{e}': f(v['crps']['lo']), f's2hi_{a}_{e}': f(v['crps']['hi']), f's2pct_{a}_{e}': f(abs(pc(v['crps'])), 1), f's2bin_{a}_{e}': f(abs(v['bin']['gain']))})
-    for k, v in T.items():
-        if v:
-            a, e = k.split('|'); V.update({f't2_{a}_{e}': f(100 * v['crps'], 1), f'cov2_{a}_{e}': f(100 * v['cov'], 0)})
-    NAME = {'A': 'UPT and two matched transformers, both trained with up to eight lost sensors', 'C': 'UPT that never saw a failure and two matched transformers trained with up to eight lost sensors', 'B': 'UPT and TabPFN-3.5, averages of three networks and every third target'}; rows = []
-    for g in 'ACB':
-        if f'{g}0' in P:
-            rows += ['\\midrule'] * bool(rows) + ['\\multicolumn{6}{@{}l@{}}{\\emph{' + NAME[g] + '}} \\\\'] + [' & '.join([str(k), f(P[f'{g}{k}']['ratio']), f"[{f(P[f'{g}{k}']['lo'])}, {f(P[f'{g}{k}']['hi'])}]", pv(P[f'{g}{k}']['p']), pv(P[f'{g}{k}']['wilcoxon']), f"{P[f'{g}{k}']['better']} of {P[f'{g}{k}']['groups']}"]) for k in LOST if f'{g}{k}' in P]
-    V['table_second'] = table('tab:second', '\\textbf{Primary comparisons of the second test.}', 'lrrrrr', ' & & & \\multicolumn{2}{c}{$P$ value} & \\\\\n\\cmidrule(lr){4-5}\nLost sensors & CRPS ratio & $99.55\\%$ interval & $t$ test & Signed rank & Groups better', rows, 'CRPS of UPT divided by that of the other system; values below one mean that UPT is more accurate. The intervals have a joint level of $95\\%$ for all eleven planned comparisons. $P$ values are two-sided and not corrected.', 'footnotesize', 't')
+    NAME = {'A': 'UPT and two matched transformers, all trained with up to eight lost sensors', 'C': 'UPT that never saw a failure, and two matched transformers trained with up to eight lost sensors', 'B': 'UPT and TabPFN-3.5 (averages of three networks, every third target)'}; G = [g for g in 'ACB' if f'{g}0' in P]; rows = []
+    for g in G:
+        rows += ['\\midrule'] * bool(rows) + [head(6, NAME[g])] + [' & '.join([str(k), f(v['ratio']), f"[{f(v['lo'])}, {f(v['hi'])}]", pv(v['p']), pv(v['wilcoxon']), f"{v['better']} of {v['groups']}"]) for k in LOST if (v := P.get(f'{g}{k}'))]
+    V['table_second'] = table('tab:second', '\\textbf{Primary comparisons of the second test.}', 'lrrrrr', ' & & & \\multicolumn{2}{c}{$P$ value} & UPT better \\\\\n\\cmidrule(lr){4-5}\nLost sensors & CRPS ratio & $99.55\\%$ interval & $t$ test & Signed rank & in groups', rows, 'CRPS of UPT divided by the CRPS of the other system. Values below one mean that UPT is more accurate. The intervals have a joint level of $95\\%$ for the eleven planned comparisons. $P$ values are two-sided and not corrected.', 'footnotesize', 't')
     # what each part contributes: all systems relative to one matched transformer
-    SYS = [('free', 'One matched transformer', '0.88', 'yes', 'no'), ('pair', 'Two matched transformers', '1.76', 'yes', 'no'), ('writer', 'Writer alone', '0.92', 'yes', 'yes'), ('imagined', 'Reader with imagined readings', '1.81', 'yes', 'yes'), ('upt', 'UPT', '1.81', 'yes', 'yes'), ('untied', 'Writer and free answers', '1.81', 'yes', 'no'), ('free_never', 'One matched transformer', '0.88', 'no', 'no'), ('upt_never', 'UPT', '1.81', 'no', 'yes')]
-    rel = lambda n, k: '1' if n == 'free' else (f"{f(S[f'{n}/free|{k}']['crps']['ratio'])}" if f'{n}/free|{k}' in S else (f(S[f'{n}/free_s1|{k}']['crps']['ratio']) if f'{n}/free_s1|{k}' in S else '--'))
-    V['table_parts'] = table('tab:parts', '\\textbf{What each part contributes.}', 'lrccrrrr', ' & Weights & Failures in & Answers & \\multicolumn{4}{c}{CRPS relative to one matched transformer} \\\\\n\\cmidrule(l){5-8}\nSystem & (millions) & training & tied & 0 lost & 3 lost & 6 lost & 9 lost', ['\\midrule'] * 0 + [' & '.join([t, w, y, z, *(rel(n, k) for k in LOST)]) for n, t, w, y, z in SYS], 'Second test, means over the three seeds; the last two rows belong to one seed. The $95\\%$ intervals are given in Supplementary Table~S@@num_parts@@.', 'footnotesize', 't', '\\setlength{\\tabcolsep}{4.4pt}\n')
+    one = lambda n: S.get(f'{n[0]}/{n[1]}|0') and [S[f'{n[0]}/{n[1]}|{k}']['crps'] for k in LOST]
+    SYS = [('One matched transformer', '0.88', 'yes', 'no', None), ('Two matched transformers', '1.76', 'yes', 'no', ('pair', 'free')), ('Writer alone', '0.92', 'yes', 'yes', ('writer', 'free')), ('Reader with imagined readings', '1.81', 'yes', 'yes', ('imagined', 'free')), ('UPT (writer and reader)', '1.81', 'yes', 'yes', ('upt', 'free')), ('Writer and free answers', '1.81', 'yes', 'no', ('untied', 'free')),
+           ('One matched transformer', '0.88', 'no', 'no', ('free_never', 'free_s1')), ('UPT (writer and reader)', '1.81', 'no', 'yes', ('upt_never', 'free_s1'))]
+    V['table_parts'] = table('tab:parts', '\\textbf{What each part contributes.}', 'lrccrrrr', ' & Weights & Failures in & Answers & \\multicolumn{4}{c}{CRPS by number of lost sensors} \\\\\n\\cmidrule(l){5-8}\nSystem & (millions) & training & tied & 0 & 3 & 6 & 9', [' & '.join([t, w, y, z, *((f(v['ratio']) for v in one(n)) if n else ['1'] * 4)]) for t, w, y, z, n in SYS], 'Second test. CRPS relative to one matched transformer that was trained with up to eight lost sensors, for the mean score of three seeds; the last two rows belong to one seed. Supplementary Table~S@@num_pairs@@ gives the intervals.', 'footnotesize', 't', '\\setlength{\\tabcolsep}{4.6pt}\n')
+    PAIR = [('Trained with up to eight lost sensors, mean of three seeds', [('upt', 'pair'), ('upt', 'free'), ('pair', 'free'), ('writer', 'free'), ('imagined', 'free'), ('untied', 'free'), ('upt', 'untied')]), ('Trained without removed sensors, one seed', [('upt_never', 'pair_s1'), ('upt_never', 'free_s1'), ('upt_never', 'upt_s1'), ('upt_never', 'free_never'), ('writer_never', 'free_s1'), ('imagined_never', 'free_s1'), ('free_never', 'free_s1')]),
+            ('Averages of three networks, every third target', [('upt_all', 'free_all'), ('writer_all', 'free_all'), ('writer_first', 'free_all'), ('upt_all', 'writer_first'), ('upt_all', 'writer_gauss'), ('upt_all', 'tabpfn'), ('free_all', 'tabpfn'), ('writer_first', 'tabpfn'), ('tied_tabpfn', 'tabpfn')])]
+    SAY = {'upt': 'UPT', 'pair': 'two matched', 'free': 'one matched', 'writer': 'writer', 'imagined': 'imagined readings', 'untied': 'writer and free answers', 'upt_never': 'UPT', 'pair_s1': 'two matched*', 'free_s1': 'one matched*', 'upt_s1': 'UPT*', 'free_never': 'one matched', 'writer_never': 'writer', 'imagined_never': 'imagined readings', 'upt_all': 'UPT', 'free_all': 'matched', 'writer_all': 'writer', 'writer_first': 'UPT-G', 'writer_gauss': 'Gaussian model', 'tabpfn': 'TabPFN-3.5', 'tied_tabpfn': 'UPT with TabPFN-3.5 as reader'}; rows = []
+    for t, r in PAIR:
+        rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([f'{SAY[a]} / {SAY[b]}', *(pm(S[f'{a}/{b}|{k}']['crps']) if f'{a}/{b}|{k}' in S else '--' for k in LOST)]) for a, b in r if f'{a}/{b}|0' in S]
+    V['table_pairs'] = table('tab:s-pairs', 'Second test: further comparisons.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, 'Ratio of the CRPS of two systems; the number after $\\pm$ is half the width of the $95\\%$ interval. An asterisk marks networks that were trained with up to eight lost sensors.', 'footnotesize')
+    LIST = [('Mean of three seeds, all windows', [('upt', 'UPT'), ('pair', 'Two matched transformers'), ('free', 'One matched transformer'), ('writer', 'Writer alone'), ('imagined', 'Reader with imagined readings'), ('untied', 'Writer and free answers')]), ('Trained without removed sensors, one seed, all windows', [('upt_never', 'UPT'), ('free_never', 'One matched transformer'), ('writer_never', 'Writer alone')]), ('Averages of three networks, every third target', [('upt_all', 'UPT'), ('free_all', 'Matched transformer'), ('writer_all', 'Writer alone'), ('writer_first', 'UPT-G'), ('writer_gauss', 'Gaussian model'), ('tabpfn', 'TabPFN-3.5')])]; rows = []
+    g = lambda s, k, q, d, m=1.: f(m * T[f'{s}|{k}'][q], d) if T.get(f'{s}|{k}') else '--'
+    for t, r in LIST:
+        rows += ['\\midrule'] * bool(rows) + [head(11, t)] + [' & '.join([n, *(g(s, k, 'crps', 1, 100.) for k in LOST), *(g(s, k, 'bin', 2) for k in LOST), *(g(s, k, 'cov', 0, 100.) for k in (0, 9))]) for s, n in r if f'{s}|0' in T]
+    V['table_scores2'] = table('tab:s-scores2', 'Second test: scores of all systems.', 'lrrrrrrrrrr', ' & \\multicolumn{4}{c}{CRPS} & \\multicolumn{4}{c}{Log loss} & \\multicolumn{2}{c}{Coverage} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\\cmidrule(l){10-11}\nLost sensors & 0 & 3 & 6 & 9 & 0 & 3 & 6 & 9 & 0 & 9', rows, 'Means over the groups. CRPS in percent of the standard deviation of the calibration targets, log loss at the reporting step in nats, coverage of the central $90\\%$ interval in percent.', 'footnotesize', sep='\\setlength{\\tabcolsep}{4pt}\n')
+    rows = []
+    for x in G:
+        rows += ['\\midrule'] * bool(rows) + [head(5, NAME[x])] + [' & '.join([t, *(pm(N[f'{x}{k}'][n]) if f'{x}{k}' in N else '--' for k in LOST)]) for n, t in NET]
+    V['table_nets2'] = table('tab:s-nets2', 'Second test: primary comparisons on every network.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, 'Ratio of the CRPS of UPT to that of the other system; the number after $\\pm$ is half the width of the $95\\%$ interval over the $24$ or $10$ groups of the network.', 'footnotesize')
+    V['table_blocks2'] = table('tab:s-blocks2', 'Second test: dependence between neighbouring periods.', 'lrrr', 'Comparison and lost sensors & One period & Two periods & Four periods', [' & '.join([f"{ {'A': 'UPT / two matched', 'C': 'UPT never / two matched', 'B': 'UPT / TabPFN-3.5'}[k[0]]}, {k[1:]}", *(f"{f(v['ratio'])} [{f(v['lo'])}, {f(v['hi'])}]" for v in (P[k], B[k]['2'], B[k]['4']))]) for k in P], 'Primary comparisons with $99.55\\%$ intervals when one, two or four neighbouring periods of a network are counted as one group.', 'footnotesize')
+    return V
+
+
+def imagined_values(D, f, table):
+    """Theorem 4 on the known law: excess losses of the reader with imagined readings on all 256 patterns against the bound."""
+    V = {}; F = D; m = lambda d, a: max(e for e, k in zip(d['excess'], d['alive']) if k == a)
+    V['im_max'] = f'{max(max(d["excess"]) for d in F):.3f}'; V['im_full'] = f'{max(d["full"] for d in F):.3f}'; V['im_readings'] = f'{max(d["readings"] for d in F):.4f}'; V['im_J'] = f'{max(d["J"] for d in F):.3f}'; V['im_gap'] = f'{max(max(e - b for e, b in zip(d["excess"], d["bound"])) for d in F):.4f}'
     return V

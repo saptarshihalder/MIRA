@@ -1,0 +1,28 @@
+% Section 11 of the Supplementary Note: detailed results of the second test.
+\section{Second test: detailed results}\label{sn:second}
+
+This section reports the test of the final version on the days from 13 October to 23 December 2026. The protocol was published before the data were downloaded. Section~\ref{sn:data} describes the windows. In every table, scores are averaged within the $@@groups2@@$ groups of network and period first and over the groups afterwards.
+
+\paragraph{Systems.} The three seeds of UPT consist of one writer and one reader each. Their counterparts are averages of the free answers of two matched transformers: seeds one and two, two and three, and three and one. The scores of the three seeds are averaged. A further pair of a writer and a reader was trained without removed sensors. It is compared with the average of the matched transformers of the seeds one and two, which were trained with up to eight lost sensors.
+
+\paragraph{Primary comparisons.} Table~1 of the main text gives the primary comparisons. Supplementary Table~\ref{tab:s-nets2} repeats them for every network. @@second_nets@@
+
+@@table_nets2@@
+
+\paragraph{Dependence between periods.} Neighbouring periods of one network share the weather and the state of the rivers, so the groups are not strictly independent. Supplementary Table~\ref{tab:s-blocks2} counts two or four neighbouring periods as one group. @@second_blocks@@
+
+@@table_blocks2@@
+
+\paragraph{Scores of all systems.} Supplementary Table~\ref{tab:s-scores2} lists the mean CRPS, the log loss at the reporting step and the coverage of the central $90\%$ interval. @@second_scores@@
+
+@@table_scores2@@
+
+\paragraph{Further comparisons.} Supplementary Table~\ref{tab:s-pairs} compares the parts of UPT with each other and with one or two matched transformers. @@second_pairs@@
+
+@@table_pairs@@
+
+\paragraph{TabPFN-3.5.} @@second_tabpfn@@
+
+\paragraph{Test of the scripts.} Before the data were downloaded, the final networks were scored on every sixtieth development window to test the scripts from end to end. The targets of these windows were training targets of the final networks in earlier months. Nothing was chosen from the outcome, and the values are not part of the results. They are stored with the code.
+
+\paragraph{Theorem 4 on the known law.} The law of Fig.~2 of the main text was also used to test Theorem~\ref{thm:s-imagine}. A reader, the same perceptron without a pattern input, and a density of the eight readings with eight Gaussian worlds were trained on complete rows only, separately and with three seeds. The other $255$ patterns were answered with $512$ imagined rows per query and compared with the exact conditional densities on $2{,}000$ samples. With all sensors, the excess loss of the reader is at most $@@im_full@@$ nats, and the excess loss of the density of the readings is at most $@@im_readings@@$ nats. Their sum bounds the excess loss under every pattern. The largest excess loss over all $256$ patterns and three seeds is $@@im_max@@$ nats. @@im_text@@

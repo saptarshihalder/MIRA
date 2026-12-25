@@ -206,4 +206,6 @@ N = [json.loads(l) for l in open(th / 'floor_nets.jsonl')]; X0 = [json.loads(l) 
 one, two = ([d for d in N if (d['kind'] == 'sensor') == k and d['d'] == 1.] for k in (True, False)); sci = lambda v: f"${v / 10 ** math.floor(math.log10(v)):.0f}\\times10^{{{math.floor(math.log10(v))}}}$"
 V.update(floor_pmin=big(min(d['params'] for d in one)), floor_pmax=big(max(d['params'] for d in one)), floor_best=f(min(d['total'] for d in one)), lifted_best=sci(max(1e-9, min(d['total'] for d in two))))
 V['floor_exact'] = f(next(d for d in X0 if d['d'] == 1.)['floor_exact']); print('floor', {k: v for k, v in V.items() if k.startswith('floor_') or 'lifted' in k})
+from second_test import values
+V.update(values(R, dict(f=f, pv=pv, big=big, table=table, NET=NET, span=span)))
 (HERE / 'values.json').write_text(json.dumps(V, indent=1, ensure_ascii=False), encoding='utf-8'); print(len(V), 'values;', {k: v for k, v in V.items() if k.startswith('pat')})
