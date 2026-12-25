@@ -180,6 +180,11 @@ Added on 25 December 2026, 12:47 (IST), before any test window was scored: the s
 from the beginning on one H100 graphics card of Modal at 12:43 (IST) (`modal_run.py`). The card was chosen by the time per training
 step (`colab/bench.py`), not by any score. The scoring and the ablations follow on the same card without a further decision.
 
+Added on 25 December 2026, 13:22 (IST), while the test windows are being scored and before any score was looked at: all six networks
+of Modal finished without divergence (10,000 steps in 34 minutes each), and their scoring started at 13:18 (IST). They are the final
+networks. The training on the processor (f_joint_s1 at step 3,600, f_plain_s1 at step 2,700) was stopped, and its networks were
+deleted without being scored.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,
