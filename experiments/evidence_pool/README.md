@@ -19,6 +19,7 @@ dated amendments; the section on the second test was pushed before its data were
 | `variants.py`, `fill_in.py` | one reader with several writers on development windows, and how well each of them fills in lost readings; added after the design was fixed |
 | `outages.py` | failures in groups on development windows: the most informative sensors first, or a block of similar sensors; added after the scoring |
 | `later.py` | queries after the calibration on development windows: the same instants in the order of time; added after the scoring |
+| `weights.py`, `results/weights.json` | SHA-256 digests, sizes and settings of the trained networks, to check weights that were received from the authors |
 | `readers.py` | imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2 on development windows, added after the design was fixed |
 | `timing_second.py`, `example_second.py` | computing time; the example window of Figure 3 |
 | `readings.py`, `imagine.py`, `density_only.py`, `critic.py`, `explore.py` | development of the final design on development windows, with the critics and the teacher signal that were left out |

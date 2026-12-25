@@ -1,0 +1,597 @@
+{
+ "a_full": {
+  "role": "development",
+  "sha256": "42d04fc37216a9a99a5127da26a708ab04cc5313a2a60f5df145b2d1bd73bf0b",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "a_global": {
+  "role": "development",
+  "sha256": "a2e340c49222ab4f4029d9aee6defe26a69d841bd150487afb04a9a167ef0fab",
+  "bytes": 3649420,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "a_lam0": {
+  "role": "development",
+  "sha256": "b2aa56b199f64a35850771cc48fc318b24a0bab6b59776b77c2257e8a06b55fa",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.0,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "a_plain": {
+  "role": "development",
+  "sha256": "26a98a5fd21968f9af357d2aafcf9f31f30a6d60888635f4af365c048b75b0e5",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "a_vote": {
+  "role": "development",
+  "sha256": "406cd6567559a561ca6bf12cf5be3681a4f9f46d32f551b5223b0db3d864188b",
+  "bytes": 3362468,
+  "kind": "joint",
+  "weights": 834296,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "f_joint_s1": {
+  "role": "first test, UPT-G",
+  "sha256": "60d339a55df1a4950bd9c71127f9c3a5b5a0894f08ce02a849285440f74a621c",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "f_joint_s2": {
+  "role": "first test, UPT-G",
+  "sha256": "c33c4ea1a235c0a6b4a1e06e741914639efc4fb9eda9635a41bb349f4c42ccfa",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 2,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "f_joint_s3": {
+  "role": "first test, UPT-G",
+  "sha256": "a17d7ce9b92eaba820106a9c9fc309e2bf72a5b1f8ba2d3c6569df4fc5507c16",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 3,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "f_plain_s1": {
+  "role": "first test, matched transformer; second test, matched transformer and reader of UPT",
+  "sha256": "94ce4cbadb6557fbfe19477876fd8a0d3d33aeca9e99ef01bd17ed9cb166388b",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "f_plain_s2": {
+  "role": "first test, matched transformer; second test, matched transformer and reader of UPT",
+  "sha256": "99f774539210eeb8ba3ff712ca1efb65a50d021cc1afa4413a1f2087427c067b",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 2,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "f_plain_s3": {
+  "role": "first test, matched transformer; second test, matched transformer and reader of UPT",
+  "sha256": "1b5d51996db2506db8b27f822eb7d3a7a2e0ce9f111ff9f99ea94698d200870a",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 3,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "g_joint_s1": {
+  "role": "second test, writer of UPT",
+  "sha256": "e2cdff6c40b97cf28bf49cd45a5eadf97e99d513915b4499ac13e1e9de9c8af6",
+  "bytes": 3726001,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "g_joint_s2": {
+  "role": "second test, writer of UPT",
+  "sha256": "919308a3bfbc59e1811316209769b4f79384f957ead725d51ded19716cf81aaa",
+  "bytes": 3726001,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 2,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "g_joint_s3": {
+  "role": "second test, writer of UPT",
+  "sha256": "09af92828caefc30bc166d30e472c8cc8677966866e1a37db36211c6321abfd6",
+  "bytes": 3726001,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 3,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "h_joint": {
+  "role": "second test, writer that never saw a failure",
+  "sha256": "a8b8efbb8e8263068e6a5757e012c43da025762976fadf3d17d38d8302158aa1",
+  "bytes": 3726001,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "h_plain": {
+  "role": "second test, reader and matched transformer that never saw a failure",
+  "sha256": "5d02c405341c7604c30f71f08d467115a1708a7fd7bff4622c6cb81490bff100",
+  "bytes": 3550049,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": false
+  }
+ },
+ "n_any": {
+  "role": "development",
+  "sha256": "8ac6aa920afefdb25f5148c3e5c1cfb76726bda4dec33db30c15a43e6fa643ab",
+  "bytes": 3725937,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "n_none": {
+  "role": "development",
+  "sha256": "812389a6979a024cd6d9f23a9dce5e6f81e4dde8ffa292e3abfd44e832e324bb",
+  "bytes": 3725937,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "n_one": {
+  "role": "development",
+  "sha256": "12baabb10bd26ab6a63f9cd4771b805baf89bb88e9af9ba118cf0b84ee0ccc75",
+  "bytes": 3725937,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "n_reader": {
+  "role": "development",
+  "sha256": "996d35d4d1a9689e4b9e06393b042ebc36cfbc9af770765bcc518801d3c9db02",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "o_joint": {
+  "role": "development",
+  "sha256": "011fad26a24a610da5287b02ca12f8933e6e1ab0645c33eeb76e518e6dfb4358",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "o_joint_lam0": {
+  "role": "development",
+  "sha256": "76039be3df91cc1174e5a7a2a970ba74cffa890388512f9acd1f591b73934fb3",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.0,
+   "drop": "one",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "o_plain": {
+  "role": "development",
+  "sha256": "c5a173eb536ba2d4ce76fbbdda66687b5cf6737a9fee010a9a6a08b4878b2c1a",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_joint_long": {
+  "role": "development",
+  "sha256": "ed347d280f38b594da46f2335c90fe759254c28abbeb2cf3a2e7a6dc4be25d97",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_joint_s2": {
+  "role": "development",
+  "sha256": "6965edaedca5fdc78af8caf4e5237d4abe69577f6e1ea8853d816c59a0463dde",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 2,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_joint_s3": {
+  "role": "development",
+  "sha256": "13c9e723484fa0a70c7474935523ab53f465fcca99a4771084f993e073b0617d",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 3,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_lam0_s2": {
+  "role": "development",
+  "sha256": "7fa13b7d526744fd36c66986d6245c9c52de01d78230cd3c355027e0dbdd4768",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.0,
+   "drop": "one",
+   "seed": 2,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_lam0_s3": {
+  "role": "development",
+  "sha256": "70310ba26e0a7b9274f496f5ffbc0b38cf3dc59cee485501b6ae94eb8bc849dc",
+  "bytes": 3649292,
+  "kind": "joint",
+  "weights": 905493,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.0,
+   "drop": "one",
+   "seed": 3,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_plain_long": {
+  "role": "development",
+  "sha256": "e3326514c58408c916227c9e955fce4c8d12be2d34576d9ea25271e7547a2403",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 10000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_plain_s2": {
+  "role": "development",
+  "sha256": "1740e14d62f9b641ed975384589f4d748f905116274a11c62668ab69dc7ad489",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 2,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "r_plain_s3": {
+  "role": "development",
+  "sha256": "91c6d210423ed45f351fb94a884e702e06a49bdbe120b3f2810c8ae3074cde2f",
+  "bytes": 3549985,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "one",
+   "seed": 3,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "t_lam3": {
+  "role": "development",
+  "sha256": "fb8d9db21ddc1579bb4ec299a8ae181ca946134c1c6861ac5835f7150cd6fb39",
+  "bytes": 3726001,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.3,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "t_plain": {
+  "role": "development",
+  "sha256": "23cb25f4766c33b8dc50a35fd5ea745e636190b41323a9353eb438b4440f64e6",
+  "bytes": 3550113,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "t_teach": {
+  "role": "development",
+  "sha256": "a38eef4a98c2c6eb3fc5c62be69c8fa41d007d30c401c868488bdb0dc03389ec",
+  "bytes": 3726065,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ },
+ "t_two": {
+  "role": "development",
+  "sha256": "6fadb7f244ecbc7306272252d8401f1ff840f7cb6e375d49d3d062007c723095",
+  "bytes": 3802717,
+  "kind": "joint",
+  "weights": 942383,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true
+  }
+ }
+}
