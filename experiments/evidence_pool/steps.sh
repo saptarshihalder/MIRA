@@ -35,4 +35,19 @@ once complete_mean $P complete.py --joint runs/o_joint,runs/r_joint_s2,runs/r_jo
 once quantiles $P check_quantiles.py --run runs/a_full --out results/quantiles.json
 once repeats $P repeats.py --scores results/test --out results/repeats.json
 once check $P check_results.py --results results --out results/check.json
-date > runs/after.done; echo "all steps finished"
+date > runs/after.done
+# the final design and the second test (PROTOCOL.md, 25 December 2026, 19:07). The publishers revise recent values, so a new download differs
+# from the stored one: the scores of the paper belong to data_snapshots/second.
+once final_design train g_,h_
+have g_joint_s{1,2,3} h_{joint,plain}
+[ -f ../../data_snapshots/second/dwd_t2m_f.npz ] || once fetch_second $P fetch_second.py --out ../../data_snapshots/second
+once second_windows $P second.py --out second_panels
+once second_describe $P describe_second.py --panels second_panels --out results/second/windows.json
+once second_score $P score_second.py --panels second_panels --out results/second --device $D --only s1,s2,s3,never,first,gauss
+once second_score_all $P score_second.py --panels second_panels --out results/second --device $D --only all --third
+once second_analysis $P analyze_second.py --scores results/second --out results/second/analysis.json
+once second_timing $P timing_second.py --panel second_panels/second_usgs_q_f.pt --out results/second/timing_$D.json --device $D
+for s in 0 1 2; do once imagined_$s $P theory/imagined.py --seed $s --device $D --out results/theory/imagined_$s.jsonl; done
+cat results/theory/imagined_[0-2].jsonl > results/theory/imagined.jsonl
+# TabPFN-3.5 (modal_tabpfn.py) needs a licence key; analyze_second.py is repeated when its scores are there
+echo "all steps finished"

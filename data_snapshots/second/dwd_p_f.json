@@ -1,0 +1,13 @@
+{
+ "source": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/pressure/recent/",
+ "fetched": "2026-12-25 13:58:27 UTC",
+ "first": "2026-10-13T00:00:00",
+ "last": "2026-12-23T23:00:00",
+ "rows": 1728,
+ "stations": 206,
+ "fetched_stations": 195,
+ "stations_with_new_data": 195,
+ "observed": 0.9957621082621083,
+ "last_reading": "2026-12-23T23:00:00",
+ "digest": "94b96edb01a1e768"
+}

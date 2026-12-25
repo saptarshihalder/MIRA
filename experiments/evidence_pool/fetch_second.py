@@ -6,6 +6,7 @@ fetch_v9.py and fetch_v10.py. Rivers: legacy NWIS instantaneous-value service, 1
 Deutscher Wetterdienst. Air quality: the site files of 2026 of the UK network. Only the test targets and their input sensors are
 fetched; all other stations, and stations without new data, keep missing values.
 Writes <name>.npz (V, ts, ids: the new rows only) and <name>.json (source, time of download, counts, content digest).
+--missing: ask again for the stations of a stored network that have no new data, because the server did not answer, and add them.
 --check: fetch the last days of the first snapshots instead and compare them with the stored values; no file is written.
 """
 import argparse, hashlib, io, json, sys, time, warnings, zipfile
@@ -73,11 +74,12 @@ SOURCE = {'usgs_ny_f': usgs, 'usgs_wa_f': usgs, 'usgs_q_f': usgs, 'dwd_p_f': lam
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default='../../data_snapshots/second'); ap.add_argument('--nets', default=','.join(SOURCE)); ap.add_argument('--check', action='store_true'); a = ap.parse_args(); out = Path(a.out)
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', default='../../data_snapshots/second'); ap.add_argument('--nets', default=','.join(SOURCE)); ap.add_argument('--check', action='store_true'); ap.add_argument('--missing', action='store_true'); a = ap.parse_args(); out = Path(a.out)
     for n in a.nets.split(','):
-        t0 = time.time(); old = np.load(data.NETS[n][1] / f'{n}.npz', allow_pickle=True); ids = [str(i) for i in old['ids']]; use = needed(n); lo, hi = CHECK[n.split('_')[0]] if a.check else (FROM, TO)
-        ts = pd.date_range(lo, hi, freq='30min' if n.startswith('usgs') else 'h', inclusive='left').values.astype('datetime64[s]'); url, cols = SOURCE[n]([ids[i] for i in use], ts); V = np.full((len(ts), len(ids)), np.nan, 'float32')
-        for i, c in zip(use, cols):
+        t0 = time.time(); old = np.load(data.NETS[n][1] / f'{n}.npz', allow_pickle=True); ids = [str(i) for i in old['ids']]; use = needed(n); before = np.load(out / f'{n}.npz')['V'] if a.missing else None; lo, hi = CHECK[n.split('_')[0]] if a.check else (FROM, TO)
+        ask = use if before is None else [i for i in use if not np.isfinite(before[:, i]).any()]
+        ts = pd.date_range(lo, hi, freq='30min' if n.startswith('usgs') else 'h', inclusive='left').values.astype('datetime64[s]'); url, cols = SOURCE[n]([ids[i] for i in ask], ts); V = np.full((len(ts), len(ids)), np.nan, 'float32') if before is None else before
+        for i, c in zip(ask, cols):
             if c is not None:
                 V[:, i] = c
         if a.check:
@@ -86,6 +88,8 @@ def main():
         out.mkdir(parents=True, exist_ok=True); np.savez_compressed(out / f'{n}.npz', V=V, ts=ts, ids=old['ids'])
         meta = dict(source=url, fetched=time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime()), first=str(ts[0]), last=str(ts[-1]), rows=len(ts), stations=len(ids), fetched_stations=len(use), stations_with_new_data=int(np.isfinite(V).any(0).sum()),
                     observed=float(np.isfinite(V[:, use]).mean()), last_reading=str(ts[np.isfinite(V).any(1)][-1]), digest=hashlib.sha256(np.ascontiguousarray(V).tobytes()).hexdigest()[:16])
+        if before is not None:
+            meta |= dict(source=json.loads((out / f'{n}.json').read_text())['source'], first_fetched=json.loads((out / f'{n}.json').read_text())['fetched'], fetched_again=[ids[i] for i in ask])
         (out / f'{n}.json').write_text(json.dumps(meta, indent=1)); print(n, meta, f'{time.time() - t0:.0f}s', flush=True)
 
 

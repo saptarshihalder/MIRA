@@ -377,3 +377,22 @@ failures; the closed-form Gaussian; TabPFN-3.5 as the reader of UPT_all; computi
 The scripts `fetch_second.py`, `second.py`, `score_second.py`, `tabpfn_second.py` and `analyze_second.py` are pushed before or together
 with this section. The design is not changed after the data have been downloaded. If a script turns out to contain an error, the
 error, its correction and the results before and after it are reported here.
+
+## Data as downloaded, 25 December 2026, 19:48 (IST), before the scoring
+
+The download began after this section had been pushed (commit 2c0a7dc, 19:08) and ended at 19:46. Three stations of the temperature
+network did not deliver data at first, one of them because its server broke off the connection eight times. `fetch_second.py` got an
+option for this case (`--missing`: ask again for the stations without new data). It was used for all networks whose stations
+had gaps of this kind; one more station of the temperature network answered, everywhere else nothing changed. All seven networks are complete.
+
+| network | stations with data | digest of the values | windows | digest of the windows |
+|---|---|---|---|---|
+| usgs_ny_f | 231 of 233 | ba1004e952295091 | 1118 of 1152 | afcdb82d4f52cfc4 |
+| usgs_wa_f | 193 of 197 | d8196774ed43e4a9 | 1140 of 1152 | 787286fe781b0351 |
+| usgs_q_f | 237 of 237 | 8c7619595976b7e8 | 1149 of 1152 | e89b03b5c4313503 |
+| dwd_p_f | 195 of 195 | 94b96edb01a1e768 | 479 of 480 | 71970d01f3f1c3f0 |
+| dwd_t2m_f | 367 of 369 | 320192219f1da5bc | 468 of 480 | ab9cbb6d2615af14 |
+| aurn_pm25_f | 137 of 138 | 6dc9d389931e7de2 | 469 of 480 | d11dade85c5aa211 |
+| aurn_no2_f | 134 of 134 | 62755834efc6f8f5 | 478 of 480 | d15c86fcd63879f7 |
+
+Together 5,301 of 5,376 planned windows in 112 groups. The others have fewer than 96 readings of the target.

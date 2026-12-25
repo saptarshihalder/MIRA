@@ -16,4 +16,10 @@ The writer is then not needed any more. A query is answered by conditioning its 
 \end{equation}
 where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive} the gate is a free output of the network. Here it is computed, and this keeps all answers consistent. For mosaic states, equation~\eqref{eq:bayes} is a form of attention, in which the lost sensors drop out of the score (Supplementary Note, Section~7).
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_design.pdf}
+\caption{\textbf{A writer and a reader.} (a) The writer reads the calibration table of a window once (white cells are missing) and writes a joint density of all readings and the target, a pool of $146$ simple densities called worlds. The first three boxes show worlds of each kind for one sensor (horizontal) and the target (vertical); dots are calibration rows. The fourth box shows one mosaic state, the probability that a sensor (line) repeats its value of a calibration row (column). (b) One instant with six lost sensors. The density is conditioned on the surviving readings, and it also draws $16$ complete rows, which the reader answers as if they were real. UPT is the average of both answers. The example is a window of air temperature from the source period, answered by the final networks.}\label{fig:network}
+\end{figure}
+
 The second transformer, the \emph{reader}, is an ordinary network that answers queries directly. In UPT it only sees complete rows. The density of the writer imagines the lost readings $16$ times, and the $16$ answers are averaged. The final prediction is the average of the writer's and the reader's answers, with equal and constant weights. By Theorem~\ref{thm:imagine}, it is the conditional of one joint density for any trained weights of the two networks.

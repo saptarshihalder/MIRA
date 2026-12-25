@@ -24,6 +24,24 @@ def values(R, fmt):
     # statements in the text that carry no number of their own
     assert all(E['none_upt'][k]['hi'] < 1 for k in K5) and all(E['writer'][k]['hi'] < 1 for k in K5) and all(E['writer'][a]['ratio'] > E['writer'][b]['ratio'] for a, b in zip(K5, K5[1:])), 'the writer alone is better, and the more so the more sensors are lost'
     assert abs(E['imagined']['0']['ratio'] - 1) < .002 and all(E['imagined'][k]['hi'] < 1 for k in K5[1:]) and all((E['upt'][k]['ratio'] < min(E['writer'][k]['ratio'], E['imagined'][k]['ratio'])) == (k in ('0', '3', '6')) and E['upt'][k]['ratio'] < E['writer'][k]['ratio'] + .01 for k in K5) and all(abs(E['upt'][k]['ratio'] - E['untied'][k]['ratio']) < .003 for k in K5)
+    # ---------------------------------------------------------------- Theorem 4 with other writers and other predictors, development windows
+    p = R / 'variants.json'
+    if p.exists():
+        X = json.loads(p.read_text()); X, V['wr_windows'], V['wr_groups'] = X['rows'], big(X['windows']), str(X['groups']); rows = []
+        for t, k in (('Writer of UPT', 's1'), ('Writer of UPT-G', 'old')):
+            rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([n, *(pm(X[f'{q}_{k}'][str(l)]) for l in LOST)]) for q, n in (('writer', 'Writer alone'), ('imagined', 'Reader with imagined readings'), ('upt', 'Average of the two'))]
+        V['table_writers'] = table('tab:s-writers', 'One reader with two writers.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, f"CRPS relative to the free answers of the reader; the number after $\\pm$ is half the width of the $95\\%$ interval over {V['wr_groups']} groups of network and period (${V['wr_windows']}$ development windows). All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
+        V |= {f'wr_{q}_{k}_{l}': f(X[f'{q}_{k}'][str(l)]['ratio']) for q in ('writer', 'imagined', 'upt') for k in ('s1', 'old', 'none') for l in LOST}
+    p = R / 'readers.json'
+    if p.exists():
+        X = json.loads(p.read_text()); T0, X = X['sets'], X['rows']; rows = []; KIND = (('linear', 'Bayesian linear regression'), ('forest', 'Random forest'), ('process', 'Gaussian process'), ('tabicl', 'TabICLv2, a foundation model')); V |= {'rd_windows': big(T0['simple']['windows']), 'rd_groups': str(T0['simple']['groups']), 'ti_windows': big(T0['tabicl']['windows']), 'ti_groups': str(T0['tabicl']['groups'])}
+        for k, t in KIND:
+            rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([n, *(pm(X[f'{k} imagined/{w}'][str(l)]) for l in LOST)]) for w, n in (('mean', 'Mean value'), ('ridge', 'Ridge regression'), ('refit', 'Nothing: new fit for every query'))]
+        V['table_readers'] = table('tab:s-readers', 'Imagined readings for other predictors.', 'lrrrr', 'Lost readings replaced by & 0 & 3 & 6 & 9', rows, f"CRPS with imagined readings divided by the CRPS with another way of handling lost readings; values below one favour imagined readings. The number after $\\pm$ is half the width of the $95\\%$ interval over the groups of network and period: ${V['rd_windows']}$ development windows in {V['rd_groups']} groups for the first three predictors, ${V['ti_windows']}$ windows in {V['ti_groups']} groups for TabICLv2.", 'footnotesize')
+        for w in ('mean', 'ridge', 'refit'):
+            for l in LOST:
+                v = [-pc(X[f'{k} imagined/{w}'][str(l)]) for k, _ in KIND]; V[f'rd_{w}_lo_{l}'], V[f'rd_{w}_hi_{l}'] = span(v, 0); V |= {f'rd_{w}_{k}_{l}': f(t, 0) for (k, _), t in zip(KIND, v)}
+        V |= {f'ti_{way}_{o}_{l}': f(X[f'tabicl {way}/{o}'][str(l)]['ratio']) for way in ('imagined', 'refit') for o in ('upt', 'free') for l in LOST}
     # ---------------------------------------------------------------- Theorem 4 on the known law
     p = R / 'theory' / 'imagined.jsonl'
     if p.exists():

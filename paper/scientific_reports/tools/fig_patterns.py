@@ -39,18 +39,19 @@ for m, t, c in (('plain', 'one', FREE), ('joint', 'one+', JOINT)):
 h = [plt.Line2D([], [], color=c, lw=1.6) for c in (FREE, JOINT)] + [plt.Line2D([], [], color=INK2, lw=1.3, ls=l) for l in ('-', (0, (1.2, 1.6)))]
 ax.legend(h, ['mask-aware network', 'joint density', '247 unseen patterns', '9 training patterns'], loc='upper right', fontsize=5.8, handlelength=1.8, borderaxespad=0, labelspacing=.25, bbox_to_anchor=(1.03, 1.0), frameon=True, facecolor='white', edgecolor='none', framealpha=1, borderpad=.2)
 
-# (c) end of training, by number of lost sensors
-ax = axs[2]; grid(ax)
-for m, t, c, n in (('plain', 'one', FREE, 'mask-aware network'), ('joint', 'one+', JOINT, 'joint density')):
+# (c) end of training, by number of lost sensors; the reader that saw complete rows only answers with imagined readings (imagined.py)
+ax = axs[2]; grid(ax); I = [json.loads(l) for l in open(RES / 'theory' / 'imagined.jsonl')]
+RUN = {k: [r[6000] for (mm, tt, s), r in g.items() if (mm, tt) == k and max(r) == 6000] for k in (('plain', 'one'), ('joint', 'one+'))}
+for D_, c, st in ((RUN['plain', 'one'], FREE, dict(ls='-', lw=1.6, marker='o', ms=4, mec='white', mew=.7)), (I, FREE, dict(ls=(0, (4, 2)), lw=1.1, marker='o', ms=3.8, mfc='white', mew=1.)), (RUN['joint', 'one+'], JOINT, dict(ls='-', lw=1.6, marker='o', ms=4, mec='white', mew=.7))):
     Y = []
-    for (mm, tt, s), r in g.items():
-        if (mm, tt) == (m, t) and max(r) == 6000:
-            e, k = np.array(r[6000]['excess']), np.array(r[6000]['alive']); Y.append([e[k == 8 - i].mean() for i in range(9)])
-    Y = np.array(Y); ax.plot(range(9), Y.mean(0), color=c, lw=1.6, marker='o', ms=4, mec='white', mew=.7, zorder=3)
+    for d in D_:
+        e, k = np.array(d['excess']), np.array(d['alive']); Y.append([e[k == 8 - i].mean() for i in range(9)])
+    Y = np.array(Y); ax.plot(range(9), clip(Y.mean(0)), color=c, zorder=3, **st)
     for y in Y:
-        ax.plot(range(9), y, color=c, lw=.6, alpha=.5, zorder=2)
-ax.axvspan(-.4, 1.5, color=LIGHT, zorder=0, lw=0); ax.text(.55, 1.17, 'seen in\ntraining', fontsize=5.8, color=INK2, ha='center', va='top')
-ax.set_xlim(-.4, 8.4); ax.set_ylim(-.04, 1.4); ax.set_xticks(range(0, 9, 2)); ax.set_xlabel('failed sensors (of 8)'); ax.set_ylabel('mean excess loss (nats)')
+        ax.plot(range(9), clip(y), color=c, lw=.6, alpha=.5, zorder=2)
+ax.axvspan(-.4, 1.5, color=LIGHT, zorder=0, lw=0); ax.set_yscale('log'); ax.minorticks_off(); ax.set_ylim(LO * .7, 200); ax.set_yticks([1e-4, 1e-2, 1, 100]); ax.set_xlim(-.4, 8.4); ax.set_xticks(range(0, 9, 2)); ax.set_xlabel('failed sensors (of 8)'); ax.set_ylabel('mean excess loss (nats)')
+h = [plt.Line2D([], [], color=FREE, lw=1.6, marker='o', ms=4, mec='white', mew=.7), plt.Line2D([], [], color=FREE, lw=1.1, ls=(0, (4, 2)), marker='o', ms=3.8, mfc='white', mew=1.), plt.Line2D([], [], color=JOINT, lw=1.6, marker='o', ms=4, mec='white', mew=.7)]
+ax.legend(h, ['mask-aware network', 'reader, never saw a failure,\nwith imagined readings', 'joint density'], loc='upper right', fontsize=5.8, handlelength=2.2, borderaxespad=0, labelspacing=.3, bbox_to_anchor=(1.03, 1.0), frameon=True, facecolor='white', edgecolor='none', framealpha=1, borderpad=.2)
 
 for ax in axs[:2]:
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_ylim(LO * .7, 200); ax.set_xticks([8, 60, 600, 6000]); ax.set_xticklabels(['0', '60', '600', '6,000']); ax.set_xlabel('training step'); ax.minorticks_off()

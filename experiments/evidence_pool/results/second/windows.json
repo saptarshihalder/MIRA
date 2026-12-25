@@ -1,0 +1,245 @@
+{
+ "usgs_ny_f": {
+  "windows": 1118,
+  "planned": 1152,
+  "groups": 24,
+  "targets": 47,
+  "repeated_targets": 0.8332401610017889,
+  "repeated_readings": 0.7955498359533203,
+  "missing_in_queries": 0.015359882365696319,
+  "missing_in_calibration": 0.21256674527023364,
+  "sensors_left": {
+   "0": 10.831041293977341,
+   "3": 7.83104129397734,
+   "6": 4.83104129397734,
+   "9": 1.8415884019081694
+  },
+  "constant_calibration_target": 6,
+  "digest": "afcdb82d4f52cfc4",
+  "snapshot": {
+   "source": "https://nwis.waterservices.usgs.gov/nwis/iv/?format=rdb&parameterCd=00060&startDT=2026-10-12&endDT=2026-12-24&sites=",
+   "fetched": "2026-12-25 14:13:11 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:30:00",
+   "rows": 3456,
+   "stations": 290,
+   "fetched_stations": 233,
+   "stations_with_new_data": 231,
+   "observed": 0.9795553667938325,
+   "last_reading": "2026-12-23T23:30:00",
+   "digest": "ba1004e952295091",
+   "first_fetched": "2026-12-25 13:52:17 UTC",
+   "fetched_again": [
+    "01360640",
+    "04227995"
+   ]
+  }
+ },
+ "usgs_wa_f": {
+  "windows": 1140,
+  "planned": 1152,
+  "groups": 24,
+  "targets": 48,
+  "repeated_targets": 0.8120248538011696,
+  "repeated_readings": 0.7458254816421006,
+  "missing_in_queries": 0.034614234449760764,
+  "missing_in_calibration": 0.22806519138755982,
+  "sensors_left": {
+   "0": 10.619243421052632,
+   "3": 7.61937134502924,
+   "6": 4.620339912280702,
+   "9": 1.6999634502923977
+  },
+  "constant_calibration_target": 29,
+  "digest": "787286fe781b0351",
+  "snapshot": {
+   "source": "https://nwis.waterservices.usgs.gov/nwis/iv/?format=rdb&parameterCd=00060&startDT=2026-10-12&endDT=2026-12-24&sites=",
+   "fetched": "2026-12-25 14:13:11 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:30:00",
+   "rows": 3456,
+   "stations": 237,
+   "fetched_stations": 197,
+   "stations_with_new_data": 193,
+   "observed": 0.9645213503478097,
+   "last_reading": "2026-12-23T23:30:00",
+   "digest": "d8196774ed43e4a9",
+   "first_fetched": "2026-12-25 13:53:46 UTC",
+   "fetched_again": [
+    "12078500",
+    "12135000",
+    "12194580",
+    "14128500"
+   ]
+  }
+ },
+ "dwd_p_f": {
+  "windows": 479,
+  "planned": 480,
+  "groups": 10,
+  "targets": 48,
+  "repeated_targets": 0.3048886569241475,
+  "repeated_readings": 0.2576585803490971,
+  "missing_in_queries": 0.003973714177263238,
+  "missing_in_calibration": 0.20362023154298728,
+  "sensors_left": {
+   "0": 10.956289144050105,
+   "3": 7.956289144050104,
+   "6": 4.956289144050104,
+   "9": 1.9567240779401531
+  },
+  "constant_calibration_target": 0,
+  "digest": "71970d01f3f1c3f0",
+  "snapshot": {
+   "source": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/pressure/recent/",
+   "fetched": "2026-12-25 13:58:27 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:00:00",
+   "rows": 1728,
+   "stations": 206,
+   "fetched_stations": 195,
+   "stations_with_new_data": 195,
+   "observed": 0.9957621082621083,
+   "last_reading": "2026-12-23T23:00:00",
+   "digest": "94b96edb01a1e768"
+  }
+ },
+ "aurn_pm25_f": {
+  "windows": 469,
+  "planned": 480,
+  "groups": 10,
+  "targets": 48,
+  "repeated_targets": 0.3091684434968017,
+  "repeated_readings": 0.2662209693915733,
+  "missing_in_queries": 0.028711959682108937,
+  "missing_in_calibration": 0.22318197971183046,
+  "sensors_left": {
+   "0": 10.684168443496802,
+   "3": 7.68430170575693,
+   "6": 4.685989694385217,
+   "9": 1.7299662402274343
+  },
+  "constant_calibration_target": 0,
+  "digest": "d11dade85c5aa211",
+  "snapshot": {
+   "source": "https://uk-air.defra.gov.uk/openair/R_data/",
+   "fetched": "2026-12-25 14:13:03 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:00:00",
+   "rows": 1728,
+   "stations": 145,
+   "fetched_stations": 138,
+   "stations_with_new_data": 137,
+   "observed": 0.9689093531937735,
+   "last_reading": "2026-12-23T23:00:00",
+   "digest": "6dc9d389931e7de2",
+   "first_fetched": "2026-12-25 13:52:33 UTC",
+   "fetched_again": [
+    "SOUS"
+   ]
+  }
+ },
+ "dwd_t2m_f": {
+  "windows": 468,
+  "planned": 480,
+  "groups": 10,
+  "targets": 47,
+  "repeated_targets": 0.4310897435897436,
+  "repeated_readings": 0.368436492834995,
+  "missing_in_queries": 0.006778522403522403,
+  "missing_in_calibration": 0.2036834693084693,
+  "sensors_left": {
+   "0": 10.925436253561253,
+   "3": 7.925436253561253,
+   "6": 4.925436253561253,
+   "9": 1.9361645299145298
+  },
+  "constant_calibration_target": 0,
+  "digest": "ab9cbb6d2615af14",
+  "snapshot": {
+   "source": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/",
+   "fetched": "2026-12-25 14:16:08 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:00:00",
+   "rows": 1728,
+   "stations": 487,
+   "fetched_stations": 369,
+   "stations_with_new_data": 367,
+   "observed": 0.9909963740841112,
+   "last_reading": "2026-12-23T23:00:00",
+   "digest": "320192219f1da5bc",
+   "first_fetched": "2026-12-25 14:14:47 UTC",
+   "fetched_again": [
+    "02362",
+    "04063",
+    "06272"
+   ]
+  }
+ },
+ "aurn_no2_f": {
+  "windows": 478,
+  "planned": 480,
+  "groups": 10,
+  "targets": 48,
+  "repeated_targets": 0.13471931659693165,
+  "repeated_readings": 0.10583123583938263,
+  "missing_in_queries": 0.022430106504374287,
+  "missing_in_calibration": 0.21872622670216813,
+  "sensors_left": {
+   "0": 10.753268828451883,
+   "3": 7.7532688284518825,
+   "6": 4.753922594142259,
+   "9": 1.7962430264993026
+  },
+  "constant_calibration_target": 0,
+  "digest": "d15c86fcd63879f7",
+  "snapshot": {
+   "source": "https://uk-air.defra.gov.uk/openair/R_data/",
+   "fetched": "2026-12-25 14:12:58 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:00:00",
+   "rows": 1728,
+   "stations": 137,
+   "fetched_stations": 134,
+   "stations_with_new_data": 134,
+   "observed": 0.978415215588723,
+   "last_reading": "2026-12-23T23:00:00",
+   "digest": "62755834efc6f8f5",
+   "first_fetched": "2026-12-25 13:54:21 UTC",
+   "fetched_again": []
+  }
+ },
+ "usgs_q_f": {
+  "windows": 1149,
+  "planned": 1152,
+  "groups": 24,
+  "targets": 48,
+  "repeated_targets": 0.8062626921961126,
+  "repeated_readings": 0.7689700182143938,
+  "missing_in_queries": 0.0036345834322335626,
+  "missing_in_calibration": 0.2020416304032492,
+  "sensors_left": {
+   "0": 10.960019582245431,
+   "3": 7.9600195822454305,
+   "6": 4.9600195822454305,
+   "9": 1.9613069335654192
+  },
+  "constant_calibration_target": 4,
+  "digest": "e89b03b5c4313503",
+  "snapshot": {
+   "source": "https://nwis.waterservices.usgs.gov/nwis/iv/?format=rdb&parameterCd=00060&startDT=2026-10-12&endDT=2026-12-24&sites=",
+   "fetched": "2026-12-25 14:13:01 UTC",
+   "first": "2026-10-13T00:00:00",
+   "last": "2026-12-23T23:30:00",
+   "rows": 3456,
+   "stations": 304,
+   "fetched_stations": 237,
+   "stations_with_new_data": 237,
+   "observed": 0.9964887091733083,
+   "last_reading": "2026-12-23T23:30:00",
+   "digest": "8c7619595976b7e8",
+   "first_fetched": "2026-12-25 13:55:32 UTC",
+   "fetched_again": []
+  }
+ }
+}

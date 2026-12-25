@@ -1,0 +1,17 @@
+{
+ "source": "https://uk-air.defra.gov.uk/openair/R_data/",
+ "fetched": "2026-12-25 14:13:03 UTC",
+ "first": "2026-10-13T00:00:00",
+ "last": "2026-12-23T23:00:00",
+ "rows": 1728,
+ "stations": 145,
+ "fetched_stations": 138,
+ "stations_with_new_data": 137,
+ "observed": 0.9689093531937735,
+ "last_reading": "2026-12-23T23:00:00",
+ "digest": "6dc9d389931e7de2",
+ "first_fetched": "2026-12-25 13:52:33 UTC",
+ "fetched_again": [
+  "SOUS"
+ ]
+}

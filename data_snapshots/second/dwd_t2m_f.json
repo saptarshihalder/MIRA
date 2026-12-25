@@ -1,0 +1,19 @@
+{
+ "source": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/",
+ "fetched": "2026-12-25 14:16:08 UTC",
+ "first": "2026-10-13T00:00:00",
+ "last": "2026-12-23T23:00:00",
+ "rows": 1728,
+ "stations": 487,
+ "fetched_stations": 369,
+ "stations_with_new_data": 367,
+ "observed": 0.9909963740841112,
+ "last_reading": "2026-12-23T23:00:00",
+ "digest": "320192219f1da5bc",
+ "first_fetched": "2026-12-25 14:14:47 UTC",
+ "fetched_again": [
+  "02362",
+  "04063",
+  "06272"
+ ]
+}

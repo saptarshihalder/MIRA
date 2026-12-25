@@ -1,0 +1,18 @@
+{
+ "source": "https://nwis.waterservices.usgs.gov/nwis/iv/?format=rdb&parameterCd=00060&startDT=2026-10-12&endDT=2026-12-24&sites=",
+ "fetched": "2026-12-25 14:13:11 UTC",
+ "first": "2026-10-13T00:00:00",
+ "last": "2026-12-23T23:30:00",
+ "rows": 3456,
+ "stations": 290,
+ "fetched_stations": 233,
+ "stations_with_new_data": 231,
+ "observed": 0.9795553667938325,
+ "last_reading": "2026-12-23T23:30:00",
+ "digest": "ba1004e952295091",
+ "first_fetched": "2026-12-25 13:52:17 UTC",
+ "fetched_again": [
+  "01360640",
+  "04227995"
+ ]
+}
