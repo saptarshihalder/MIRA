@@ -1192,6 +1192,7 @@
  "im_gap": "0.0006",
  "ex_max": "0.03",
  "ex_windows": "112",
+ "ex_all_max": "0.2",
  "windows2": "5{,}301",
  "groups2": "112",
  "planned2": "5{,}376",

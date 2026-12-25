@@ -45,12 +45,13 @@ def main():
             for kind in KINDS:
                 M = masks(d['pool'], kind); f = Path(a.out) / kind; f.mkdir(parents=True, exist_ok=True); torch.save(dict(pool=d['pool'], conds=M), f / f'dev_{n}.pt'); print(n, kind, {k: round(float(v.sum(-1).mean()), 2) for k, v in M.items()})
         return
-    res = {}
+    res, same = {}, {}
     for kind in ('random', *KINDS):
         L = []
         for n in a.nets.split(','):
             d = np.load((Path(a.random) if kind == 'random' else Path(a.summary) / kind) / f'{n}.npz'); names = [str(s) for s in d['systems']]; use = [names.index(f'{s}_{k}') for k in ('s1', 'none') for s in ('writer', 'upt', 'imagined', 'free', 'untied')]
             assert tuple(int(k) for k in d['lost']) == LOST; c = d['scores'][..., [str(m) for m in d['metrics']].index('crps')][:, :, use]; g = np.array([str(k).split('|')[0] for k in d['keys']]); L += [c[g == x].mean(0) for x in sorted(set(g))]
+            v = (list(d['keys']), c[:, 0, use.index(names.index('free_s1'))]); w = same.setdefault(n, v); assert v[0] == w[0] and np.array_equal(v[1], w[1]), 'the same windows, and the same answers when nothing is lost'
         names = [names[i] for i in use]; L = np.log(np.array(L)); G = len(L); q = stats.t.ppf(.975, G - 1); b = names.index('free_s1'); res[kind] = dict(groups=G, rows={})
         for name, v in [(s, L[:, :, i] - L[:, :, b]) for i, s in enumerate(names)] + [('free_s1 / no failure', L[:, :, b] - L[:, :1, b])]:
             h = q * v.std(0, ddof=1) / math.sqrt(G); m = v.mean(0); res[kind]['rows'][name] = {str(k): dict(ratio=math.exp(m[j]), lo=math.exp(m[j] - h[j]), hi=math.exp(m[j] + h[j])) for j, k in enumerate(LOST)}

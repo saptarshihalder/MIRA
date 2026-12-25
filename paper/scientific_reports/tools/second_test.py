@@ -38,6 +38,13 @@ def values(R, fmt):
     if p.exists():
         X = json.loads(p.read_text()); X, G = X['rows'], X['groups']; V['fi_old_lo'], V['fi_old_hi'] = span([X['old'][str(l)]['more'] for l in LOST[1:]], 2); V['fi_normal_lo'], V['fi_normal_hi'] = span([X['normal'][str(l)]['median'] for l in LOST[1:]], 2)
         assert all(X['normal'][str(l)]['worse'] == G and X['old'][str(l)]['more'] > X['old'][str(l)]['half'] and X['normal'][str(l)]['more'] > 10 * X['normal'][str(l)]['median'] for l in LOST[1:]); V['fi_groups'] = str(G)
+    p = R / 'outages.json'
+    if p.exists():
+        X = json.loads(p.read_text()); rows = []; V['og_groups'] = str(X['random']['groups'])
+        for kind, t in (('random', 'Sensors lost at random, anew for every query'), ('best', 'The same sensors in the whole window, most informative first'), ('block', 'The same sensors in the whole window, a block of similar ones')):
+            rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([n, *(pm(X[kind]['rows'][k][str(l)]) for l in LOST)]) for k, n in (('free_s1 / no failure', 'Matched transformer, relative to no failure'), ('upt_s1', 'UPT'), ('writer_s1', 'Writer alone'), ('imagined_s1', 'Reader with imagined readings'), ('upt_none', 'UPT that never saw a failure'), ('free_none', 'Matched transformer that never saw a failure'))]
+            V |= {f'og_{k}_{kind}_{l}': f(v[str(l)]['ratio']) for k, v in X[kind]['rows'].items() if '/' not in k for l in LOST} | {f'og_pct_{k}_{kind}_{l}': f(abs(pc(v[str(l)])), 1) for k, v in X[kind]['rows'].items() if '/' not in k for l in LOST} | {f'og_hard_{kind}_{l}': f(pc(X[kind]['rows']['free_s1 / no failure'][str(l)]), 0) for l in LOST}
+        V['table_outages'] = table('tab:s-outages', 'Failures in groups.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, f"CRPS on ${V['wr_windows']}$ development windows. The first row of each block is the CRPS of the matched transformer that was trained with up to eight randomly lost sensors, divided by its CRPS with all sensors. In the other rows, the CRPS is divided by that of this transformer under the same failures. The number after $\\pm$ is half the width of the $95\\%$ interval over {V['og_groups']} groups. All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
     p = R / 'readers.json'
     if p.exists():
         X = json.loads(p.read_text()); T0, X = X['sets'], X['rows']; rows = []; KIND = (('linear', 'Bayesian linear regression'), ('forest', 'Random forest'), ('process', 'Gaussian process'), ('tabicl', 'TabICLv2, a foundation model')); V |= {'rd_windows': big(T0['simple']['windows']), 'rd_groups': str(T0['simple']['groups']), 'ti_windows': big(T0['tabicl']['windows']), 'ti_groups': str(T0['tabicl']['groups'])}
@@ -59,7 +66,7 @@ def values(R, fmt):
         return V
     # ---------------------------------------------------------------- the test itself
     A = json.loads(p.read_text()); W = json.loads((R / 'second' / 'windows.json').read_text()); P, S, T, N, B = (A[k] for k in ('primary', 'secondary', 'table', 'networks', 'blocks'))
-    X = json.loads((R / 'second' / 'exact.json').read_text()); V['ex_max'] = f(max(abs(pc(X['rows'][s][str(l)])) for s in ('upt_s1', 'upt_never') for l in LOST), 2); V['ex_windows'] = big(X['windows'])
+    X = json.loads((R / 'second' / 'exact.json').read_text()); V['ex_max'] = f(max(abs(pc(X['rows'][s][str(l)])) for s in ('upt_s1', 'upt_never') for l in LOST), 2); V['ex_windows'] = big(X['windows']); X = json.loads((R / 'second' / 'exact_all.json').read_text())['rows']; V['ex_all_max'] = f(max(abs(pc(v)) for s in X.values() for v in s.values()), 1)
     V.update(windows2=big(A['windows']), groups2=str(A['groups']), planned2=big(sum(W[n]['planned'] for n, _ in NET)))
     for n, _ in NET:
         assert W[n]['windows'] == A['per_network'][n][0] and W[n]['groups'] == A['per_network'][n][1]; V |= {f'win2_{n}': big(W[n]['windows']), f'grp2_{n}': str(W[n]['groups']), f'rep2_{n}': f(W[n]['repeated_targets'], 2)}

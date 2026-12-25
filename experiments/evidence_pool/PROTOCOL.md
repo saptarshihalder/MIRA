@@ -418,7 +418,8 @@ The following was added after the design had been fixed. It is not part of the p
 
 1. `check_second.py`: second computation of A and C, permutation test, windows with a constant target left out, one network left out at a
    time, other weights of the groups (19:58). `exact_second.py`: the CRPS with all 735 components of the writer's answer instead of the 256
-   heaviest, on four queries of one window per group (22:56). The CRPS of UPT changes by at most 0.03%.
+   heaviest, on four queries of one window per group (22:56). The CRPS of UPT changes by at most 0.03%. The averages of three networks,
+   which were scored on every third target, have up to 2,199 components; their CRPS changes by at most 0.2% (23:12, two queries).
 2. `variants.py`: one reader with several writers, on development windows: the writer of UPT, the writer of UPT-G, and the closed-form
    Gaussian model of the window. The first two were scored at 19:54, the Gaussian at 22:50.
 3. `readers.py`: imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2, on development windows.

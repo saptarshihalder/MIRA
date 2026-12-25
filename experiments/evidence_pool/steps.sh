@@ -53,7 +53,10 @@ cat results/theory/imagined_[0-2].jsonl > results/theory/imagined.jsonl
 once second_check $P check_second.py --scores results/second --panels second_panels --out results/second/check.json
 mkdir -p results/second/parts                                                 # the CRPS with all components, one window of every group
 for n in usgs_ny usgs_wa usgs_q dwd_p dwd_t2m aurn_pm25 aurn_no2; do once exact_$n $P exact_second.py --nets ${n}_f --out results/second/parts/exact_${n}.json; done
-once exact $P exact_second.py --summary results/second/parts --out results/second/exact.json
+once second_exact $P exact_second.py --summary results/second/parts --out results/second/exact.json
+mkdir -p results/second/parts_all                                             # the same for the averages of three networks
+for n in usgs_ny usgs_wa usgs_q dwd_p dwd_t2m aurn_pm25 aurn_no2; do once exact_all_$n $P exact_second.py --nets ${n}_f --networks all --queries 2 --out results/second/parts_all/exact_${n}.json; done
+once second_exact_all $P exact_second.py --summary results/second/parts_all --out results/second/exact_all.json
 # added after the design was fixed, on development windows: one reader with several writers, and imagined readings for other predictors
 once development train n_
 have n_{any,one,none,reader} a_full a_plain

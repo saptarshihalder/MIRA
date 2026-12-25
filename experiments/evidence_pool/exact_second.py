@@ -1,9 +1,10 @@
 """The CRPS of the second test with all components of the mixtures. score_second.py keeps the 256 heaviest components of an answer. The answer of one
-writer has 735. The mean of the reader's 16 answers has 227 and a free answer has 107, so they are not affected. Here the first window of every group and
+writer has 735. The mean of the reader's 16 answers has 227 and a free answer has 107, so they are not affected. Averages of three networks
+(--networks all) have up to 2,199. Here the first window of every group and
 its first queries are scored both ways, with the same imagined rows. Added after the scoring, as a check of the reported numbers.
 
     python exact_second.py --nets usgs_ny_f --out results/second/exact_usgs_ny_f.json
-    python exact_second.py --summary results/second --out results/second/exact.json
+    python exact_second.py --summary <folder of these files> --out results/second/exact.json
 """
 import argparse, json
 from pathlib import Path
