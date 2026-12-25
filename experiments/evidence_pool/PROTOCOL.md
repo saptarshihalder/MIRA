@@ -422,6 +422,7 @@ The following was added after the design had been fixed. It is not part of the p
    which were scored on every third target, have up to 2,199 components; their CRPS changes by at most 0.2% (23:12, two queries).
 2. `variants.py`: one reader with several writers, on development windows: the writer of UPT, the writer of UPT-G, and the closed-form
    Gaussian model of the window. The first two were scored at 19:54, the Gaussian at 22:50.
+   The writer of UPT was also scored with 64 instead of 16 imagined rows (finished at 23:43): the CRPS of UPT falls by at most 0.2%.
 3. `readers.py`: imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2, on development windows.
 4. `tabicl_second.py`: TabICLv2 on every third target of the second test, by itself and with imagined readings. It was added because
    TabPFN-3.5 could not be run. It is described as an addition in the paper and has no part in the eleven comparisons.

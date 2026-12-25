@@ -34,13 +34,16 @@ def values(R, fmt):
         V |= {f'wr_{q}_{k}_{l}': f(X[f'{q}_{k}'][str(l)]['ratio']) for q in ('writer', 'imagined', 'upt') for k in ('s1', 'old', 'none', 'normal') for l in LOST}
         V |= {f'wr_gain_{k}_{l}': f(abs(pc(X[f'imagined_{k}'][str(l)])), 1) for k in ('s1', 'old', 'normal') for l in LOST}
         assert all(X['imagined_s1'][str(l)]['hi'] < 1 and X['imagined_normal'][str(l)]['lo'] > 1 and X['imagined_old'][str(l)]['ratio'] > 1 and X['upt_normal'][str(l)]['lo'] > 1 for l in LOST[1:])
+        Y = json.loads(p.read_text()).get('rows64')                                                      # 64 instead of 16 imagined rows, evenly spread over the worlds
+        if Y:
+            V |= {f'r64_{k}': f(max(-pc(Y[k][str(l)]) for l in LOST), 1) for k in ('upt', 'imagined')}
     p = R / 'variants' / 'fill_in.json'
     if p.exists():
         X = json.loads(p.read_text()); X, G = X['rows'], X['groups']; V['fi_old_lo'], V['fi_old_hi'] = span([X['old'][str(l)]['more'] for l in LOST[1:]], 2); V['fi_normal_lo'], V['fi_normal_hi'] = span([X['normal'][str(l)]['median'] for l in LOST[1:]], 2)
         assert all(X['normal'][str(l)]['worse'] == G and X['old'][str(l)]['more'] > X['old'][str(l)]['half'] and X['normal'][str(l)]['more'] > 10 * X['normal'][str(l)]['median'] for l in LOST[1:]); V['fi_groups'] = str(G)
     p, late = R / 'outages.json', R / 'later.json'
     if p.exists() and late.exists():
-        X, Z = json.loads(p.read_text()), json.loads(late.read_text()); rows = []; V['og_groups'] = str(X['random']['groups']); assert Z['groups'] == X['random']['groups'] == X['best']['groups'] == X['block']['groups'] and big(Z['windows']) == V['wr_windows']
+        X, Z = json.loads(p.read_text()), json.loads(late.read_text()); rows = []; V['og_groups'] = str(X['random']['groups']); H = Z['shift']; near = [H['later'][n] for n in ('usgs_ny', 'usgs_wa', 'dwd_p')]; V['og_shift_lo'], V['og_shift_hi'] = span(near, 1); V['og_shift_pm'] = f(H['later']['aurn_pm25'], 1); V['og_shift_random_lo'], V['og_shift_random_hi'] = span(list(H['random'].values()), 1); assert Z['groups'] == X['random']['groups'] == X['best']['groups'] == X['block']['groups'] and big(Z['windows']) == V['wr_windows']
         X = {k: v['rows'] for k, v in X.items()} | {'later': Z['later'] | {'free_s1 / no failure': Z['later / random, units of the target']['free_s1']}}; assert all(abs(X['random'][k][str(l)]['ratio'] - Z['random'][k][str(l)]['ratio']) < 1e-5 for k in Z['random'] for l in LOST)
         for kind, t in (('random', 'As in the tests: sensors lost at random, anew for every query'), ('best', 'The same sensors lost in the whole window, most informative first'), ('block', 'The same sensors lost in the whole window, a block of similar ones'), ('later', 'Queries after the calibration, sensors lost at random')):
             rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([n, *(pm(X[kind][k][str(l)]) for l in LOST)]) for k, n in (('free_s1 / no failure', 'Matched transformer, relative to ' + ('a random division' if kind == 'later' else 'no failure')), ('upt_s1', 'UPT'), ('writer_s1', 'Writer alone'), ('imagined_s1', 'Reader with imagined readings'), ('upt_none', 'UPT that never saw a failure'), ('free_none', 'Matched transformer that never saw a failure'))]

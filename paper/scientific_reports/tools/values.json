@@ -1071,6 +1071,8 @@
  "wr_gain_normal_3": "3.2",
  "wr_gain_normal_6": "7.4",
  "wr_gain_normal_9": "8.4",
+ "r64_upt": "0.2",
+ "r64_imagined": "0.9",
  "fi_old_lo": "0.97",
  "fi_old_hi": "1.01",
  "fi_normal_lo": "1.46",
