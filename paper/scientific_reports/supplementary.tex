@@ -208,7 +208,7 @@ The mean $m(y\mid x_S)=\mathbb{E}[q_T(y\mid X_T)\mid X_S=x_S]$ is an average of 
 For a joint density, $q_S(\cdot\mid x_S)$ is the average of $q_T(\cdot\mid x_S,u)$ over $Q(u\mid x_S)$.
 \end{proof}
 
-The distance $\Delta$ is computed from the answers of the network alone, without any knowledge of the truth. The converse does not hold: answers that agree with each other can still be wrong, and Theorem~\ref{thm:s-one} says by how much. The inequality held on $1{,}500$ random discrete laws with random answers, with a largest ratio of $0.68$ between the two sides.
+The distance $\Delta$ is computed from the answers of the network alone, without any knowledge of the truth. The converse does not hold: answers that agree with each other can still be wrong, and Theorem~\ref{thm:s-one} says by how much. The inequality held on $1{,}500$ random discrete laws with random answers, with a largest ratio of $0.68$ between the two sides. A related bound for the two orders in which two targets can be predicted was shown for tabular foundation models\cite{klotergens2026agree}.
 
 \paragraph{Rounded targets.} Instruments report the target in steps, and the training loss of the main text uses the probability of the step that contains the target instead of the density at the target. The theorem covers this case as well. Let $\bar Y$ be the step that contains $Y$. The law of $(\bar Y,X)$ under $Q$ is again one joint law, so equations~\eqref{eq:s-identity} and~\eqref{eq:s-max} hold for $\bar Y$, with $R_S$ measured by the probability of the step. The bound does not become weaker, because a function of $(Y,X)$ cannot have a larger divergence than $(Y,X)$ itself:
 \begin{equation}
@@ -272,7 +272,7 @@ If $\psi(\pm s)\le vs^2/2$ for $0\le s\le s_0$ and $J(Q)\le vs_0^2/2$, the right
 For every function $g$ with finite $\mathbb{E}_Q[e^{g}]$, the variational formula of Donsker and Varadhan gives $\mathbb{E}[g]\le J(Q)+\log\mathbb{E}_Q[e^{g}]$. The functions $g=s(\varphi-\mathbb{E}_Q[\varphi])$ and $g=-s(\varphi-\mathbb{E}_Q[\varphi])$ give the two sides of the claim. The second statement follows with $s=\sqrt{2J(Q)/v}$.
 \end{proof}
 
-For the densities in this paper, $|\varphi|$ grows at most like a quadratic function of the readings and the target, so $\psi$ is finite for small $s$, and the error of the forecast vanishes as $J(Q)\to0$. The bound held on $4{,}000$ random pairs of Gaussian laws, with a largest ratio of $0.91$ between the two sides.
+For the densities in this paper, $|\varphi|$ grows at most like a quadratic function of the readings and the target, so $\psi(s)$ is finite for small $s$ and of the order $s^2$. For a given $Q$, the error of the forecast therefore vanishes when the true law comes close to $Q$, that is, when $J(Q)\to0$. The bound held on $4{,}000$ random pairs of Gaussian laws, with a largest ratio of $0.91$ between the two sides.
 
 \section{Theorem 3: which errors must be small}\label{sn:few}
 
@@ -575,6 +575,8 @@ where the number $\rho_i>0$ and the vectors $u_i$ and $v_k$ are functions of the
 \paragraph{Symmetry.} The blocks treat rows and columns as sets, and the features do not contain the position of a row or the identity of a sensor. Permuting the calibration rows or the sensors permutes the worlds or their coordinates and leaves the density unchanged.
 
 \paragraph{Matched transformer.} The query rows are added to the table as further rows. They attend to the calibration rows but not to each other, so every query is answered independently. The target cell of a query contains the closed-form prediction and its standard deviation, and the distances to the calibration rows use the closed-form prediction in place of the unknown target value. The final token of this cell is mapped to eight Gaussian components around the closed-form prediction and, by an attention layer, to the weights of the calibration rows. Each calibration row offers its target value with a small and with a large noise. The broad share is the same as in UPT.
+
+\paragraph{Variants of the design.} Table~2 of the main text compares the full design with four networks that were trained in the same way, for $3{,}000$ steps with one seed and without the target sensors of the development windows. In the first, $\lambda_x=0$, so the loss does not contain the likelihood of the readings. In the second, only the two global worlds are left, in their three sizes. In the third, the density has a single world in one size, and its only hidden factor is the target. The readings are then independent of each other once the target is known, so every sensor casts one Gaussian vote about the target, as in Theorem~\ref{thm:s-floor}. The transformer that reads the calibration table is the same in all of these. The fourth network is the matched transformer.
 
 % Section 9 of the Supplementary Note: data and protocol.
 \section{Sensor networks, windows and protocol}\label{sn:data}

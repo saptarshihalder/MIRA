@@ -41,7 +41,9 @@ if A:
     for e in E:
         for k, n in ((f'crps upt/plain|{e}', 'plain'), (f'crps upt/tabpfn35|{e}', 'tab')):
             v = P[k]; V.update({f'r_{n}_{e}': f(v['ratio']), f'lo_{n}_{e}': f(v['lo']), f'hi_{n}_{e}': f(v['hi']), f'pct_{n}_{e}': f(abs(100 * (1 - v['ratio'])), 1), f'better_{n}_{e}': str(v['better'])})
+        assert S[f'bin upt|tabpfn35|{e}']['lo'] < 0 < S[f'bin upt|tabpfn35|{e}']['hi'], 'log loss of UPT and TabPFN-3.5: the 95% intervals contain zero'
         v = P[f'bin upt+tabpfn35-tabpfn35|{e}']; V.update({f'g_comb_{e}': f(v['gain']), f'lo_comb_{e}': f(v['lo']), f'hi_comb_{e}': f(v['hi']), f'better_comb_{e}': str(v['better'])})
+    V['bin_tab_lo'], V['bin_tab_hi'] = span([-S[f'bin upt|tabpfn35|{e}']['gain'] for e in E], 2)
     V.update(windows_all=big(A['windows']), windows=big(A['windows'] - A['undefined']), undefined=str(A['undefined']), groups=str(A['groups']))
     c = lambda m, e, x, d, s=1.: f(s * T[f'{m}|{e}'][x], d) if x in T.get(f'{m}|{e}', {}) else '--'
     rows = []
@@ -125,6 +127,17 @@ if C1 and C8 and 'nolik/plain|0' in C1 and 'nolik/plain|0' in C8:
     # statements in the text that carry no number of their own
     assert all(abs(r(C1, 'nolik/upt', k)['ratio'] - 1) < .006 for k in (0, 1)) and all(r(C1, 'nolik/upt', k + 1)['ratio'] > r(C1, 'nolik/upt', k)['ratio'] for k in K[1:-1]), 'without the likelihood UPT falls behind with every further loss'
     assert all(r(C1, 'nolik/plain', k)['lo'] > 1 for k in K if k >= 3) and all(r(C1, 'nolik/plain', k)['lo'] < 1 for k in (0, 1, 2)), 'without the likelihood UPT is worse than the matched transformer from three lost sensors on'
+
+# ---------------------------------------------------------------- the runs with at most one lost sensor, repeated with other seeds and with longer training
+S2, S3, SM, SL = (load(f'complete_{n}.json') for n in ('s2', 's3', 'mean', 'long'))
+if C1 and S2 and S3 and SM and SL:
+    K = C1['lost']; pm = lambda Q, m, k: (lambda v: f"{f(v['ratio'])}$\\,\\pm\\,${f((v['hi'] - v['lo']) / 2)}")(Q[f'{m}|{k}']['crps']) if f'{m}|{k}' in Q else '--'; rows = []
+    for m, t in (('upt/plain', 'UPT divided by the matched transformer'), ('nolik/upt', 'UPT without the likelihood of the readings divided by UPT')):
+        rows += ['\\midrule'] * bool(rows) + ['\\multicolumn{6}{@{}l@{}}{\\emph{' + t + '}} \\\\'] + [' & '.join([str(k), *(pm(Q, m, k) for Q in (C1, S2, S3, SM, SL))]) for k in K]
+    V['table_seeds'] = table('tab:s-seeds', 'The runs with at most one lost sensor, repeated.', 'rrrrrr', 'Lost & Seed 1 & Seed 2 & Seed 3 & Average & $10{,}000$ steps', rows, 'CRPS ratios on every second development window. The number after $\\pm$ is half the width of the $95\\%$ interval over the $92$ groups. Average is the average of the three networks of each kind. The last column belongs to networks with seed 1 that were trained for $10{,}000$ instead of $3{,}000$ steps.', 'footnotesize')
+    for k in K:
+        q = [100 * (1 - Q[f'upt/plain|{k}']['crps']['ratio']) for Q in (C1, S2, S3)]; V[f'seeds_lo_{k}'], V[f'seeds_hi_{k}'] = span(q); V[f'seeds_mean_{k}'], V[f'seeds_long_{k}'] = (f(100 * (1 - Q[f'upt/plain|{k}']['crps']['ratio']), 0) for Q in (SM, SL))
+        q = [100 * (Q[f'nolik/upt|{k}']['crps']['ratio'] - 1) for Q in (C1, S2, S3)]; V[f'seedsnl_lo_{k}'], V[f'seedsnl_hi_{k}'] = span(q); V[f'seedsnl_mean_{k}'] = f(100 * (SM[f'nolik/upt|{k}']['crps']['ratio'] - 1), 0)
 
 # ---------------------------------------------------------------- further analyses
 if X:

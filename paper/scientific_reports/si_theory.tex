@@ -155,7 +155,7 @@ The mean $m(y\mid x_S)=\mathbb{E}[q_T(y\mid X_T)\mid X_S=x_S]$ is an average of 
 For a joint density, $q_S(\cdot\mid x_S)$ is the average of $q_T(\cdot\mid x_S,u)$ over $Q(u\mid x_S)$.
 \end{proof}
 
-The distance $\Delta$ is computed from the answers of the network alone, without any knowledge of the truth. The converse does not hold: answers that agree with each other can still be wrong, and Theorem~\ref{thm:s-one} says by how much. The inequality held on $1{,}500$ random discrete laws with random answers, with a largest ratio of $0.68$ between the two sides.
+The distance $\Delta$ is computed from the answers of the network alone, without any knowledge of the truth. The converse does not hold: answers that agree with each other can still be wrong, and Theorem~\ref{thm:s-one} says by how much. The inequality held on $1{,}500$ random discrete laws with random answers, with a largest ratio of $0.68$ between the two sides. A related bound for the two orders in which two targets can be predicted was shown for tabular foundation models\cite{klotergens2026agree}.
 
 \paragraph{Rounded targets.} Instruments report the target in steps, and the training loss of the main text uses the probability of the step that contains the target instead of the density at the target. The theorem covers this case as well. Let $\bar Y$ be the step that contains $Y$. The law of $(\bar Y,X)$ under $Q$ is again one joint law, so equations~\eqref{eq:s-identity} and~\eqref{eq:s-max} hold for $\bar Y$, with $R_S$ measured by the probability of the step. The bound does not become weaker, because a function of $(Y,X)$ cannot have a larger divergence than $(Y,X)$ itself:
 \begin{equation}
@@ -219,7 +219,7 @@ If $\psi(\pm s)\le vs^2/2$ for $0\le s\le s_0$ and $J(Q)\le vs_0^2/2$, the right
 For every function $g$ with finite $\mathbb{E}_Q[e^{g}]$, the variational formula of Donsker and Varadhan gives $\mathbb{E}[g]\le J(Q)+\log\mathbb{E}_Q[e^{g}]$. The functions $g=s(\varphi-\mathbb{E}_Q[\varphi])$ and $g=-s(\varphi-\mathbb{E}_Q[\varphi])$ give the two sides of the claim. The second statement follows with $s=\sqrt{2J(Q)/v}$.
 \end{proof}
 
-For the densities in this paper, $|\varphi|$ grows at most like a quadratic function of the readings and the target, so $\psi$ is finite for small $s$, and the error of the forecast vanishes as $J(Q)\to0$. The bound held on $4{,}000$ random pairs of Gaussian laws, with a largest ratio of $0.91$ between the two sides.
+For the densities in this paper, $|\varphi|$ grows at most like a quadratic function of the readings and the target, so $\psi(s)$ is finite for small $s$ and of the order $s^2$. For a given $Q$, the error of the forecast therefore vanishes when the true law comes close to $Q$, that is, when $J(Q)\to0$. The bound held on $4{,}000$ random pairs of Gaussian laws, with a largest ratio of $0.91$ between the two sides.
 
 \section{Theorem 3: which errors must be small}\label{sn:few}
 

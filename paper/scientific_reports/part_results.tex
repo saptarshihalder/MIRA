@@ -1,6 +1,6 @@
 \subsection{Accuracy on seven sensor networks}\label{sec:accuracy}
 
-UPT was tested on seven public networks that measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. The test has $@@windows_all@@$ windows from September and October 2026. They are later than all training data, and their target sensors were never training targets. Each window supplies $48$ calibration rows and $48$ queries, and every query is asked three times: with all available sensors and after three or six of them are removed at random. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. Nine comparisons were declared before any network was scored on these windows.
+UPT was tested on seven public networks that measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. The test has $@@windows_all@@$ windows from September and October 2026. They are later than all training data, and their target sensors were never training targets. Each window supplies $48$ calibration rows and $48$ queries, and every query is asked three times: with all available sensors and after three or six of them are removed at random. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. Nine comparisons were declared before the networks of this paper were scored.
 
 TabPFN-3.5\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables with $220$ million weights. The \emph{matched transformer} has the size, the input features, the training data and the loss of UPT, but every query travels through the network, and every answer is written freely. The comparison with it shows what the joint density gains and what it costs. UPT and the matched transformer are averages of three networks with $0.9$ million weights each.
 
@@ -18,7 +18,7 @@ TabPFN-3.5\cite{jaeger2026tabpfn35} is a pretrained foundation model for tables 
 
 \subsection{Failures that training never showed}\label{sec:unseen}
 
-In operation, a network will meet failures that its training did not contain. This situation was created on purpose. Both networks were trained again with equal budgets, once with at most one lost sensor per query and once with up to eight. By Theorem~\ref{thm:few}, at most one should be enough for a joint density that also learns to fill in readings. All four networks were then tested with up to ten lost sensors (Fig.~\ref{fig:failures}a). @@res_unseen@@
+In operation, a network will meet failures that its training did not contain. To test this, both networks were trained again with equal budgets, once with at most one lost sensor per query and once with up to eight. By Theorem~\ref{thm:few}, at most one should be enough for a joint density that also learns to fill in readings. All four networks were then tested with up to ten lost sensors (Fig.~\ref{fig:failures}a). @@res_unseen@@
 
 \begin{figure}[t]
 \centering

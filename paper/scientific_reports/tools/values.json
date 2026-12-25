@@ -41,6 +41,8 @@
  "lo_comb_6": "0.120",
  "hi_comb_6": "0.240",
  "better_comb_6": "49",
+ "bin_tab_lo": "0.02",
+ "bin_tab_hi": "0.04",
  "windows_all": "2{,}344",
  "windows": "2{,}327",
  "undefined": "17",
