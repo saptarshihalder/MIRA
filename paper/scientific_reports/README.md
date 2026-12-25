@@ -6,7 +6,7 @@ these two files.
 | File | Content |
 |---|---|
 | `front.tex`, `part_*.tex`, `back.tex` | main paper, in the order given in `tools/build.py` |
-| `si_*.tex` | Supplementary Notes 1 to 11 |
+| `si_*.tex` | the Supplementary Note, Sections 1 to 11 |
 | `references.bib` | references (conference papers are stored as `@article`, because `sn-nature.bst` drops the name of the proceedings of `@inproceedings`) |
 | `tools/text.json` | title, abstract and other text that depends on the results |
 | `tools/values.json` | every number of the text and every result table; written by `tools/make_results.py` from `experiments/evidence_pool/results` |

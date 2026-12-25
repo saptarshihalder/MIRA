@@ -9,7 +9,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent; EP = HERE.parents[2] / 'experiments' / 'evidence_pool'
 R = Path(sys.argv[1]) if len(sys.argv) > 1 else EP / 'results'
 load = lambda n: json.loads((R / n).read_text()) if (R / n).exists() else None
-A, X, B, TG, TC = (load(n) for n in ('analysis.json', 'extra.json', 'ablate.json', 'timing_gpu.json', 'timing_cpu.json'))
+A, X, B, TG, TC, CH = (load(n) for n in ('analysis.json', 'extra.json', 'ablate.json', 'timing_gpu.json', 'timing_cpu.json', 'check.json'))
 V = {}; E = (0, 3, 6)
 NET = [('usgs_ny_f', 'River flow, New York'), ('usgs_wa_f', 'River flow, Washington'), ('usgs_q_f', 'River flow, Pennsylvania'), ('dwd_p_f', 'Air pressure'), ('dwd_t2m_f', 'Air temperature'), ('aurn_pm25_f', 'PM$_{2.5}$'), ('aurn_no2_f', 'NO$_2$')]
 ROW = {'upt': 'UPT', 'plain': 'Matched transformer', 'tabpfn35': 'TabPFN-3.5', 'closed': 'Gaussian model', 'blr': 'Linear regression', 'upt+tabpfn35': 'UPT with TabPFN-3.5', 'plain+tabpfn35': 'Matched transformer with TabPFN-3.5'}
@@ -24,6 +24,7 @@ def f(x, d=3, sign=False):
 
 ci = lambda v, k='ratio', d=2, sign=False: f"{f(v[k], d, sign)} [{f(v['lo'], d, sign)}, {f(v['hi'], d, sign)}]"
 big = lambda n: f'{n:,}'.replace(',', '{,}')
+pv = lambda p: f'${p:.3f}$' if p >= .001 else f'${p / 10 ** math.floor(math.log10(p)):.1f}\\times10^{{{math.floor(math.log10(p))}}}$'
 
 
 def table(label, caption, cols, head, rows, note='', size='small', pos='ht', sep=None):
@@ -48,9 +49,13 @@ if A:
         if m in ('blr',):
             rows.append('\\midrule')
     V['table_main'] = table('tab:main', '\\textbf{Scores on the 2026 test windows.}', 'lrrrrrrrr', ' & \\multicolumn{3}{c}{CRPS (\\%)} & \\multicolumn{3}{c}{Log loss (nats)} & \\multicolumn{2}{c}{Coverage (\\%)} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(l){8-9}\nLost sensors & 0 & 3 & 6 & 0 & 3 & 6 & 0 & 6', rows,
-        'Means over the $49$ groups of network and period. CRPS is given in percent of the standard deviation of the calibration targets, log loss at the reporting step of the instrument; lower is better for both. Coverage is the share of targets inside the central $90\\%$ interval. The last two rows are weighted averages of two predictive densities; their CRPS is given as an upper bound.', 'footnotesize', 't')
-    rows = [' & '.join([{'crps upt/plain': 'CRPS, UPT / matched transformer', 'crps upt/tabpfn35': 'CRPS, UPT / TabPFN-3.5', 'bin upt+tabpfn35-tabpfn35': 'Log loss, TabPFN-3.5 $-$ combination'}[k.split('|')[0]], k.split('|')[1], f(v.get('ratio', v.get('gain'))), f"[{f(v['lo'])}, {f(v['hi'])}]", str(v['better'])]) for k, v in sorted(P.items(), key=lambda z: (list(dict.fromkeys(q.split('|')[0] for q in P)).index(z[0].split('|')[0]), int(z[0].split('|')[1])))]
-    V['table_primary'] = table('tab:s-primary', 'The nine primary comparisons.', 'lrrrr', 'Comparison & Lost & Value & $99.44\\%$ interval & Better groups', rows, 'The first six rows are ratios (below one: UPT is better). The last three are differences in nats (positive: the weighted average of UPT and TabPFN-3.5 is better than TabPFN-3.5). The last column counts the groups, of $49$, in which UPT or the combination is better.')
+        'Means over the $49$ groups of network and period. CRPS is given in percent of the standard deviation of the calibration targets, log loss at the reporting step of the instrument; lower is better for both. Coverage is the share of targets inside the central $90\\%$ interval. The last two rows are weighted averages of two predictive densities; their CRPS is given as an upper bound.', 'footnotesize', 't', '\\setlength{\\tabcolsep}{5pt}\n')
+    NAME = {'crps upt/plain': 'CRPS, UPT divided by the matched transformer', 'crps upt/tabpfn35': 'CRPS, UPT divided by TabPFN-3.5', 'bin upt+tabpfn35-tabpfn35': 'Log loss, TabPFN-3.5 minus the combination of UPT and TabPFN-3.5'}; rows = []
+    for m, t in NAME.items():
+        rows += ['\\midrule'] * bool(rows) + ['\\multicolumn{7}{@{}l@{}}{\\emph{' + t + '}} \\\\']
+        for e in E:
+            v = P[f'{m}|{e}']; rows.append(' & '.join([str(e), f(v.get('ratio', v.get('gain'))), f"[{f(v['lo'])}, {f(v['hi'])}]", *((pv(CH[f'{m}|{e}'][q]) if CH else '--') for q in ('p', 'wilcoxon_p', 'flip_p')), str(v['better'])]))
+    V['table_primary'] = table('tab:s-primary', 'The nine primary comparisons.', 'lrrrrrr', ' & & & \\multicolumn{3}{c}{$P$ value} & \\\\\n\\cmidrule(lr){4-6}\nLost sensors & Value & $99.44\\%$ interval & $t$ test & Signed rank & Sign flip & Better', rows, 'The first six values are ratios (below one: UPT is better). The last three are differences in nats (positive: the weighted average of UPT and TabPFN-3.5 is better than TabPFN-3.5 alone). All tests are two-sided, use the $49$ groups of network and period ($n=49$) and are not adjusted; the level for nine comparisons is $0.05/9=0.0056$. The $t$ test belongs to the protocol. The signed-rank test and the sign-flip test do not assume a normal distribution and were added after the scoring. The last column counts the groups in which UPT or the combination is better.', 'footnotesize')
     for m, lab in (('upt', 'UPT'), ('plain', 'the matched transformer')):
         rows = [' & '.join([t, *(ci(PN[f'crps {m}|{n}|{e}']) for e in E)]) for n, t in NET] + ['\\midrule', ' & '.join(['Mean', *(ci(S[f'crps {m}|tabpfn35|{e}']) for e in E)])]
         V[f'table_net_{m}'] = table(f'tab:s-net-{m}', f'CRPS of {lab} relative to TabPFN-3.5.', 'lrrr', 'Network & No sensor lost & Three lost & Six lost', rows, 'Ratios with $95\\%$ intervals. Values below one mean a better forecast than that of TabPFN-3.5.')

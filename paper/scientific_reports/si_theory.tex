@@ -1,4 +1,4 @@
-% Supplementary Notes 1-6: definitions, theorems and proofs.
+% Sections 1 to 6 of the Supplementary Note: definitions, theorems and proofs.
 \section{Notation}\label{sn:notation}
 
 A window supplies $n$ calibration rows, each with the readings of $P$ sensors and the target value. At a new instant the readings are $X=(X_1,\dots,X_P)$ and the target is $Y$. Their joint density, given the window, is $p(y,x)$. The set $S\subseteq\{1,\dots,P\}$ holds the sensors that still work, and $X_S$ holds their readings. A \emph{predictor} is a family of $2^P$ conditional densities $q_S(y\mid x_S)$, one for every $S$. All logarithms are natural, and all expectations are taken under $p$ unless a subscript says otherwise. The law $p$ is the same for every $S$: a failure is assumed to carry no information about the readings and the target, as for sensors that fail independently of what they measure.
@@ -47,7 +47,7 @@ The right-hand side depends only on the law of the readings and the target. It i
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1, an identity.} Let $f_S(y,x_S)=\log q_S(y\mid x_S)-\log p(y\mid x_S)$ be the error of the network in log density at the pattern $S$. In the combination $f_{Tjk}-f_{Tj}-f_{Tk}+f_{T}$ every expert appears once with a plus sign and once with a minus sign, so all experts cancel. What remains is
+\emph{Step 1, an identity.} Let $f_S(y,x_S)=\log q_S(y\mid x_S)-\log p(y\mid x_S)$ be the error of the network in log density at the pattern $S$. In the combination $f_{Tjk}-f_{Tj}-f_{Tk}+f_{T}$ every expert appears as often with a plus sign as with a minus sign, so all experts cancel. What remains is
 \begin{equation}
 f_{Tjk}-f_{Tj}-f_{Tk}+f_{T}=g(x)-\ell(y,x) ,
 \label{eq:s-cancel}
@@ -125,7 +125,7 @@ R_S=R_T+I_{S\to T}-I^{y}_{S\to T}\ \le\ R_T+I_{S\to T} ,
 \end{theorem}
 
 \begin{proof}
-Apply the chain rule of the Kullback--Leibler divergence to the pair $(Y,X_{T\setminus S})$ given $X_S$, in both orders. Predicting the lost readings first and the target second gives $I_{S\to T}+R_T$. Predicting the target first gives $R_S+I^{y}_{S\to T}$. Both sums equal the divergence of the pair, which proves equation~\eqref{eq:s-identity}, and $I^{y}_{S\to T}\ge0$ gives the inequality. For equation~\eqref{eq:s-max}, the chain rule for $(X_S,Y,X_{S^c})$ is
+Apply the chain rule of the Kullback--Leibler divergence to the pair $(Y,X_{T\setminus S})$ given $X_S$, in both orders. Predicting the lost readings first and the target second gives $I_{S\to T}+R_T$. Predicting the target first gives $R_S+I^{y}_{S\to T}$. Both sums equal the divergence of the pair, which proves the identity in equation~\eqref{eq:s-identity} when $I^{y}_{S\to T}$ is finite. The inequality holds in every case, because $I^{y}_{S\to T}\ge0$. For equation~\eqref{eq:s-max}, the chain rule for $(X_S,Y,X_{S^c})$ is
 \begin{equation}
 J(Q)=\mathrm{KL}\!\left(p(x_S)\,\|\,Q(x_S)\right)+R_S+I^{y}_{S\to\{1,\dots,P\}} ,
 \label{eq:s-chain}
@@ -360,12 +360,35 @@ Integrating $Q$ over the lost readings gives $Q(y,x_S)=\sum_c\omega_cQ_c(x_S)Q_c
 
 The gate $\pi_c$ is the posterior probability of world $c$ given the readings that survive. A pool with this gate is again one density, so Theorem~\ref{thm:s-one} applies to it, and Theorem~\ref{thm:s-few} applies when the readings of every world are independent given its hidden factors. A pool whose gate is a free output of a network is in general not the conditional of any joint density, and Theorem~\ref{thm:s-one} does not apply to it. The same theorem covers an ensemble: the equal-weight pool of the densities that several trained networks write is one density, and its excess loss at every pattern is at most the joint excess loss of its best member plus the logarithm of the number of members.
 
-\paragraph{How many worlds are enough.} Let $\mathcal{G}$ be a family of Gaussian worlds whose means lie in a bounded set and whose covariance matrices have eigenvalues between two positive constants. If $p$ is any mixture over $\mathcal{G}$, finite or continuous, the approximation theorem of Li and Barron\cite{li1999mixture} gives, for every $C$, a mixture $Q$ of $C$ worlds with
+\paragraph{How many worlds are enough.} When the truth is itself a mixture of Gaussian worlds, finite or continuous, the error of the best pool falls at least as fast as one over the number of its worlds.
+
+\begin{proposition}[The error falls as one over the number of worlds]\label{prop:s-rate}
+Let $\mathcal{G}$ be the family of all Gaussian worlds whose means lie in a given ball and whose covariance matrices have eigenvalues between two positive constants. There is a number $\kappa$, which depends only on $\mathcal{G}$, such that for every mixture $p$ over $\mathcal{G}$ and every $C\ge1$ there is a pool $Q$ of at most $C$ worlds of $\mathcal{G}$ with
 \begin{equation}
-\max_SR_S(Q)\ \le\ J(Q)\ \le\ \frac{\kappa_p}{C} ,
+\max_SR_S(Q)\ \le\ J(Q)\ \le\ \frac{\kappa}{C} .
 \label{eq:s-rate}
 \end{equation}
-where the constant $\kappa_p$ depends on $p$ and $\mathcal{G}$ but not on $C$ or on the pattern. The first inequality is equation~\eqref{eq:s-max}. One set of worlds is therefore enough for all patterns at once. The next result drops the condition that $p$ is a mixture.
+\end{proposition}
+
+\begin{proof}
+Write $z=(y,x)$, let $b$ be the largest allowed eigenvalue, and let $\epsilon=1/(12b)$. The logarithm of a world of $\mathcal{G}$ is a quadratic function of $z$ whose coefficients depend continuously on the mean and the covariance matrix, and these lie in a compact set. The family can therefore be cut into finitely many cells, $m$ in number, such that the logarithms of any two worlds of the same cell differ by at most $\epsilon(1+|z|^2)$. The number
+\begin{equation}
+\kappa_1=\sup_{g\in\mathcal{G}}\int g(z)\,e^{3\epsilon(1+|z|^2)}\,dz
+\label{eq:s-rate-k}
+\end{equation}
+is finite, because $3\epsilon<1/(2b)$.
+
+\emph{One cell.} Let $p_k$ be a mixture of worlds of one cell. Draw $n$ worlds independently from this mixture, and let $Q_k$ be their equal-weight pool. For fixed $z$, the ratio $U=Q_k(z)/p_k(z)$ is an average of $n$ independent variables with mean one, and each of them lies between $e^{-\epsilon(1+|z|^2)}$ and $e^{\epsilon(1+|z|^2)}$. Since $-\log U\le\frac1U-1=(1-U)+\frac{(1-U)^2}{U}$, the expectation over the draws satisfies
+\begin{equation}
+\mathbb{E}[-\log U]\ \le\ e^{\epsilon(1+|z|^2)}\,\mathbb{E}\bigl[(1-U)^2\bigr]\ \le\ \frac{e^{3\epsilon(1+|z|^2)}}{n} .
+\label{eq:s-rate-u}
+\end{equation}
+Integration over $p_k$ shows that the expected divergence $\mathrm{KL}(p_k\,\|\,Q_k)$ is at most $\kappa_1/n$, so at least one draw reaches this value.
+
+\emph{All cells.} Every mixture over $\mathcal{G}$ is a weighted average of mixtures $p_k$ within the cells. For $C\ge m$, take $n=\lfloor C/m\rfloor$ worlds per cell and give the pools $Q_k$ the weights of the cells. The divergence is convex in both arguments together, so $J(Q)\le\kappa_1/n\le2m\kappa_1/C$. For $C<m$, a single world is enough: with $\kappa_2$ the largest divergence between two worlds of $\mathcal{G}$, convexity gives $J(Q)\le\kappa_2\le m\kappa_2/C$. The claim holds with $\kappa=m\max\{2\kappa_1,\kappa_2\}$. The first inequality in equation~\eqref{eq:s-rate} is equation~\eqref{eq:s-max}.
+\end{proof}
+
+One pool therefore serves all patterns at once, and the constant depends neither on $p$ nor on the pattern. The rate itself is known for mixtures whose components have bounded density ratios\cite{li1999mixture}. Gaussian worlds do not have this property, which is why the proof works cell by cell. The next result drops the condition that $p$ is a mixture.
 
 \begin{theorem}[Pools have no floor]\label{thm:s-universal}
 Let the law $p$ of the target and the readings have finite variance and finite entropy. For every $\epsilon>0$ there is a pool $Q$ of finitely many Gaussian worlds with
