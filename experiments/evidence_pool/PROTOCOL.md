@@ -176,6 +176,10 @@ on a graphics card of Modal (`modal_run.py`). The final networks are the first c
 the moment the scoring starts; the other sets are discarded without being scored, and the choice is not changed afterwards.
 `steps.sh` replaces `cpu_after.sh`; the steps are the same.
 
+Added on 25 December 2026, 12:47 (IST), before any test window was scored: the six commands of `colab/remote_final.py` were started
+from the beginning on one H100 graphics card of Modal at 12:43 (IST) (`modal_run.py`). The card was chosen by the time per training
+step (`colab/bench.py`), not by any score. The scoring and the ablations follow on the same card without a further decision.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,
