@@ -10,7 +10,7 @@ from pathlib import Path
 FILE = Path('results/weights.json')
 ROLE = {'f_joint': 'first test, UPT-G', 'f_plain': 'first test, matched transformer; second test, matched transformer and reader of UPT', 'g_joint': 'second test, writer of UPT',
         'h_joint': 'second test, writer that never saw a failure', 'h_plain': 'second test, reader and matched transformer that never saw a failure',
-        'l_joint': 'development, writer n_any after further training in the order of time', 'l_plain': 'development, matched transformer a_plain after further training in the order of time'}
+        'l_joint': 'development, writer n_any after further training in the order of time', 'l_plain': 'development, matched transformer a_plain after further training in the order of time', 'b_plain': 'development, matched transformer with eight blocks'}
 KEEP = ('seed', 'steps', 'drop', 'lam', 'dev', 'cell', 'lr', 'batch', 'data_seed', 'later', 'start')
 
 

@@ -457,6 +457,12 @@ The following was added after the design had been fixed. It is not part of the p
    otherwise unchanged settings. The targets of the development windows stay excluded. No other setting is tried. Windows, failures and
    score are those of item 9. Compared are UPT and its two parts with the matched transformer after the same further training, every system with
    itself before that training, and the coverage of the central 90% intervals. The result will be reported in the paper whatever it shows.
+11. One larger matched transformer (network b_plain of `colab/remote_final.py`). **Written at 00:14 on 26 December, before this training had
+   started.** UPT consists of two networks and has been compared with the average of two matched transformers, but not with a single one of the
+   same size. The matched transformer is therefore trained with eight instead of four blocks (1.67 million weights; UPT has 1.81 million) for
+   3,000 steps with the settings of a_plain, without the targets of the development windows. No other size or setting is tried. It is scored on
+   the 550 development windows with sensors lost at random. Compared are its free answers, those of a_plain, and UPT (n_any and a_plain), as
+   ratios of the CRPS over the 92 groups. The result will be reported in the paper whatever it shows.
 
 Correction to "Tried and not used" above: the critic trained with the log loss of the target lowers the CRPS by up to 0.4%, not 0.3%. The
 imagined rows in that comparison were still drawn independently of each other (item 5 of the same list came later).
