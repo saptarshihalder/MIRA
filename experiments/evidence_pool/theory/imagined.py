@@ -39,24 +39,30 @@ def draw(q, x, m, k, g):
 
 
 @torch.no_grad()
-def excess(reader, q, w, n=4000, k=64, seed=5):
-    """Excess loss and its bound on all patterns, on one common sample (the sample of patterns.py)."""
+def excess(reader, q, w, n=2000, k=512, seed=5):
+    """Excess loss and its bound on all patterns, on one common sample. The logarithm of a mean over k imagined rows is too small on
+    average; half of the relative variance of the mean is added to it (second-order correction, as in patterns.py)."""
     x, y = sample(w, n, torch.Generator().manual_seed(seed)); g = torch.Generator().manual_seed(8); one = torch.ones(n, P); pats = torch.tensor(list(itertools.product((0., 1.), repeat=P))); r, b, se = [], [], []
     lx = predictive(w, x[None], one[None])[3][0] - predictive(q, x[None], one[None])[3][0]
     for m in pats:
-        mm = m.expand(n, P); lw, mn, v, lz = predictive(w, x[None], mm[None]); t = mix_logpdf(lw[0], mn[0], v[0], y); X = draw(q, x, m, 1 if m.all() else k, g); l, mean, var = reader(X.reshape(-1, P)); j = X.shape[1]
-        s = torch.logsumexp(mix_logpdf(l, mean, var, y[:, None].expand(n, j).reshape(-1)).reshape(n, j), 1) - math.log(j)
+        mm = m.expand(n, P); lw, mn, v, lz = predictive(w, x[None], mm[None]); t = mix_logpdf(lw[0], mn[0], v[0], y); s = []
+        for i in torch.arange(n).split(250):
+            X = draw(q, x[i], m, 1 if m.all() else k, g); l, mean, var = reader(X.reshape(-1, P)); j = X.shape[1]; e = mix_logpdf(l, mean, var, y[i][:, None].expand(len(i), j).reshape(-1)).reshape(len(i), j)
+            c = torch.logsumexp(e, 1) - math.log(j); s.append(c + (torch.exp(e - c[:, None]) - 1).square().mean(1) / max(1, j - 1) / 2)
+        s = torch.cat(s)
         r.append((t - s).mean().item()); se.append((t - s).std().item() / math.sqrt(n)); b.append((lx - (lz[0] - predictive(q, x[None], mm[None])[3][0])).mean().item())
     full = r[-1]; return pats.sum(1).tolist(), r, [full + t for t in b], dict(full=full, readings=lx.mean().item(), J=full + lx.mean().item(), se=max(se))
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--steps', type=int, default=6000); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--out', default=None); ap.add_argument('--samples', type=int, default=64); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--steps', type=int, default=6000); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--out', default=None); ap.add_argument('--samples', type=int, default=512); ap.add_argument('--save', default=''); a = ap.parse_args()
     torch.set_num_threads(1); torch.manual_seed(a.seed); w = law(); R, D = Reader(seed=a.seed), Joint(seed=a.seed); o1, o2 = torch.optim.Adam(R.parameters(), lr=1e-3), torch.optim.Adam(D.parameters(), lr=1e-2)
     s1, s2 = (torch.optim.lr_scheduler.CosineAnnealingLR(o, a.steps, 1e-5) for o in (o1, o2)); B = 512
     for s in range(a.steps):
         x, y = sample(w, B); loss = -mix_logpdf(*R(x), y).mean(); o1.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(R.parameters(), 5.); o1.step(); s1.step()
         loss = -D(x, torch.ones(B, P))[3].mean(); o2.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(D.parameters(), 5.); o2.step(); s2.step()
+    if a.save:
+        torch.save(dict(reader=R.state_dict(), density=D.state_dict()), a.save)
     n, r, b, d = excess(R, D.worlds(), w, k=a.samples); by = lambda v: {int(k): round(sum(t for t, u in zip(v, n) if u == k) / sum(u == k for u in n), 4) for k in range(P + 1)}
     print('seed', a.seed, 'all sensors %.4f, readings %.4f, J %.4f' % (d['full'], d['readings'], d['J']), '| largest excess loss %.4f' % max(r), '| largest excess minus bound %.4f' % max(u - v for u, v in zip(r, b)), '\n by surviving sensors', by(r), '\n bound', by(b))
     if a.out:
