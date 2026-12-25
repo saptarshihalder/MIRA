@@ -1,4 +1,4 @@
-"""Figure 4: seven sensor networks, 2026 test windows. CRPS relative to TabPFN-3.5 (0 and 6 sensors lost) and what UPT adds to it."""
+"""Supplementary Figure S1: seven sensor networks of the first test, 2026 test windows. CRPS relative to TabPFN-3.5 (0 and 6 sensors lost) and what UPT-G adds to it."""
 import json, sys
 import numpy as np
 from style import *
@@ -27,12 +27,12 @@ for e, fill, o in ((0, True, -.17), (6, False, .17)):
     for i, (n, _) in enumerate(NET):
         row(ax, pn[f'bin upt+tabpfn35|{n}|{e}'], y[i] + o, JOINT, False, ('gain', 'lo', 'hi'), fill)
     row(ax, sec[f'bin upt+tabpfn35|tabpfn35|{e}'], y[7] + 1.5 * o, JOINT, True, ('gain', 'lo', 'hi'), fill)
-ax.axvline(0, color=TAB, lw=1.4, zorder=2); ax.set_title('UPT added to TabPFN-3.5', pad=4); ax.set_xlabel('gain in log loss (nats)')
+ax.axvline(0, color=TAB, lw=1.4, zorder=2); ax.set_title('UPT-G added to TabPFN-3.5', pad=4); ax.set_xlabel('gain in log loss (nats)')
 for ax in axs:
     ax.set_ylim(8.4, -.6); ax.set_yticks(y); ax.set_yticklabels([]); ax.tick_params(axis='y', length=0); ax.grid(True, axis='x', color=GRID, lw=.5, zorder=0); ax.set_axisbelow(True); ax.spines['left'].set_visible(False); ax.axhline(6.85, color='#c9c9c9', lw=.6)
 axs[0].set_yticklabels([t for _, t in NET] + ['Mean'], fontsize=6.5, color=INK)
 h = [plt.Line2D([], [], color=c, marker='o', ms=4.2, mec='white', lw=1.1) for c in (JOINT, FREE)] + [plt.Line2D([], [], color=TAB, lw=1.4)]
-fig.legend(h, ['UPT', 'matched transformer', 'TabPFN-3.5'], loc='upper left', bbox_to_anchor=(.2, .985), ncol=3, fontsize=6.3, handlelength=1.6, columnspacing=1.2, borderaxespad=0)
+fig.legend(h, ['UPT-G', 'matched transformer', 'TabPFN-3.5'], loc='upper left', bbox_to_anchor=(.2, .985), ncol=3, fontsize=6.3, handlelength=1.6, columnspacing=1.2, borderaxespad=0)
 h = [plt.Line2D([], [], color=JOINT, marker='o', ms=4.2, mfc=JOINT if f else 'white', mec='white' if f else JOINT, mew=.7 if f else 1.1, lw=1.1) for f in (True, False)]
 fig.legend(h, ['all work', 'six lost'], loc='upper right', bbox_to_anchor=(.985, .985), ncol=2, fontsize=6.3, handlelength=1.6, columnspacing=1.2, borderaxespad=0)
 for ax, l in zip(axs, 'abc'):

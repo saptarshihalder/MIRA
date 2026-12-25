@@ -1,4 +1,4 @@
-% Sections 1 to 6 of the Supplementary Note: definitions, theorems and proofs.
+% Sections 1 to 7 of the Supplementary Note: definitions, theorems and proofs.
 \section{Notation}\label{sn:notation}
 
 A window supplies $n$ calibration rows, each with the readings of $P$ sensors and the target value. At a new instant the readings are $X=(X_1,\dots,X_P)$ and the target is $Y$. Their joint density, given the window, is $p(y,x)$. The set $S\subseteq\{1,\dots,P\}$ holds the sensors that still work, and $X_S$ holds their readings. A \emph{predictor} is a family of $2^P$ conditional densities $q_S(y\mid x_S)$, one for every $S$. All logarithms are natural, and all expectations are taken under $p$ unless a subscript says otherwise. The law $p$ is the same for every $S$: a failure is assumed to carry no information about the readings and the target, as for sensors that fail independently of what they measure.
@@ -302,6 +302,59 @@ Since $J(Q)=R_{\{1,\dots,P\}}+\mathrm{KL}(p(x)\,\|\,Q(x))$, this proves $J(Q)\le
 \paragraph{A formula for the state error.} Bayes' rule gives $\bar\nu(h)/\nu(h)=\mathbb{E}_Q[\,p(X)/Q(X)\mid h\,]$. A hidden state is thus too rare under $Q$ when the readings that it produces are more likely in truth than under $Q$. For Fig.~2a of the main text, $D$ was computed by Monte Carlo integration, either with this formula or with a direct integral over the regimes of the true law, whichever had the smaller variance.
 
 \paragraph{Numerical check.} The inequalities were checked in closed form on $24{,}000$ random pairs of Gaussian laws with two to eight sensors and one to three hidden factors, and by exact summation on about $12{,}000$ random pairs of discrete laws with two to four sensors and up to four hidden states. They held in every case. The largest ratio of $\mathrm{KL}(p(x)\,\|\,Q(x))$ to $\sum_jI_j+D$ was $1.000$, and the largest ratio of $\sum_jI_j+D$ to $(P+1)\,\mathrm{KL}(p(x)\,\|\,Q(x))$ was $0.989$. On the Gaussian pairs, the bound with the constant $1/\lambda$ was larger than $\sum_jI_j+D$ by a factor of about $9$ in the median and by a factor of more than $160$ in a quarter of the cases.
+
+\section{Theorem 4: imagined readings}\label{sn:imagine}
+
+Theorems~\ref{thm:s-one} and~\ref{thm:s-few} ask for a density of the target and the readings. This section shows that a density of the \emph{readings} is enough. It ties the answers of any predictor together, also of one that has never seen a failure.
+
+\begin{theorem}[Imagined readings]\label{thm:s-imagine}
+Let $r(y\mid x)$ be any conditional density of the target for complete readings $x$, and let $Q(x)$ be any density of the readings. For every set $S$ of working sensors, let
+\begin{equation}
+q_S(y\mid x_S)=\int r(y\mid x_S,u)\,Q(u\mid x_S)\,du ,
+\label{eq:s-imagine}
+\end{equation}
+where $u$ stands for the lost readings. Then the following holds.
+\begin{enumerate}[(a)]
+\item The $2^P$ answers are the conditionals of one joint density, $Q(x)\,r(y\mid x)$. When all sensors work, the answer is $r$ itself.
+\item For every true law and every $S$, with $T=\{1,\dots,P\}$,
+\begin{equation}
+R_S\ \le\ R_T(r)+I_{S\to T}\ \le\ R_T(r)+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr) .
+\label{eq:s-imagine-bound}
+\end{equation}
+\item Conversely, if answers $q_S$ are the conditionals of any joint density, then they satisfy equation~\eqref{eq:s-imagine} with $r=q_T$ and with the law of the readings under this density.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Under the density $Q(x)\,r(y\mid x)$, the lost readings have the law $Q(u\mid x_S)$ when $x_S$ is known, and the target has the law $r(y\mid x_S,u)$ when $u$ is known as well. Averaging the second over the first gives equation~\eqref{eq:s-imagine}. (b) The first inequality is equation~\eqref{eq:s-identity} for the density $Q(x)\,r(y\mid x)$. Its first term is the excess loss of $r$ with all sensors, and its second term depends on $Q(x)$ only. The second inequality is the chain rule for $(X_S,X_{T\setminus S})$. (c) Let $\tilde Q(y,x)$ be the joint density. Then $q_S(y\mid x_S)=\int\tilde Q(y\mid x_S,u)\,\tilde Q(u\mid x_S)\,du$, and $\tilde Q(y\mid x)=q_T(y\mid x)$.
+\end{proof}
+
+\paragraph{What the theorem says.} The predictor $r$ receives a complete row and is not told which of its readings are real. Part (a) says that this ignorance keeps its answers consistent, and part (c) says that every consistent set of answers arises in this way. If the predictor is told which readings are imagined, the function $r$ changes with $S$, and the answers are in general no longer the conditionals of one density. The bound separates two tasks. Its first term is the error of $r$ on real, complete rows. It does not depend on the failure. The second term is the error of $Q$ when it fills in the lost readings. It does not depend on $r$. A predictor can therefore be trained on complete rows alone, it can be frozen, and it can be of a kind that does not accept missing inputs.
+
+\paragraph{Rows that cannot occur.} An imagined row may be unlike all rows on which $r$ was trained, and the answer of $r$ to it may be useless. The theorem covers this case. Suppose that $Q(u\mid x_S)$ gives the probability $\alpha$ to such rows. The remaining answers keep the weight $1-\alpha$, so the useless ones cost at most $\log(1/(1-\alpha))$ nats, and this cost is part of $I_{S\to T}$.
+
+\paragraph{Averages of tied predictors.} Let $r_1$ and $r_2$ be two predictors, let $q^1_S$ and $q^2_S$ be their answers under the same density $Q(x)$, and let $0<\theta<1$. The average $\theta r_1+(1-\theta)r_2$ is again a predictor for complete rows, so
+\begin{equation}
+q_S(y\mid x_S)=\theta\,q^1_S(y\mid x_S)+(1-\theta)\,q^2_S(y\mid x_S)
+\label{eq:s-imagine-mix}
+\end{equation}
+is the answer of one joint density, with the same weights under every failure. UPT is the case $\theta=\tfrac12$. Its first predictor is $Q(y\mid x)$, the conditional of the written density itself, for which equation~\eqref{eq:s-imagine} gives the closed form $Q(y\mid x_S)$. Its second predictor is the reader. For every instant and every value of the target,
+\begin{equation}
+-\log q_S\ \le\ \min\bigl\{-\log q^1_S,\,-\log q^2_S\bigr\}+\log2 ,\qquad -\log q_S\ \le\ -\tfrac12\log q^1_S-\tfrac12\log q^2_S .
+\label{eq:s-imagine-net}
+\end{equation}
+The first inequality is a safety net: $R_S\le J(Q)+\log2$ holds for every pattern, whatever the reader does. The second shows that the average is never worse than the mean of its parts.
+
+\paragraph{A finite number of imagined rows.} The integral in equation~\eqref{eq:s-imagine} is replaced by the mean over $m$ rows. Let $F_u$ be the distribution function of $r(\cdot\mid x_S,u)$ and $F$ that of $q_S(\cdot\mid x_S)$, and let $\hat F$ be the mean of $F_{u_1},\dots,F_{u_m}$, where every $u_i$ has the law $Q(u\mid x_S)$. For every value $y$ of the target,
+\begin{equation}
+\mathbb{E}\,\mathrm{CRPS}(\hat F,y)=\mathrm{CRPS}(F,y)+\int\mathrm{Var}\bigl(\hat F(z)\bigr)\,dz ,
+\label{eq:s-imagine-crps}
+\end{equation}
+because $\mathrm{CRPS}(F,y)=\int(F(z)-\mathbf{1}\{y\le z\})^2dz$ and $\mathbb{E}\hat F=F$. For independent rows the variance is $\mathrm{Var}(F_u(z))/m$. UPT draws the worlds of the $m$ rows from $m$ slices of equal probability, after sorting the worlds by their mean answers. Every single row then still has the law $Q(u\mid x_S)$, so equation~\eqref{eq:s-imagine-crps} still holds, and the variance of the mean is smaller. The log loss is also raised on average, by about half the relative variance of the mean density at $y$.
+
+\paragraph{Check with a known law.} For the law of Fig.~2 of the main text, a reader and a density of the readings were trained on complete rows only. The reader is the mask-aware network of the figure without its mask input. The density is a pool of eight Gaussian worlds. @@imagine_text@@
+
+\paragraph{Relation to earlier work.} That a prediction with missing inputs is an average of predictions over the missing inputs has long been known\cite{ahmad1993missing,tresp1994deficient}. If the predictor and the law of the inputs are both exact, the average is the best possible prediction\cite{josse2024consistency}, and it has been used with networks and with deep latent variable models\cite{smieja2018missing,ipsen2022missing}. Single imputations can also be optimal, but only with a predictor that is trained for them\cite{lemorvan2021imputation}. New here are the bound for all patterns when neither the predictor nor the density is exact, the converse in part (c), the average in equation~\eqref{eq:s-imagine-mix}, and a network that writes the density of the readings from one short table.
 
 \section{Target predictions alone}\label{sn:target}
 

@@ -1,5 +1,7 @@
-% Sections 7 and 8 of the Supplementary Note: conditioning and network.
-\section{Conditioning a world on the surviving readings}\label{sn:conditioning}
+% Sections 8 and 9 of the Supplementary Note: conditioning and network.
+\section{Conditioning the written density on the surviving readings}\label{sn:conditioning}
+
+This paper uses two versions of UPT. The version of the first test, called UPT-G here, writes Gaussian worlds only: global, local, repeat and value worlds. The final version, called UPT, has mosaic states in place of the repeat worlds, and it has a reader. The first paragraphs of this section hold for the Gaussian worlds of both versions.
 
 \paragraph{Derivation.} Drop the index of the world. The readings of the working sensors follow $x_S=\mu_S+A_Sf+\Psi_S^{1/2}\eta$, where $A_S$ stacks the loadings $a_j^\top$ of the working sensors, $\Psi_S$ is the diagonal matrix of their variances $\psi_j$, and $f\sim N(0,I_R)$. By Bayes' rule for Gaussian densities, the posterior of $f$ given $x_S$ is Gaussian with precision matrix and mean
 \begin{equation}
@@ -32,15 +34,36 @@ One factorization therefore serves all three sizes. The network writes a share f
 
 \paragraph{Two scales of target noise.} In size $\kappa$, the target noise has variance $\kappa^2s^2$ with probability $1-\epsilon$ and $\kappa^2s^2+\tau^2$ with probability $\epsilon$. The scale is independent of the readings, so it does not enter the evidence. A world in one size therefore adds two Gaussian components to the prediction, with weights $\pi(1-\epsilon)$ and $\pi\epsilon$.
 
+\paragraph{Mosaic states.} In a mosaic state every sensor repeats a remembered value on its own. There is one state per calibration row. Given state $i$, the readings and the target are independent, and the reading of sensor $p$ has the density
+\begin{equation}
+g_{ip}(x)=\sum_{k=1}^{n}A_{pik}\Bigl[\rho_{kp}\,U_{h_p}(x-x_{kp})+(1-\rho_{kp})\,N(x;x_{kp},v_{kp})\Bigr]+A_{pi0}\,N(x;0,3^2) .
+\label{eq:s-mosaic}
+\end{equation}
+Here $x_{kp}$ is the reading of sensor $p$ in calibration row $k$, and $A_{pik}$ is the probability that the sensor repeats this reading in state $i$, with $\sum_{k=0}^{n}A_{pik}=1$. A repetition is exact with probability $\rho_{kp}$ and close otherwise. $U_h$ is the uniform density on an interval of width $h$ around zero, and $h_p$ is the smallest step between two different calibration readings of the sensor, but at least $10^{-3}$ and at most $0.05$ calibration standard deviations. The last term lets the sensor take any other value. The target repeats calibration target $y_k$ with probability $A^{y}_{ik}$, with one of three Gaussian noises around it. The evidence of the state is a sum with one term per working sensor,
+\begin{equation}
+\log Q_i(x_S)=\sum_{p\in S}\log g_{ip}(x_p) ,
+\label{eq:s-mosaic-evidence}
+\end{equation}
+and the state is weighted by it like any other world.
+
+Two features matter. First, the sensors choose their rows separately. A repeat world can only show one complete calibration row. If one gauge has stayed at its value of row $5$ and another at its value of row $9$, no repeat world fits both, but a mosaic state does. Multiplied out, equation~\eqref{eq:s-mosaic} is a sum of $2n+1$ simple densities for each sensor, so the $n$ states together hold $n(2n+1)^P$ products of simple densities. For $n=48$ rows and $P=11$ sensors, this is about $3\times10^{23}$. For all queries of a window, the evidence needs one product of two matrices per sensor, of the sizes $48\times48$. Second, an exact repetition has a probability of its own. The density of a Gaussian world is bounded by its smallest standard deviation, whereas many instruments repeat values exactly. If a reading repeats a remembered value with probability $\pi$, every density below $C$ gives the reporting step of width $h$ a probability of at most $hC$. By the data processing inequality, its excess loss in this reading is then at least
+\begin{equation}
+\pi\log\frac{\pi}{hC}+(1-\pi)\log(1-\pi) .
+\label{eq:s-mosaic-cost}
+\end{equation}
+The uniform cell of width $h_p$ avoids this loss without an unbounded density.
+
+The states are part of the hidden state of the density, so Theorems~\ref{thm:s-one}, \ref{thm:s-few} and~\ref{thm:s-imagine} hold for the whole pool. Readings are drawn from a mosaic state by drawing a row for every sensor. In numerical tests, the weights of the states added up to one within $4\times10^{-7}$, the prediction after the loss of a sensor agreed with a numerical integration over its reading to $10^{-7}$, and the distribution of the drawn readings agreed with equation~\eqref{eq:s-mosaic}.
+
 \paragraph{Broad share.} The prediction gives $0.35\%$, $0.10\%$ and $0.05\%$ of its mass to Gaussian densities centred at the calibration mean with $3$, $30$ and $300$ calibration standard deviations. Let $B(y)$ be this broad density with total share $\beta=0.005$. The density $(1-\beta)Q(y,x)+B(y)\,Q(x)$ is a joint density, its readings have the law $Q(x)$, and its conditionals are $(1-\beta)Q(y\mid x_S)+B(y)$ for every $S$. The broad share therefore does not disturb the consistency of the answers.
 
-\paragraph{Reporting steps.} An instrument reports $y$ when the quantity lies in an interval around $y$, the reporting step. The probability of a step under a Gaussian component is a difference of two values of the normal distribution function. Grouping values into steps is a processing of the data, and an excess loss cannot grow when both densities are processed in the same way. The excess loss at the reporting steps under any failure pattern is therefore at most the excess loss $R_S$ of the density, and the bounds of Theorems~\ref{thm:s-one} and~\ref{thm:s-few} cover it.
+\paragraph{Reporting steps.} An instrument reports $y$ when the quantity lies in an interval around $y$, the reporting step. The probability of a step under a Gaussian component is a difference of two values of the normal distribution function. Grouping values into steps is a processing of the data, and an excess loss cannot grow when both densities are processed in the same way. The excess loss at the reporting steps under any failure pattern is therefore at most the excess loss $R_S$ of the density, and the bounds of Theorems~\ref{thm:s-one}, \ref{thm:s-few} and~\ref{thm:s-imagine} cover it.
 
 \paragraph{Tests.} The formulas were compared with direct conditioning of the full covariance matrices for random worlds and random failure patterns. The largest relative error of the means, variances and evidences was below $2\times10^{-12}$. In a second test, the prediction after the removal of a sensor was compared with a numerical integration of the joint density over the reading of that sensor. The two agree to all printed digits, and the ratio of the evidences was $1+5\times10^{-12}$. The networks are trained and used in single precision. @@single_text@@
 
 \section{Details of the network}\label{sn:network}
 
-\paragraph{Closed-form model.} The calibration table is incomplete. A joint Gaussian density of the target and the readings is fitted to it with eight steps of expectation--maximization\cite{dempster1977em,little2019statistical}. The covariance of the readings that remains after the target is accounted for is then split into two shared factors and independent noise by iterated principal factor analysis\cite{anderson1956statistical}. The result is one world with loadings on the target and on two further factors. It provides the features of the cells and the starting point of the global and value worlds, and it is also the classical Gaussian model of the comparisons.
+\paragraph{Closed-form model.} The calibration table is incomplete. A joint Gaussian density of the target and the readings is fitted to it with eight steps of expectation--maximization\cite{dempster1977em,little2019statistical}. The covariance of the readings that remains after the target is accounted for is then split into two shared factors and independent noise by iterated principal factor analysis\cite{anderson1956statistical}. The result is one world with loadings on the target and on two further factors. It provides the features of the cells and the starting point of the global and value worlds, and it is also the classical Gaussian model of the comparisons. All networks of this paper, the writers and the readers, use it in the same way.
 
 \paragraph{Features of a cell.} The token of cell $(i,j)$ is computed from six numbers: the standardized reading (zero if missing); an indicator of presence; the value that the closed-form model reconstructs for the cell from the target value and the readings of the row; the standardized difference between the two, clipped at six standard deviations; the logarithm of the distance to the nearest reading of the same sensor in another row; and the logarithm of the scatter of the sensor among the rows that are closest to row $i$. The token of a target cell uses the target value, its prediction from the readings of the row, their standardized difference, the logarithm of the predicted standard deviation, and the same two logarithms for the target. Four further numbers describe each column, such as its correlation with the target under the closed-form model and the share of present cells.
 
@@ -49,7 +72,7 @@ One factorization therefore serves all three sizes. The network writes a share f
 \paragraph{Worlds.} Supplementary Table~\ref{tab:s-worlds} lists what each kind of world starts from. Five factors are common to all worlds: the target, the two factors of the closed-form model and two factors whose loadings the network writes freely. In the value worlds the first of them is switched off, because the target is given. The network multiplies noise variances and the loadings of the closed-form model by bounded positive factors, so these cannot leave a fixed range around their starting points. The shifts of the means, the loadings of the two free factors and the logarithms of all shares are not bounded. Missing cells of a row are filled in with the closed-form model and receive a larger variance. The smallest standard deviations are $10^{-2}$ for the readings and $10^{-3}$ for the target, in units of the calibration standard deviation.
 
 \begin{table}[ht]
-\caption{\label{tab:s-worlds}The four kinds of worlds.}
+\caption{\label{tab:s-worlds}The kinds of worlds.}
 \centering\small
 \begin{tabular}{@{}lllp{0.5\textwidth}l@{}}
 \toprule
@@ -57,14 +80,15 @@ Kind & Number & Factors & Starting point & Share \\
 \midrule
 Global & 2 & 5 & closed-form model & 0.43 \\
 Local & 48 & 8 & readings and target of row $i$; noise limited by the scatter of nearby rows & 0.30 \\
-Repeat & 48 & 5 & readings and target of row $i$; small noise & 0.13 \\
 Value & 48 & 5 & target of row $i$; readings from the closed-form model given that value & 0.13 \\
+Mosaic (UPT) & 48 & -- & every sensor repeats its reading of row $i$ or of a similar row & 0.13 \\
+Repeat (UPT-G) & 48 & 5 & readings and target of row $i$; small noise & 0.13 \\
 \bottomrule
 \end{tabular}
 
 \smallskip
 \begin{minipage}{\linewidth}\footnotesize
-Share is the total weight of the kind at the start of training. All sizes start with shares of $0.6$, $0.3$ and $0.1$.
+Share is the total weight of the kind at the start of training. UPT has mosaic states and no repeat worlds, UPT-G has repeat worlds and no mosaic states. The sizes of the Gaussian worlds start with shares of $0.6$, $0.3$ and $0.1$. Mosaic states have one size.
 \end{minipage}
 \end{table}
 
@@ -75,10 +99,19 @@ Share is the total weight of the kind at the start of training. All sizes start 
 \end{equation}
 where the number $\rho_i>0$ and the vectors $u_i$ and $v_k$ are functions of the row tokens. The three rows with the largest weights are selected. If row $k$ is one of them, the local world of row $i$ receives a factor with the loadings $\sqrt{\alpha_{ik}}\,t_{ik}\,(z_k-z_i)$, where $t_{ik}>0$ is written by the network. Along this factor the state moves on the straight line through two states that were observed. This describes curved and branching relations between sensors, for example the rising and falling limbs of a flood, which a small number of common factors cannot express. In each coordinate, the noise variance of the local world starts from the smooth minimum of two values, the noise variance of the closed-form model and one tenth of the scatter $\sum_k\alpha_{ik}(z_k-z_i)^2$ of the nearby rows.
 
+\paragraph{How the mosaic states are written.} Let $t_{ip}$ be the final token of the cell of row $i$ and sensor $p$. For $k\ne i$, the probability $A_{pik}$ in equation~\eqref{eq:s-mosaic} is a softmax of
+\begin{equation}
+\frac{(M_qt_{ip})^\top(M_kt_{kp})}{\sqrt{32}}-\tfrac12\,\gamma_i\,d_{ik}^2-1 ,
+\label{eq:s-mosaic-score}
+\end{equation}
+where $M_q$ and $M_k$ are trained matrices with $32$ rows, $d_{ik}^2$ is the distance of the rows from equation~\eqref{eq:s-path}, and $\gamma_i>0$ is written by the network. The scores of the row itself ($k=i$) and of the broad part ($k=0$) are written directly and start at $1.5$ and $-2.5$. Missing cells are left out. The share $\rho_{kp}$ of exact repetitions starts close to the share of calibration readings of the sensor that occur more than once in the window. The standard deviation of a near repetition starts at half the noise of the closed-form model. The probabilities $A^{y}_{ik}$ are written in the same way from the target cells, and the target has one of three noises around the repeated value. The first is fixed at $10^{-3}$ calibration standard deviations, and the other two start from the noise of the local worlds and of the closed-form model.
+
 \paragraph{Symmetry.} The blocks treat rows and columns as sets, and the features do not contain the position of a row or the identity of a sensor. Permuting the calibration rows or the sensors permutes the worlds or their coordinates and leaves the density unchanged.
 
 \paragraph{Matched transformer.} The query rows are added to the table as further rows. They attend to the calibration rows but not to each other, so every query is answered independently. The target cell of a query contains the closed-form prediction and its standard deviation, and the mean and the scatter of the target over the calibration rows that are nearest to the query. The distances to the calibration rows use the closed-form prediction in place of the unknown target value. The final token of this cell is mapped to eight Gaussian components around the closed-form prediction and, by an attention layer, to the weights of the calibration rows. Each calibration row offers its target value with a small and with a large noise. The broad share is the same as in UPT.
 
-\paragraph{Variants of the design.} Table~2 of the main text compares the full design with four networks that were trained in the same way, for $3{,}000$ steps with one seed and without the target sensors of the development windows. In the first, $\lambda_x=0$, so the loss does not contain the likelihood of the readings. In the second, only the two global worlds are left, in their three sizes. In the third, the density has a single world in one size. Its only hidden factor is the target, up to a noise of $10^{-3}$ calibration standard deviations. The readings are then independent of each other once this factor is known, so every sensor casts one Gaussian vote about it, as in Theorem~\ref{thm:s-floor}. The second scale of the target noise and the broad share are added to the result, as in the full design. The transformer that reads the calibration table has the same size in all of these. The third one does not receive the scatter among similar rows, which only the paths of the local worlds need. The fourth network is the matched transformer.
+\paragraph{The reader.} The reader is a matched transformer. In UPT, it receives rows in which every lost or missing reading has been filled in with a sample from the written density, together with an indicator that says that all readings are present. A sample is drawn in two steps: a world or mosaic state is drawn from the weights after conditioning on the surviving readings, and the readings are then drawn from this world. The $16$ draws of a query are spread evenly over the worlds, as described in Section~\ref{sn:imagine}. Every reading of the row, real or imagined, that lies within half a step $h_p$ of a calibration value of its sensor is set to this value. The reader's $16$ answers are averaged. The answer of UPT is the average of this mean and the prediction of the written density, each with weight one half.
 
-\paragraph{Training.} The moving averages of the optimizer have the decay rates $0.9$ and $0.98$, and the weight decay acts on the weight matrices only. Windows are drawn in sets that contain $600$ windows from each of the seven networks. A set is used three times in random order and then replaced, and it has $36$ calibration rows with probability $0.25$. The CRPS in the loss is computed from the $24$ Gaussian densities with the largest weights. The three terms of the loss are capped at $50$, $10$ and $20$ for every query, before the last one is multiplied by $\lambda_x$, so that single extreme values cannot dominate a step. Readings of queries are clipped at $20$ calibration standard deviations, in training and in all tests of UPT and the matched transformer.
+\paragraph{Variants of UPT-G.} Supplementary Table~\ref{tab:ablation} compares UPT-G with four networks that were trained in the same way, for $3{,}000$ steps with one seed and without the target sensors of the development windows. In the first, $\lambda_x=0$, so the loss does not contain the likelihood of the readings. In the second, only the two global worlds are left, in their three sizes. In the third, the density has a single world in one size. Its only hidden factor is the target, up to a noise of $10^{-3}$ calibration standard deviations. The readings are then independent of each other once this factor is known, so every sensor casts one Gaussian vote about it, as in Theorem~\ref{thm:s-floor}. The second scale of the target noise and the broad share are added to the result, as in UPT-G. The transformer that reads the calibration table has the same size in all of these. The third one does not receive the scatter among similar rows, which only the paths of the local worlds need. The fourth network is the matched transformer.
+
+\paragraph{Training.} All writers and readers were trained with the same settings. The moving averages of the optimizer have the decay rates $0.9$ and $0.98$, and the weight decay acts on the weight matrices only. Windows are drawn in sets that contain $600$ windows from each of the seven networks. A set is used three times in random order and then replaced, and it has $36$ calibration rows with probability $0.25$. The CRPS in the loss is computed from the $24$ Gaussian densities with the largest weights. The three terms of the loss are capped at $50$, $10$ and $20$ for every query, before the last one is multiplied by $\lambda_x$, so that single extreme values cannot dominate a step. Readings of queries are clipped at $20$ calibration standard deviations, in training and in all tests of UPT and the matched transformer.

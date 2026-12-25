@@ -1,4 +1,4 @@
-"""Figure 5: failures that training never showed, where the protection comes from, and the cost of failures forecast from the written density.
+"""Supplementary Figure S2: failures that training never showed, where the protection comes from, and the cost of failures forecast from the written density.
 
     python tools/fig_failures.py [folder with extra.json and complete_one.json]
 """
@@ -26,7 +26,7 @@ for m, c in (('plain', FREE), ('joint', JOINT)):
     ax.plot(k, C[f'{m}_one|bin'], color=c, lw=1.6, zorder=3, **dot)
 v = np.concatenate([C[f'{m}_{t}|bin'] for m in ('plain', 'joint') for t in ('one', 'any')]); ax.set_ylim(v.min() - .06 * np.ptp(v), v.max() + .1 * np.ptp(v)); ax.set_ylabel('log loss (nats)')
 h = [plt.Line2D([], [], color=c, lw=1.6, **dot) for c in (JOINT, FREE)] + [plt.Line2D([], [], color=INK2, lw=1.1, ls=DASH)]
-ax.legend(h, ['UPT', 'matched transformer', 'trained with up to eight lost'], loc='upper left', bbox_to_anchor=(.2, .985), **box)
+ax.legend(h, ['UPT-G', 'matched transformer', 'trained with up to eight lost'], loc='upper left', bbox_to_anchor=(.2, .985), **box)
 
 # (b) development windows: CRPS relative to the matched transformer, all networks trained with at most one lost sensor
 ax = axs[1]; lost_axis(ax); k = np.array(Q['lost']); g = lambda m, x: np.array([Q[f'{m}/plain|{i}']['crps'][x] for i in k])
@@ -34,9 +34,9 @@ ax.axhline(1, color=FREE, lw=1.6, zorder=2)
 for m, c, st in (('nolik', JOINT, dict(ls=DASH, lw=1.1, **ring)), ('upt', JOINT, dict(lw=1.6, **dot)), ('completed', FREE, dict(ls=DASH, lw=1.1, **ring))):
     ax.fill_between(k, g(m, 'lo'), g(m, 'hi'), color=c, alpha=.13, lw=0, zorder=1); ax.plot(k, g(m, 'ratio'), color=c, zorder=3, **st)
 ax.set_ylim(.72, 1.2); ax.set_yticks([.8, .9, 1, 1.1, 1.2]); ax.set_ylabel('CRPS relative to matched transformer')
-ax.text(1.9, 1.122, 'UPT without likelihood\nof the readings', fontsize=6.2, va='bottom'); ax.text(10.35, .988, 'matched\ntransformer', fontsize=6.2, ha='right', va='top')
+ax.text(1.9, 1.122, 'UPT-G without likelihood\nof the readings', fontsize=6.2, va='bottom'); ax.text(10.35, .988, 'matched\ntransformer', fontsize=6.2, ha='right', va='top')
 h = [plt.Line2D([], [], color=JOINT, lw=1.6, **dot), plt.Line2D([], [], color=FREE, lw=1.1, ls=DASH, **ring)]
-ax.legend(h, ['UPT', 'matched transformer\ncompleted by UPT'], loc='lower left', bbox_to_anchor=(.03, .03), **box)
+ax.legend(h, ['UPT-G', 'matched transformer\ncompleted by UPT-G'], loc='lower left', bbox_to_anchor=(.03, .03), **box)
 
 # (c) forecast against realized cost: all patterns of all windows in twelve equal groups
 ax = axs[2]; b = np.array(T['bins']); m = 1.08 * b.max(); lo = min(-.02, 1.15 * b.min())

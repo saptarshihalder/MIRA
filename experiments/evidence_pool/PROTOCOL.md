@@ -259,3 +259,121 @@ All nine are reported whatever they show.
 Secondary (95%, descriptive): the same scores for all other pairs of methods, RMSE, log density, coverage, results per network,
 the combination of the matched transformer with TabPFN-3.5. Further analyses as planned above: unseen failures (`--curve`),
 forecasts of failure cost for all 2,048 patterns (`atlas.py`, which replaces `forecast.py`), noise floors 3e-4 and 3e-3, time.
+
+# Second test, 25 December 2026, 19:07 (IST): a second design and later days
+
+## Why a second test
+
+The first test (above) gave a clear answer that UPT did not want: with 0, 3 and 6 lost sensors its CRPS was 4.5 to 5.1% higher than
+that of the matched transformer. The repetitions with other seeds and with longer training (entry of 14:21) showed in addition that
+its lead on failures that were not part of the training depends on the seed and shrinks with longer training. Both results stay in
+the paper as they are. This section describes what was changed because of them and how the changed design is tested once, on
+days that no part of the project has seen.
+
+## What was found on the development windows (networks usgs_ny, usgs_wa, dwd_p, aurn_pm25, before 10 September 2026)
+
+All ratios are CRPS ratios, averaged over 92 groups; the numbers in brackets are 95% intervals. No test window was used.
+
+1. *Where the loss comes from.* It comes from the rivers alone. There, 75 and 91% of the readings of a query repeat a value of the
+   same sensor in the calibration window exactly (pressure 33%, PM2.5 26%; `readings.py`). A pool of Gaussian worlds cannot express
+   this.
+2. *Mosaic states* (`mosaic.py`, `JointNet(mosaic=32, use_repeat=False)`) replace the 48 repeat worlds. In state i every sensor
+   shows, on its own, the value that it had in calibration row k with probability A[p, i, k], exactly or nearly. The written object
+   is still one density. The log density of the readings rises by 0.38 nats per reading, and the density alone (n_any, 3,000 steps)
+   reaches the matched transformer (a_plain, 3,000 steps) without failures and is better with failures: 0.982, 0.977, 0.967,
+   0.952, 0.950 with 0, 3, 6, 8, 10 lost sensors (every 4th window).
+3. *Imagined readings* (`complete.py`). The matched transformer answers complete rows, in which the density has filled in the lost
+   readings, and is not told which ones are real. The mean of its answers is again a set of conditionals of one joint density.
+   Half the density and half these answers, with constant weights, is the new UPT: 0.967, 0.968, 0.964, 0.955, 0.958 against one
+   matched transformer. Two matched transformers averaged, which have as many weights, reach 0.990, 0.991, 0.988, 0.978, 1.008
+   (o_plain with the seeds 1 and 2; every 16th window).
+4. *Tried and not used, because nothing was gained:* rounding of the imagined readings to reporting steps; a critic that weights the
+   imagined rows, trained with a ranking loss, with a regression on hidden features (as in joint-embedding predictive
+   architectures), with the log loss of the target, or with sums of these (at most 0.3%, as much as more imagined rows give); a
+   reader trained further on imagined rows (0.3%); a density trained without removed sensors (0.5% worse without failures, 2.6%
+   worse with 10 lost); two mosaic states per calibration row (0.1 to 0.7% worse); a three times larger weight of
+   the likelihood of the readings (1% worse without failures, 0.6% better with 10 lost); a teacher that sees all sensors (no gain
+   for the density; the matched transformer gains 1 to 2%).
+5. *Imagined rows drawn evenly.* The worlds of the 16 rows of a query are drawn from 16 slices of equal probability, ordered by their
+   mean answer. With 16 rows the error is then within 0.2% of that with 64 rows.
+
+## Final design and networks
+
+UPT = half the density of a writer, conditioned on the surviving readings, and half the mean answer of a reader to 16 imagined
+complete rows of the same writer. The weights are constant and equal, no other number is tuned.
+
+| name | command | seeds |
+|---|---|---|
+| g_joint_s1, s2, s3 (writers) | `train.py --model joint --split full --steps 10000`, mosaic=32, use_repeat=False, up to eight lost sensors in training | 1, 2, 3 |
+| f_plain_s1, s2, s3 (readers) | the matched transformers of the first test, unchanged | 1, 2, 3 |
+| h_joint, h_plain (writer and reader that never see a failure) | the same commands with `--drop none` | 1 |
+
+"Never see a failure" means that no sensor is removed in training. The records themselves have gaps: 1.5% of the readings of the
+training queries are missing, and 98% of the queries miss at most one.
+
+The exact commands are in `colab/remote_final.py` (`--only g_,h_`). The networks are trained on the source periods; the 48 test
+targets of every network are never training targets. No further network is trained, and none is replaced, except that a training
+run that stops with an error is started again with the same command.
+
+Before the new data are downloaded, the final networks are scored on a part of the development windows (results/second_dev). This
+only tests the scripts from end to end: the targets of these windows were training targets of the final networks in earlier months,
+and nothing is chosen from the outcome.
+
+## Data
+
+The seven networks of the first test and their 48 test targets, on the days from 13 October to 23 December 2026. No value of these
+days has been read, printed or stored when this section is pushed. The download code was tried on days of the first test (1 to 12
+October). The files of the German and the British service contain the whole year, so they passed through the memory of the computer
+in this trial, but only the days before 13 October were read out of them. The American service was asked for the days before 13
+October, and once for the last two hours of one gauge, of which only the status and the size of the answer were printed.
+
+The trial showed that the air pressure is unchanged, while about half of the river gauges and most PM2.5 stations differ from the
+first download, because their publishers revise recent data. The new data are therefore frozen as they are on the day of the
+download (`fetch_second.py`, digests in `data_snapshots/second`).
+
+Windows (`second.py`): three days for the rivers (24 per network), seven days for weather and air quality (10 per network), from 13
+October on without gaps, 48 targets each; 112 groups of one network and one window, at most 5,376 windows. The input sensors
+are those of the first test. Windows with fewer than 96 readings of the target are left out, as before. All windows are scored.
+The calibration rows, the queries and the 20% hidden calibration cells are drawn as before with a new random seed. In every query
+0, 3, 6 or 9 further sensors are lost in one random order, and at least one reading stays.
+
+If a server does not answer, the download is repeated until all seven networks are complete. Nothing is scored before that.
+
+## Systems
+
+* UPT_s (s = 1, 2, 3): writer g_joint_s and reader f_plain_s; 1.8 million weights together.
+* Pair_s: the average of the free answers of f_plain_s and f_plain_(s+1) (after 3 comes 1), which are told which sensors are lost;
+  as many weights as UPT_s and the same training data.
+* UPT_never: writer h_joint and reader h_plain, which have never seen a lost sensor.
+* UPT_all: the three writers as one density and the three readers, each with 16 imagined rows.
+* TabPFN-3.5 with the settings of the first test, on every third target of a network (16 of 48, in the order of their names), because
+  of its price. UPT_all is scored on the same windows. TabPFN-3.5 is undefined for calibration windows with a constant target;
+  these windows are left out of all comparisons with it. The licence key of TabPFN-3.5 that was stored for this project is rejected by
+  its server since 25 December 2026 (error 401), and only its owner can renew it. The comparisons B are therefore computed as soon as
+  a new key is available, with the scripts and windows described here. A and C do not wait for them. If there is no new key, the
+  paper says that B was planned and not carried out.
+
+## Comparisons (once)
+
+Score: the CRPS of a window divided by the standard deviation of its calibration targets, as in the first test. The scores of the
+three seeds are averaged. For every group the logarithm of the ratio of the mean scores of two systems is computed, and the mean
+over the groups gets a two-sided t interval.
+
+Primary comparisons (eleven, Bonferroni: 99.55% intervals, joint level 95%):
+
+* A. UPT_s against Pair_s (mean over the three seeds) with 0, 3, 6 and 9 lost sensors.
+* B. UPT_all against TabPFN-3.5 with 0, 3 and 6 lost sensors.
+* C. UPT_never against Pair_1, which was trained with up to eight lost sensors, with 0, 3, 6 and 9 lost sensors.
+
+UPT is called more accurate than the other system where the whole interval lies below one, and less accurate where it lies above
+one. The tie is called free of charge at a number of lost sensors if the upper end of interval A is at most 1.01. All eleven are
+reported whatever they show, next to the results of the first test.
+
+Secondary (95% intervals, descriptive): log loss at the reporting step, squared error and coverage; results per network; intervals
+with 2 and 4 consecutive windows of a network counted as one group, and Wilcoxon tests; the parts of UPT alone (density, imagined
+answers), the untied average of the density and the free answers; the first design; the matched transformer trained without
+failures; the closed-form Gaussian; TabPFN-3.5 as the reader of UPT_all; computing time.
+
+The scripts `fetch_second.py`, `second.py`, `score_second.py`, `tabpfn_second.py` and `analyze_second.py` are pushed before or together
+with this section. The design is not changed after the data have been downloaded. If a script turns out to contain an error, the
+error, its correction and the results before and after it are reported here.
