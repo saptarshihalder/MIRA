@@ -1,0 +1,34 @@
+{"out": "runs/r_lam0_s2", "model": "joint", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.001, "lam": 0.0, "crps": 1.0, "drop": "one", "seed": 2, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"slide\": 3, \"sizes\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": true} parameters 905493
+/usr/local/lib/python3.13/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+100 nll -0.6144 x 0.1558 39s
+200 nll -0.7727 x 0.3054 66s
+300 nll -0.8465 x 0.3709 91s
+400 nll -0.8659 x 0.4231 118s
+500 nll -0.8440 x 0.4871 144s
+600 nll -0.8154 x 0.5106 170s
+700 nll -0.7175 x 0.5923 192s
+800 nll -0.7883 x 0.6079 216s
+900 nll -0.8774 x 0.5745 241s
+1000 nll -0.9130 x 0.5582 267s
+1100 nll -0.9182 x 0.5701 292s
+1200 nll -0.8834 x 0.5923 318s
+1300 nll -0.8268 x 0.6251 338s
+1400 nll -0.8592 x 0.5972 363s
+1500 nll -0.9062 x 0.5722 389s
+1600 nll -0.9120 x 0.5677 417s
+1700 nll -0.9232 x 0.5771 441s
+1800 nll -0.8718 x 0.6228 467s
+1900 nll -0.8400 x 0.6653 488s
+2000 nll -0.8779 x 0.6339 513s
+2100 nll -0.9249 x 0.6099 539s
+2200 nll -0.8572 x 0.6475 564s
+2300 nll -0.8379 x 0.6650 585s
+2400 nll -0.8373 x 0.6840 608s
+2500 nll -0.8476 x 0.6774 629s
+2600 nll -0.9238 x 0.6482 654s
+2700 nll -0.9592 x 0.6308 679s
+2800 nll -0.9419 x 0.6232 706s
+2900 nll -0.9636 x 0.6115 731s
+3000 nll -0.9305 x 0.6249 756s
+done 756 s

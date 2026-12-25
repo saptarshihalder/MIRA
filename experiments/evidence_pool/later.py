@@ -70,6 +70,8 @@ def main():
             for n in nets:
                 res.setdefault('networks', {}).setdefault(n, {}).setdefault(k, {})[s] = dict(ratio=np.exp(v[net == n].mean(0)).tolist(), cov=q[net == n].mean(0).tolist())
     ratios('later / random, units of the target', [(s, col(U, 'later', s), col(U, 'random', s)) for s in U['later'][0]])
+    for k in folders:                                                                                # both systems under every condition, divided by the matched transformer with the random division
+        ratios(f'{k} / matched random, units of the target', [(s, col(U, k, s), col(U, 'random', 'free_s1')) for s in U[k][0] if s[:4] in ('free', 'upt_') and not s.endswith('none')])
     if a.trained:
         ratios('trained / later', [(s, col(C, 'trained', s), col(C, 'later', s.replace('_l1', '_s1'))) for s in C['trained'][0]])
     Path(a.out).write_text(json.dumps(res, indent=1)); print(W, 'windows', G, 'groups')

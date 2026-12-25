@@ -1,0 +1,32 @@
+{"out": "runs/t_plain", "model": "plain", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.001, "lam": 0.1, "crps": 1.0, "drop": "any", "seed": 1, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": true, "teacher": "runs/a_plain+runs/o_plain+runs/n_reader", "distill": 0.5, "draws": 8} parameters 881133
+100 nll -0.3739 x 0.0000 41s
+200 nll -0.5948 x 0.0000 72s
+300 nll -0.5819 x 0.0000 100s
+400 nll -0.6309 x 0.0000 128s
+500 nll -0.7494 x 0.0000 160s
+600 nll -0.7769 x 0.0000 193s
+700 nll -0.7637 x 0.0000 223s
+800 nll -0.7717 x 0.0000 256s
+900 nll -0.8060 x 0.0000 288s
+1000 nll -0.5384 x 0.0000 321s
+1100 nll -0.5489 x 0.0000 354s
+1200 nll -0.4658 x 0.0000 385s
+1300 nll -0.6945 x 0.0000 412s
+1400 nll -0.7864 x 0.0000 442s
+1500 nll -0.8476 x 0.0000 473s
+1600 nll -0.8622 x 0.0000 495s
+1700 nll -0.8693 x 0.0000 513s
+1800 nll -0.8764 x 0.0000 531s
+1900 nll -0.8783 x 0.0000 549s
+2000 nll -0.8709 x 0.0000 567s
+2100 nll -0.9001 x 0.0000 585s
+2200 nll -0.8921 x 0.0000 604s
+2300 nll -0.8789 x 0.0000 622s
+2400 nll -0.8202 x 0.0000 638s
+2500 nll -0.8053 x 0.0000 654s
+2600 nll -0.8378 x 0.0000 671s
+2700 nll -0.8599 x 0.0000 689s
+2800 nll -0.8643 x 0.0000 708s
+2900 nll -0.8912 x 0.0000 724s
+3000 nll -0.8993 x 0.0000 741s
+done 741 s

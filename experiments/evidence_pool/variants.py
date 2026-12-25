@@ -29,6 +29,8 @@ for n in a.nets.split(','):
     c = np.concatenate(C, 2); g = np.array([str(k).split('|')[0] for k in keys]); W += len(g)                                    # (windows, lost, systems)
     for s in names:                                                                                                             # the same reader, windows and lost sensors everywhere
         assert not s.startswith('free_') or s in ('free_none', 'free_b1') or np.array_equal(c[..., names.index(s)], c[..., names.index('free_s1')]), s
+    if 'writer_b1' in names:                                                                                                    # the same writer: the same windows, queries and lost sensors
+        assert np.allclose(c[..., names.index('writer_b1')], c[..., names.index('writer_s1')], rtol=1e-4, atol=1e-7)
     for x in sorted(set(g)):
         m = c[g == x].mean(0); L.append(np.log(m / m[:, [names.index('free_s1')]]))
 L = np.array(L); G = len(L); q = stats.t.ppf(.975, G - 1); res = dict(windows=W, groups=G, rows={})

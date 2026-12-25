@@ -16,9 +16,9 @@ dated amendments; the section on the second test was pushed before its data were
 | `tabpfn_second.py`, `modal_tabpfn.py` | TabPFN-3.5 on every third target of the second test (planned; not carried out, because its licence key is rejected) |
 | `check_second.py`, `exact_second.py` | second computation of the primary comparisons and further checks; the CRPS with all components of the mixtures; added after the scoring |
 | `tabicl_second.py`, `modal_tabicl.py` | TabICLv2 on every third target of the second test, by itself and with imagined readings, added after the scoring |
-| `variants.py`, `fill_in.py` | one reader with several writers on development windows, and how well each of them fills in lost readings; added after the design was fixed |
+| `variants.py`, `fill_in.py` | one reader with several writers on development windows, and how well each of them fills in lost readings; one matched transformer with twice as many blocks (`results/variants/larger`); added after the design was fixed |
 | `outages.py` | failures in groups on development windows: the most informative sensors first, or a block of similar sensors; added after the scoring |
-| `later.py` | queries after the calibration on development windows: the same instants in the order of time; added after the scoring |
+| `later.py` | queries after the calibration on development windows: the same instants in the order of time, also after further training on such windows (`train.py --later --start`, `results/later_trained`); added after the scoring |
 | `weights.py`, `results/weights.json` | SHA-256 digests, sizes and settings of the trained networks, to check weights that were received from the authors |
 | `readers.py` | imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2 on development windows, added after the design was fixed |
 | `timing_second.py`, `example_second.py` | computing time; the example window of Figure 3 |

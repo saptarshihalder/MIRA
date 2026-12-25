@@ -1,0 +1,32 @@
+{"out": "runs/a_vote", "model": "joint", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.001, "lam": 0.1, "crps": 1.0, "drop": "any", "seed": 1, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"slide\": 0, \"sizes\": false, \"pair\": true, \"use_local\": false, \"use_repeat\": false, \"use_value\": false, \"G\": 1, \"vote\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": true} parameters 834296
+100 nll 0.2166 x 0.8091 23s
+200 nll 0.1295 x 0.8282 42s
+300 nll 0.1354 x 0.8580 56s
+400 nll 0.1099 x 0.8414 72s
+500 nll 0.0812 x 0.8039 82s
+600 nll 0.0889 x 0.8088 87s
+700 nll 0.0808 x 0.8050 91s
+800 nll 0.0753 x 0.8040 95s
+900 nll 0.0638 x 0.8028 99s
+1000 nll 0.3296 x 0.8120 104s
+1100 nll 0.4387 x 0.8069 108s
+1200 nll 0.2588 x 0.8236 113s
+1300 nll 0.1155 x 0.8405 117s
+1400 nll 0.0733 x 0.8165 121s
+1500 nll 0.0463 x 0.8034 125s
+1600 nll 0.0565 x 0.8141 130s
+1700 nll 0.0435 x 0.8185 134s
+1800 nll 0.0489 x 0.8177 138s
+1900 nll 0.0537 x 0.8136 142s
+2000 nll 0.0545 x 0.8179 147s
+2100 nll 0.0380 x 0.8180 151s
+2200 nll 0.0587 x 0.8240 156s
+2300 nll 0.0514 x 0.8163 160s
+2400 nll 0.0632 x 0.8289 164s
+2500 nll 0.0592 x 0.8288 168s
+2600 nll 0.0675 x 0.8299 173s
+2700 nll 0.0560 x 0.8281 177s
+2800 nll 0.0445 x 0.8134 181s
+2900 nll 0.0329 x 0.8094 185s
+3000 nll 0.0275 x 0.8116 190s
+done 190 s
