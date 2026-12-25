@@ -24,7 +24,7 @@ def f(x, d=3, sign=False):
 
 ci = lambda v, k='ratio', d=2, sign=False: f"{f(v[k], d, sign)} [{f(v['lo'], d, sign)}, {f(v['hi'], d, sign)}]"
 big = lambda n: f'{n:,}'.replace(',', '{,}')
-pv = lambda p: f'${p:.3f}$' if p >= .001 else f'${p / 10 ** math.floor(math.log10(p)):.1f}\\times10^{{{math.floor(math.log10(p))}}}$'
+pv = lambda p: f'${p:.3f}$' if p >= .001 else '${}\\times10^{{{}}}$'.format(*(lambda m, e: (m, int(e)))(*f'{p:.1e}'.split('e')))
 span = lambda v, d=0: (f(min(v), d), f(max(v), d))                      # smallest and largest of several percentages
 RIVER = ('usgs_ny_f', 'usgs_wa_f', 'usgs_q_f')
 
@@ -69,7 +69,7 @@ if A:
     for n, t in NET:
         q = A['networks'][n]; rows.append(' & '.join([t, *(f(q[f'{m}|{e}']['bin'], 2) for e in (0, 6) for m in ('tabpfn35', 'upt', 'plain', 'upt+tabpfn35')), f(q['upt+tabpfn35|0']['w'], 2)]))
     V['table_net_bin'] = table('tab:s-net-bin', 'Log loss at the reporting step.', 'lrrrrrrrrr', ' & \\multicolumn{4}{c}{No sensor lost} & \\multicolumn{4}{c}{Six lost} & \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\nNetwork & TabPFN & UPT-G & Matched & Comb. & TabPFN & UPT-G & Matched & Comb. & $w$', rows,
-        'Means over the windows of a network, in nats. Comb.\\ is the weighted average of UPT-G and TabPFN-3.5, and $w$ is the mean weight of UPT-G in it when no sensor is lost. The values for TabPFN-3.5 use the approximation described in Methods.', 'footnotesize', sep='\\setlength{\\tabcolsep}{3.6pt}\n')
+        'Means over the windows of a network, in nats. Comb.\\ is the weighted average of UPT-G and TabPFN-3.5, and $w$ is the mean weight of UPT-G in it when no sensor is lost. The values for TabPFN-3.5 use the approximation described in Methods.', 'footnotesize', sep='\\setlength{\\tabcolsep}{2.9pt}\n')
     rows = []
     for n, t in NET:
         q = A['networks'][n]; rows.append(' & '.join([t, *(f(math.sqrt(PN[f'se {m}|{n}|{e}']['ratio']), 2) for m in ('upt', 'plain') for e in (0, 6)), *(f(100 * q[f'{m}|{e}']['cov'], 0) for m in ('tabpfn35', 'upt', 'plain') for e in (0, 6))]))

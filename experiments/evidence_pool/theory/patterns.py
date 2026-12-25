@@ -63,14 +63,17 @@ class Plain(nn.Module):
 
 
 @torch.no_grad()
-def hidden_error(q, w, x, inner=128, seed=6):
+def hidden_error(q, w, x, inner=256, trial=128, seed=6):
     """D of Theorem 3: the divergence of the mean posterior of the hidden state h = (world c, factors f) under the true law w from
     its prior under q. One state is drawn from the posterior of every sample x, and D is the mean of log r(h) with
-    r(h) = mean posterior / prior. Two estimates of r(h) are made, and the one with the smaller variance is used:
+    r(h) = mean posterior / prior. Two estimates of r(h) are made, and the one with the smaller relative variance is used:
     (1) the mean of w(x') / q(x') over x' drawn from q given h, which is precise when q is close to w;
     (2) for every regime k of w, the factors are integrated in closed form and the posterior weight of world c, a number between
         zero and one, is averaged over x' from regime k given f; this is exact if q has a single world.
-    Half of the relative variance is added to log r (second-order correction of the bias of the logarithm)."""
+    A trial decides between (1) and (2) for every sample, and the estimate is then made with new draws. (The first version decided with the
+    draws of the estimate itself. Because an estimate that is too large by chance has a small relative variance, its values of D were slightly
+    too large.) Half of the relative variance is added to log r (second-order correction of the bias of the logarithm).
+    Returns D, its standard error, the mean of 1 / r(h), which must be one, its standard error, and the mean relative variance."""
     q, w, x = (v.to(torch.float64) for v in (q, w, x)); g = torch.Generator().manual_seed(seed); n = len(x); K = q.L.shape[-1]; dt = dict(dtype=x.dtype); C, U = q.L.shape[1], w.L.shape[1]
     one = lambda u: torch.ones(1, u.shape[1], P, **dt); weight = lambda u: torch.log_softmax(q.logw + condition(q, u, one(u))[0][0], -1)
     L, psi, mu = q.L[0], q.psi[0], q.mu[0]; V = torch.linalg.inv(torch.eye(K, **dt) + torch.einsum('cpk,cpl->ckl', L / psi[..., None], L)); W = torch.einsum('ckl,cpl->ckp', V, L / psi[..., None])
@@ -78,16 +81,18 @@ def hidden_error(q, w, x, inner=128, seed=6):
     f = torch.einsum('nkp,np->nk', W[c], x - mu[c]) + torch.einsum('nkl,nl->nk', torch.linalg.cholesky(V)[c], torch.randn(n, K, generator=g, **dt))
     S = w.L[0] @ w.L[0].transpose(1, 2) + torch.diag_embed(w.psi[0]); a = torch.einsum('ckp,ucp->cuk', W, w.mu[0][:, None] - mu)
     F = V[:, None] + torch.einsum('ckp,upq,clq->cukl', W, S, W); G = torch.einsum('upq,ckq,cukl->cupl', S, W, torch.linalg.inv(F)); T = S[None] - torch.einsum('cupl,clq,uqr->cupr', G, W, S); T = torch.linalg.cholesky((T + T.transpose(-1, -2)) / 2 + 1e-12 * torch.eye(P, **dt))
-    out = []
-    for i in torch.arange(n).split(500):
-        ci, fi, B = c[i], f[i], len(i)
-        u = (mu[ci] + torch.einsum('npk,nk->np', L[ci], fi))[:, None] + psi[ci].sqrt()[:, None] * torch.randn(B, inner, P, generator=g, **dt); u = u.reshape(1, -1, P)
+    out, var = [], []
+
+    def two(ci, fi, inner):
+        B = len(ci); u = (mu[ci] + torch.einsum('npk,nk->np', L[ci], fi))[:, None] + psi[ci].sqrt()[:, None] * torch.randn(B, inner, P, generator=g, **dt); u = u.reshape(1, -1, P)
         l = (predictive(w, u, one(u))[3] - predictive(q, u, one(u))[3]).reshape(B, inner); r1 = torch.logsumexp(l, 1) - math.log(inner); v1 = (torch.exp(l - r1[:, None]) - 1).square().mean(1) / (inner - 1)
         d = fi[:, None] - a[ci]; k = w.logw + .5 * (fi ** 2).sum(-1, keepdim=True) - q.logw[0, ci][:, None] - .5 * torch.linalg.slogdet(F[ci])[1] - .5 * torch.einsum('nuk,nukl,nul->nu', d, torch.linalg.inv(F[ci]), d)
         u = (w.mu[0] + torch.einsum('nupl,nul->nup', G[ci], d))[:, :, None] + torch.einsum('nupq,numq->nump', T[ci], torch.randn(B, U, inner, P, generator=g, **dt)); h = weight(u.reshape(1, -1, P)).exp().reshape(B, U, inner, C)
         h = h.gather(-1, ci[:, None, None, None].expand(B, U, inner, 1))[..., 0]; e = k.exp() * h.mean(-1); r2 = e.sum(-1); v2 = (k.exp() ** 2 * h.var(-1)).sum(-1) / inner / r2 ** 2
-        out.append(torch.where(v1 < v2, r1 + v1 / 2, r2.log() + v2 / 2))
-    return torch.cat(out).mean().item(), torch.cat(out).std().item() / math.sqrt(n)
+        return r1 + v1 / 2, v1, r2.log() + v2 / 2, v2
+    for i in torch.arange(n).split(250):
+        _, v1, _, v2 = two(c[i], f[i], trial); first = v1 < v2; r1, v1, r2, v2 = two(c[i], f[i], inner); out.append(torch.where(first, r1, r2)); var.append(torch.where(first, v1, v2))
+    out = torch.cat(out); inv = torch.exp(-out); return tuple(t.item() for t in (out.mean(), out.std() / math.sqrt(n), inv.mean(), inv.std() / math.sqrt(n), torch.cat(var).mean()))
 
 
 @torch.no_grad()
@@ -107,8 +112,8 @@ def excess(net, w, n=4000, seed=5):
         return pats.sum(1).tolist(), r, None
     Jx = (lp['all'] - lq['all']).mean().item(); full = r[-1]
     fill = [Jx - (lp[j] - lq[j]).mean().item() for j in range(P)]   # loss of predicting reading j from the others
-    D, err = hidden_error(net.worlds(), w, x)
-    return pats.sum(1).tolist(), r, dict(J=full + Jx, full=full, fill=fill, D=D, D_se=err, bound=full + sum(fill) + D)
+    D, err, inv, inv_se, var = hidden_error(net.worlds(), w, x)
+    return pats.sum(1).tolist(), r, dict(J=full + Jx, full=full, fill=fill, D=D, D_se=err, D_control=inv, D_control_se=inv_se, D_var=var, bound=full + sum(fill) + D)
 
 
 def main():

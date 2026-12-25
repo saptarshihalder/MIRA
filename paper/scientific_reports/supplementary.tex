@@ -352,7 +352,7 @@ Since $J(Q)=R_{\{1,\dots,P\}}+\mathrm{KL}(p(x)\,\|\,Q(x))$, this proves $J(Q)\le
 
 \paragraph{Relation to known inequalities.} Bounds on the divergence of a whole vector by the losses of its single coordinates are called approximate tensorizations of entropy\cite{marton2013inequality,caputo2015tensorization}. They are used to analyse Gibbs samplers\cite{ascolani2024entropy} and the training of masked language models\cite{li2024promises}, and they contain the fill-in losses only. The price is a constant. For a single Gaussian world its best value is $1/\lambda$, where $\lambda$ is the smallest eigenvalue of the precision matrix of the readings after rescaling to a unit diagonal, and it grows without bound when sensors become copies of each other. For the densities that UPT-G writes on the test windows, the smallest $\lambda$ among the worlds of a window has a median of 0.011, which gives a constant of about 90. The mean of $\lambda$ over the worlds, weighted by their shares, has a median of 0.371. Mixtures do not satisfy such inequalities in general, even if each of their components does\cite{gay2025tensorization}. Counting the hidden state removes the constant and covers mixtures.
 
-\paragraph{A formula for the state error.} Bayes' rule gives $\bar\nu(h)/\nu(h)=\mathbb{E}_Q[\,p(X)/Q(X)\mid h\,]$. A hidden state is thus too rare under $Q$ when the readings that it produces are more likely in truth than under $Q$. For Fig.~2a of the main text, $D$ was computed by Monte Carlo integration, either with this formula or with a direct integral over the regimes of the true law, whichever had the smaller variance.
+\paragraph{A formula for the state error.} Bayes' rule gives $\bar\nu(h)/\nu(h)=\mathbb{E}_Q[\,p(X)/Q(X)\mid h\,]$. A hidden state is thus too rare under $Q$ when the readings that it produces are more likely in truth than under $Q$. For Fig.~2a of the main text, $D$ was computed by Monte Carlo integration, either with this formula or with a direct integral over the regimes of the true law. A trial with other random numbers decided for every sample which of the two has the smaller variance, so that the choice does not bias the result.
 
 \paragraph{Numerical check.} The inequalities were checked in closed form on $24{,}000$ random pairs of Gaussian laws with two to eight sensors and one to three hidden factors, and by exact summation on about $12{,}000$ random pairs of discrete laws with two to four sensors and up to four hidden states. They held in every case. The largest ratio of $\mathrm{KL}(p(x)\,\|\,Q(x))$ to $\sum_jI_j+D$ was $1.000$, and the largest ratio of $\sum_jI_j+D$ to $(P+1)\,\mathrm{KL}(p(x)\,\|\,Q(x))$ was $0.989$. On the Gaussian pairs, the bound with the constant $1/\lambda$ was larger than $\sum_jI_j+D$ by a factor of about $9$ in the median and by a factor of more than $160$ in a quarter of the cases.
 
@@ -403,9 +403,11 @@ The first inequality is a safety net: $R_S\le J(Q)+\log2$ holds for every patter
 \mathbb{E}\,\mathrm{CRPS}(\hat F,y)=\mathrm{CRPS}(F,y)+\int\mathrm{Var}\bigl(\hat F(z)\bigr)\,dz ,
 \label{eq:s-imagine-crps}
 \end{equation}
-because $\mathrm{CRPS}(F,y)=\int(F(z)-\mathbf{1}\{y\le z\})^2dz$ and $\mathbb{E}\hat F=F$. For independent rows the variance is $\mathrm{Var}(F_u(z))/m$. UPT draws the worlds of the $m$ rows from $m$ slices of equal probability, after sorting the worlds by their mean answers. Every single row then still has the law $Q(u\mid x_S)$, so equation~\eqref{eq:s-imagine-crps} still holds, and the variance of the mean is smaller. The log loss is also raised on average, by about half the relative variance of the mean density at $y$.
+because $\mathrm{CRPS}(F,y)=\int(F(z)-\mathbf{1}\{y\le z\})^2dz$ and $\mathbb{E}\hat F=F$. For independent rows the variance is $\mathrm{Var}(F_u(z))/m$. UPT draws the worlds of the $m$ rows from $m$ slices of equal probability, after sorting the worlds by their mean answers. A row picked at random from the $m$ rows then still has the law $Q(u\mid x_S)$, so equation~\eqref{eq:s-imagine-crps} still holds, and the variance of the mean is smaller. The log loss is also raised on average, by about half the relative variance of the mean density at $y$.
 
-\paragraph{Check with a known law.} For the law of Fig.~2 of the main text, a reader and a density of the readings were trained on complete rows only. The reader is the mask-aware network of the figure without its mask input. The density is a pool of eight Gaussian worlds. [imagine-text]
+\paragraph{Check with a known law.} For the law of Fig.~2 of the main text, a reader and a density of the readings were trained on complete rows only. The reader is the mask-aware network of the figure without its mask input. The density is a pool of eight Gaussian worlds, and the training was repeated with three seeds. The other $255$ patterns were answered with imagined rows and compared with the exact conditional densities on $2{,}000$ samples. Every answer was averaged over $2{,}048$ imagined rows. For some samples the answers to single rows differ strongly, and more rows are needed. A trial with $512$ other rows therefore decided for every answer whether $2{,}048$ rows are sufficient. For about 8\% of the answers they were not, and $32{,}768$ rows were used. As a control, the mean of $q_S(y\mid x_S)/p(y\mid x_S)$, which must be one, was computed for every pattern. It lies between 0.994 and 1.008.
+
+With all sensors, the excess loss of the reader is 0.010 to 0.011 nats in the three runs, and that of the density of the readings is at most 0.0007 nats. The largest excess loss of any pattern is 0.011 nats. On average, the excess loss becomes smaller as more sensors are lost, and it is about zero when no sensor is left. The errors of the reader partly cancel when its answers are averaged. The bound of equation~\eqref{eq:s-imagine-bound} holds on all patterns in two of the three runs. In the third run, 3 patterns exceed it by at most 0.0006 nats, which is about half a standard error of the simulation.
 
 \paragraph{Relation to earlier work.} That a prediction with missing inputs is an average of predictions over the missing inputs has long been known\cite{ahmad1993missing,tresp1994deficient}. If the predictor and the law of the inputs are both exact, the average is the best possible prediction\cite{josse2024consistency}, and it has been used with networks and with deep latent variable models\cite{smieja2018missing,ipsen2022missing}. Single imputations can also be optimal, but only with a predictor that is trained for them\cite{lemorvan2021imputation}. New here are the bound for all patterns when neither the predictor nor the density is exact, the converse in part (c), the average in equation~\eqref{eq:s-imagine-mix}, and a network that writes the density of the readings from one short table.
 
@@ -624,7 +626,7 @@ The states are part of the hidden state of the density, so Theorems~\ref{thm:s-o
 \begin{table}[ht]
 \caption{\label{tab:s-worlds}The kinds of worlds.}
 \centering\small
-\begin{tabular}{@{}lllp{0.5\textwidth}l@{}}
+\begin{tabular}{@{}lllp{0.45\textwidth}l@{}}
 \toprule
 Kind & Number & Factors & Starting point & Share \\
 \midrule
@@ -674,20 +676,20 @@ where $M_q$ and $M_k$ are trained matrices with $32$ rows, $d_{ik}^2$ is the dis
 \begin{table}[ht]
 \caption{\label{tab:s-networks}The seven sensor networks and the windows of the two tests.}
 \centering\footnotesize
-\setlength{\tabcolsep}{4.2pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}llrrrrrrrr@{}}
 \toprule
  & & & & \multicolumn{3}{c}{First test} & \multicolumn{3}{c}{Second test} \\
 \cmidrule(lr){5-7}\cmidrule(l){8-10}
 Network & Quantity & Sensors & Interval & Windows & Groups & Rep. & Windows & Groups & Rep. \\
 \midrule
-USGS New York & river discharge & 290 & 30 min & 528 & 11 & 0.86 & [win2-usgs-ny-f] & [grp2-usgs-ny-f] & [rep2-usgs-ny-f] \\
-USGS Washington & river discharge & 237 & 30 min & 527 & 11 & 0.90 & [win2-usgs-wa-f] & [grp2-usgs-wa-f] & [rep2-usgs-wa-f] \\
-USGS Pennsylvania & river discharge & 304 & 30 min & 528 & 11 & 0.78 & [win2-usgs-q-f] & [grp2-usgs-q-f] & [rep2-usgs-q-f] \\
-DWD pressure & air pressure & 206 & 60 min & 190 & 4 & 0.39 & [win2-dwd-p-f] & [grp2-dwd-p-f] & [rep2-dwd-p-f] \\
-DWD temperature & air temperature & 487 & 60 min & 188 & 4 & 0.28 & [win2-dwd-t2m-f] & [grp2-dwd-t2m-f] & [rep2-dwd-t2m-f] \\
-AURN PM$_{2.5}$ & fine particles & 145 & 60 min & 191 & 4 & 0.39 & [win2-aurn-pm25-f] & [grp2-aurn-pm25-f] & [rep2-aurn-pm25-f] \\
-AURN NO$_2$ & nitrogen dioxide & 137 & 60 min & 192 & 4 & 0.20 & [win2-aurn-no2-f] & [grp2-aurn-no2-f] & [rep2-aurn-no2-f] \\
+USGS New York & river discharge & 290 & 30 min & 528 & 11 & 0.86 & 1{,}118 & 24 & 0.83 \\
+USGS Washington & river discharge & 237 & 30 min & 527 & 11 & 0.90 & 1{,}140 & 24 & 0.81 \\
+USGS Pennsylvania & river discharge & 304 & 30 min & 528 & 11 & 0.78 & 1{,}149 & 24 & 0.81 \\
+DWD pressure & air pressure & 206 & 60 min & 190 & 4 & 0.39 & 479 & 10 & 0.30 \\
+DWD temperature & air temperature & 487 & 60 min & 188 & 4 & 0.28 & 468 & 10 & 0.43 \\
+AURN PM$_{2.5}$ & fine particles & 145 & 60 min & 191 & 4 & 0.39 & 469 & 10 & 0.31 \\
+AURN NO$_2$ & nitrogen dioxide & 137 & 60 min & 192 & 4 & 0.20 & 478 & 10 & 0.13 \\
 \bottomrule
 \end{tabular}
 
@@ -715,21 +717,21 @@ The first test lies between 10 September and 12 October 2026, the second between
 
 \paragraph{Diagnosis.} The first test had shown that UPT-G is less accurate than the matched transformer, that the difference arises on the rivers and that it sits at repeated target values. On the development windows of the two river networks, 75 and 91\% of all single readings repeat a value that the same sensor had in the calibration window, compared with 32\% for air pressure and 26\% for PM$_{2.5}$. A pool of Gaussian worlds can only imitate such repetitions with narrow peaks, and the repeat worlds of UPT-G expect all sensors to repeat the same row. The density of the readings was therefore wrong where most of the information lay.
 
-\paragraph{Steps.} Mosaic states were introduced first. They raise the log density of the readings by $0.38$ nats per reading on the development windows. The imagining reader and the average of both answers came next. Supplementary Table~\ref{tab:s-explore} gives the effect of each step relative to one matched transformer. The density of the writer alone is already more accurate than the matched transformer, and the more so the more sensors are lost. The reader alone equals the matched transformer without a failure, as it must, and is more accurate after failures. With up to six lost sensors, the average of the two is better than each of them. With eight or ten lost sensors, the writer alone is slightly better than the average. Replacing the imagined answers by the free answers of the same network gives the same accuracy, so the tie costs nothing here.
+\paragraph{Steps.} Mosaic states were introduced first. They raise the log density of the readings by $0.38$ nats per reading on the development windows. The imagining reader and the average of both answers came next. Supplementary Table~\ref{tab:s-explore} gives the effect of each step relative to one matched transformer. On these windows, the density of the writer alone is already more accurate than the matched transformer, and the more so the more sensors are lost. In the second test this was true only when many sensors were lost (Section~\ref{sn:second}). The reader alone equals the matched transformer without a failure, as it must, and is more accurate after failures. With up to six lost sensors, the average of the two is better than each of them. With eight or ten lost sensors, the writer alone is slightly better than the average. Replacing the imagined answers by the free answers of the same network gives the same accuracy, so the tie costs nothing on these windows.
 
 \begin{table}[ht]
 \caption{\label{tab:s-explore}Development of the final version.}
 \centering\footnotesize
-\setlength{\tabcolsep}{4.6pt}
+\setlength{\tabcolsep}{3.9pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Lost sensors & 0 & 3 & 6 & 8 & 10 \\
 \midrule
 \multicolumn{6}{@{}l@{}}{\emph{Trained with up to eight lost sensors}} \\
 Writer alone & 0.982$\,\pm\,$0.008 & 0.977$\,\pm\,$0.008 & 0.967$\,\pm\,$0.007 & 0.952$\,\pm\,$0.008 & 0.950$\,\pm\,$0.008 \\
-Reader with imagined readings alone & 1.000$\,\pm\,$0.000 & 0.992$\,\pm\,$0.004 & 0.984$\,\pm\,$0.006 & 0.975$\,\pm\,$0.007 & 0.982$\,\pm\,$0.008 \\
+Imagined readings alone & 1.000$\,\pm\,$0.000 & 0.992$\,\pm\,$0.004 & 0.984$\,\pm\,$0.006 & 0.975$\,\pm\,$0.007 & 0.982$\,\pm\,$0.008 \\
 UPT, the average of the two & 0.967$\,\pm\,$0.005 & 0.968$\,\pm\,$0.006 & 0.964$\,\pm\,$0.006 & 0.955$\,\pm\,$0.008 & 0.958$\,\pm\,$0.008 \\
-Writer and free answers, not tied & 0.967$\,\pm\,$0.005 & 0.966$\,\pm\,$0.005 & 0.963$\,\pm\,$0.005 & 0.956$\,\pm\,$0.006 & 0.959$\,\pm\,$0.005 \\
+Writer and free answers & 0.967$\,\pm\,$0.005 & 0.966$\,\pm\,$0.005 & 0.963$\,\pm\,$0.005 & 0.956$\,\pm\,$0.006 & 0.959$\,\pm\,$0.005 \\
 UPT with $64$ imagined rows & 0.967$\,\pm\,$0.005 & 0.967$\,\pm\,$0.006 & 0.962$\,\pm\,$0.006 & 0.952$\,\pm\,$0.008 & 0.952$\,\pm\,$0.008 \\
 \midrule
 \multicolumn{6}{@{}l@{}}{\emph{UPT with a critic that weights the imagined rows}} \\
@@ -746,8 +748,8 @@ $\lambda_x=0.3$ & 1.003$\,\pm\,$0.015 & 0.986$\,\pm\,$0.016 & 0.968$\,\pm\,$0.01
 \midrule
 \multicolumn{6}{@{}l@{}}{\emph{Matched transformer}} \\
 With teacher signal & 0.992$\,\pm\,$0.007 & 0.991$\,\pm\,$0.007 & 0.988$\,\pm\,$0.007 & 0.981$\,\pm\,$0.007 & 0.990$\,\pm\,$0.005 \\
-Trained with at most one lost sensor & 1.001$\,\pm\,$0.011 & 1.015$\,\pm\,$0.010 & 1.084$\,\pm\,$0.025 & 1.255$\,\pm\,$0.049 & 1.203$\,\pm\,$0.038 \\
-Trained without removed sensors & 0.999$\,\pm\,$0.010 & 1.031$\,\pm\,$0.014 & 1.137$\,\pm\,$0.033 & 1.330$\,\pm\,$0.059 & 1.256$\,\pm\,$0.044 \\
+At most one lost sensor & 1.001$\,\pm\,$0.011 & 1.015$\,\pm\,$0.010 & 1.084$\,\pm\,$0.025 & 1.255$\,\pm\,$0.049 & 1.203$\,\pm\,$0.038 \\
+No removed sensor & 0.999$\,\pm\,$0.010 & 1.031$\,\pm\,$0.014 & 1.137$\,\pm\,$0.033 & 1.330$\,\pm\,$0.059 & 1.256$\,\pm\,$0.044 \\
 \midrule
 \multicolumn{6}{@{}l@{}}{\emph{UPT, trained with fewer failures}} \\
 At most one lost sensor & 0.957$\,\pm\,$0.016 & 0.960$\,\pm\,$0.018 & 0.954$\,\pm\,$0.019 & 0.949$\,\pm\,$0.016 & 0.974$\,\pm\,$0.014 \\
@@ -763,42 +765,266 @@ CRPS on development windows relative to one matched transformer that was trained
 
 \paragraph{What did not help.} Several additions were tried and left out, because they gained nothing or very little. (a) A \emph{critic} that weights the $16$ imagined rows of a query by their plausibility. It was trained with a ranking loss, with a regression on hidden features of the network as in joint-embedding predictive architectures\cite{assran2023ijepa}, with the log loss of the target, or with all three. The best of them lowers the CRPS of UPT by at most 0.4\%, which is less than $64$ instead of $16$ imagined rows give. (b) A \emph{teacher signal}: during training, the hidden features of a query with lost sensors were pulled towards those of the same query with all sensors, again as in joint-embedding predictive architectures. It lowers the CRPS of the matched transformer by 0.8 to 1.9\%, but it does nothing for the writer. A joint density already ties the answer with few sensors to the answer with many. (c) Two mosaic states per calibration row, and a three times larger weight of the likelihood of the readings. (d) Further training of the reader on imagined rows. (e) Rounding the imagined readings to reporting steps.
 
-\paragraph{Training without failures.} The writer and the reader can also be trained without any removed sensor. The records themselves have gaps, so that $1.5\%$ of the readings of the training queries are missing, but $98\%$ of the queries miss at most one. Relative to a matched transformer that was trained with up to eight lost sensors, UPT trained in this way is still more accurate on the development windows with any number of lost sensors, whereas the free answers of its reader become up to 33\% worse (Supplementary Table~\ref{tab:s-explore}). This result was the reason for the third group of primary comparisons in the second test.
+\paragraph{Training without failures.} The writer and the reader can also be trained without any removed sensor. The records themselves have gaps, so that $1.5\%$ of the readings of the training queries are missing, but $98\%$ of the queries miss at most one. Relative to a matched transformer that was trained with up to eight lost sensors, UPT trained in this way is still more accurate on the development windows with any number of lost sensors, whereas the free answers of its reader become up to 33\% worse (Supplementary Table~\ref{tab:s-explore}). This result was the reason to include the version without failures in the primary comparisons of the second test.
 
 \subsection{The second test}
 
-\paragraph{Protocol.} The final version was fixed, its five new networks were trained, and the protocol with the systems, the eleven primary comparisons, the statistics and the scripts was published in the code repository before the data of the second test were downloaded. [second-events]
+\paragraph{Protocol.} The final version was fixed, its five new networks were trained, and the protocol with the systems, the eleven primary comparisons, the statistics and the scripts was published in the code repository before the data of the second test were downloaded. The protocol was published on 25 December 2026 at 13:38 UTC, and the data were downloaded between 13:50 and 14:16 UTC. The windows, the data and their checksums were published at 14:18 UTC, before the scoring began. Every system was scored once. One script had changed in the meantime: some servers broke off the connection, so the download program received an option to ask again for the missing stations. Of the 5{,}376 planned windows, $75$ had fewer than $96$ readings of the target and were left out.
 
 \paragraph{Data.} The second test uses the same networks and targets on the days from 13 October to 23 December 2026, which follow directly on the first test. The windows are again three days long for rivers and seven days for the other networks, without gaps between them. The calibration rows, the queries and the $20\%$ of hidden calibration readings were drawn as before with a new random seed. In every query, zero, three, six or nine further sensors are lost in one random order, so that the patterns are nested, and at least one reading always stays. The publishers revise recent values. On the last days of the first test, about half of the river gauges and most stations for PM$_{2.5}$ now show other values than in the first download, whereas the air pressure is unchanged. The files of both tests are therefore frozen with checksums.
+
+\paragraph{Added after the design had been fixed.} The following analyses do not belong to the protocol of the second test. (a) The checks of the primary comparisons in Section~\ref{sn:second}, among them the permutation test. (b) One reader with two writers, and imagined readings for other predictors. Both use development windows only. (c) TabICLv2 on the second test. No network of UPT was trained, changed or chosen after the data had been downloaded.
 
 % Section 11 of the Supplementary Note: detailed results of the second test.
 \section{Second test: detailed results}\label{sn:second}
 
-This section reports the test of the final version on the days from 13 October to 23 December 2026. The protocol was published before the data were downloaded. Section~\ref{sn:data} describes the windows. In every table, scores are averaged within the $[groups2]$ groups of network and period first and over the groups afterwards.
+This section reports the test of the final version on the days from 13 October to 23 December 2026. The protocol was published before the data were downloaded. Section~\ref{sn:data} describes the windows. In every table, scores are averaged within the $112$ groups of network and period first and over the groups afterwards.
 
 \paragraph{Systems.} The three seeds of UPT consist of one writer and one reader each. Their counterparts are averages of the free answers of two matched transformers: seeds one and two, two and three, and three and one. The scores of the three seeds are averaged. A further pair of a writer and a reader was trained without removed sensors. It is compared with the average of the matched transformers of the seeds one and two, which were trained with up to eight lost sensors.
 
-\paragraph{Primary comparisons.} Table~1 of the main text gives the primary comparisons. Supplementary Table~\ref{tab:s-nets2} repeats them for every network. [second-nets]
+\paragraph{Primary comparisons.} Table~1 of the main text gives the primary comparisons. Supplementary Table~\ref{tab:s-nets2} repeats them for every network. With nine lost sensors, UPT is more accurate than two matched transformers on all seven networks, and all seven intervals lie below one. For air pressure and air temperature it is more accurate under all four conditions. On the rivers there is no significant difference with up to three lost sensors. UPT that never saw a failure is more accurate than its counterpart for air pressure and 0.5 to 2.7\% less accurate on the rivers. On the other three networks the two differ by at most 0.6\%.
 
-[table-nets2]
+\begin{table}[ht]
+\caption{\label{tab:s-nets2}Second test: primary comparisons on every network.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lost sensors & 0 & 3 & 6 & 9 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{UPT and two matched transformers, all trained with up to eight lost sensors}} \\
+River flow, New York & 1.002$\,\pm\,$0.008 & 0.998$\,\pm\,$0.007 & 0.995$\,\pm\,$0.008 & 0.969$\,\pm\,$0.016 \\
+River flow, Washington & 1.007$\,\pm\,$0.007 & 1.000$\,\pm\,$0.007 & 0.989$\,\pm\,$0.007 & 0.961$\,\pm\,$0.014 \\
+River flow, Pennsylvania & 1.002$\,\pm\,$0.016 & 1.001$\,\pm\,$0.015 & 0.995$\,\pm\,$0.013 & 0.951$\,\pm\,$0.026 \\
+Air pressure & 0.979$\,\pm\,$0.006 & 0.972$\,\pm\,$0.005 & 0.949$\,\pm\,$0.007 & 0.894$\,\pm\,$0.018 \\
+Air temperature & 0.994$\,\pm\,$0.004 & 0.990$\,\pm\,$0.004 & 0.989$\,\pm\,$0.005 & 0.978$\,\pm\,$0.008 \\
+PM$_{2.5}$ & 0.997$\,\pm\,$0.003 & 0.999$\,\pm\,$0.004 & 0.999$\,\pm\,$0.003 & 0.989$\,\pm\,$0.004 \\
+NO$_2$ & 0.995$\,\pm\,$0.002 & 0.997$\,\pm\,$0.002 & 0.998$\,\pm\,$0.003 & 0.991$\,\pm\,$0.003 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{UPT that never saw a failure, and two matched transformers trained with up to eight lost sensors}} \\
+River flow, New York & 1.007$\,\pm\,$0.008 & 1.009$\,\pm\,$0.008 & 1.023$\,\pm\,$0.009 & 1.016$\,\pm\,$0.007 \\
+River flow, Washington & 1.012$\,\pm\,$0.009 & 1.013$\,\pm\,$0.008 & 1.016$\,\pm\,$0.007 & 1.005$\,\pm\,$0.011 \\
+River flow, Pennsylvania & 1.011$\,\pm\,$0.017 & 1.017$\,\pm\,$0.018 & 1.027$\,\pm\,$0.020 & 1.009$\,\pm\,$0.018 \\
+Air pressure & 0.976$\,\pm\,$0.006 & 0.971$\,\pm\,$0.006 & 0.956$\,\pm\,$0.010 & 0.923$\,\pm\,$0.016 \\
+Air temperature & 0.995$\,\pm\,$0.005 & 0.995$\,\pm\,$0.004 & 1.006$\,\pm\,$0.006 & 1.003$\,\pm\,$0.004 \\
+PM$_{2.5}$ & 0.995$\,\pm\,$0.004 & 1.002$\,\pm\,$0.005 & 1.006$\,\pm\,$0.004 & 1.002$\,\pm\,$0.005 \\
+NO$_2$ & 0.994$\,\pm\,$0.002 & 0.999$\,\pm\,$0.002 & 1.006$\,\pm\,$0.005 & 0.998$\,\pm\,$0.004 \\
+\bottomrule
+\end{tabular}
 
-\paragraph{Dependence between periods.} Neighbouring periods of one network share the weather and the state of the rivers, so the groups are not strictly independent. Supplementary Table~\ref{tab:s-blocks2} counts two or four neighbouring periods as one group. [second-blocks]
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Ratio of the CRPS of UPT to that of the other system; the number after $\pm$ is half the width of the $95\%$ interval over the $24$ or $10$ groups of the network.
+\end{minipage}
+\end{table}
 
-[table-blocks2]
+\paragraph{Dependence between periods.} Neighbouring periods of one network share the weather and the state of the rivers, so the groups are not strictly independent. Supplementary Table~\ref{tab:s-blocks2} counts two or four neighbouring periods as one group. The conclusions about UPT trained with failures stay the same, although with four periods the interval for six lost sensors excludes one only just (upper end 0.9997). The small deficit of UPT that never saw a failure, with six lost sensors, is no longer significant when neighbouring periods are counted together.
 
-\paragraph{Scores of all systems.} Supplementary Table~\ref{tab:s-scores2} lists the mean CRPS, the log loss at the reporting step and the coverage of the central $90\%$ interval. [second-scores]
+\begin{table}[ht]
+\caption{\label{tab:s-blocks2}Second test: dependence between neighbouring periods.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparison and lost sensors & One period & Two periods & Four periods \\
+\midrule
+UPT / two matched, 0 & 0.999 [0.993, 1.005] & 0.999 [0.991, 1.007] & 0.999 [0.989, 1.009] \\
+UPT / two matched, 3 & 0.996 [0.990, 1.002] & 0.996 [0.989, 1.004] & 0.996 [0.986, 1.005] \\
+UPT / two matched, 6 & 0.989 [0.983, 0.996] & 0.989 [0.981, 0.998] & 0.989 [0.978, 1.000] \\
+UPT / two matched, 9 & 0.961 [0.949, 0.974] & 0.961 [0.946, 0.976] & 0.961 [0.944, 0.979] \\
+UPT never / two matched, 0 & 1.003 [0.996, 1.010] & 1.003 [0.994, 1.012] & 1.002 [0.990, 1.014] \\
+UPT never / two matched, 3 & 1.005 [0.998, 1.013] & 1.005 [0.996, 1.015] & 1.004 [0.992, 1.017] \\
+UPT never / two matched, 6 & 1.012 [1.003, 1.020] & 1.012 [1.000, 1.023] & 1.010 [0.994, 1.026] \\
+UPT never / two matched, 9 & 0.999 [0.990, 1.009] & 0.999 [0.987, 1.012] & 0.998 [0.981, 1.015] \\
+\bottomrule
+\end{tabular}
 
-[table-scores2]
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Primary comparisons with $99.55\%$ intervals when one, two or four neighbouring periods of a network are counted as one group.
+\end{minipage}
+\end{table}
 
-\paragraph{Further comparisons.} Supplementary Table~\ref{tab:s-pairs} compares the parts of UPT with each other and with one or two matched transformers. [second-pairs]
+\paragraph{Scores of all systems.} Supplementary Table~\ref{tab:s-scores2} lists the mean CRPS, the log loss at the reporting step and the coverage of the central $90\%$ interval. The log loss agrees with the CRPS. Compared with two matched transformers, UPT gains 0.008 and 0.077 nats with six and nine lost sensors, and with up to three the two differ by at most 0.003 nats. The intervals of the systems that were trained with failures are slightly too wide: their central $90\%$ intervals contain 92 to 94\% of the targets. The free answers of the network that never saw a failure become overconfident. With nine lost sensors, its intervals contain 86\% of the targets, and its log loss is 3.15 nats. UPT with the same reader reaches 95\% and 2.64 nats.
 
-[table-pairs]
+\begin{table}[ht]
+\caption{\label{tab:s-scores2}Second test: scores of all systems.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{CRPS} & \multicolumn{4}{c}{Log loss} & \multicolumn{2}{c}{Coverage} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-11}
+Lost sensors & 0 & 3 & 6 & 9 & 0 & 3 & 6 & 9 & 0 & 9 \\
+\midrule
+\multicolumn{11}{@{}l@{}}{\emph{Mean of three seeds, all windows}} \\
+UPT & 13.3 & 14.1 & 15.7 & 21.8 & 2.09 & 2.15 & 2.25 & 2.57 & 93 & 94 \\
+Two matched transformers & 13.3 & 14.1 & 15.8 & 22.4 & 2.09 & 2.14 & 2.26 & 2.65 & 93 & 92 \\
+One matched transformer & 13.4 & 14.2 & 15.9 & 22.6 & 2.10 & 2.16 & 2.27 & 2.67 & 93 & 92 \\
+Writer alone & 13.7 & 14.4 & 15.9 & 21.8 & 2.16 & 2.19 & 2.28 & 2.58 & 92 & 94 \\
+Reader with imagined readings & 13.4 & 14.2 & 15.8 & 22.0 & 2.10 & 2.15 & 2.26 & 2.60 & 93 & 94 \\
+Writer and free answers & 13.3 & 14.0 & 15.6 & 21.8 & 2.09 & 2.14 & 2.24 & 2.58 & 93 & 94 \\
+\midrule
+\multicolumn{11}{@{}l@{}}{\emph{Trained without removed sensors, one seed, all windows}} \\
+UPT & 13.3 & 14.2 & 16.0 & 22.5 & 2.10 & 2.16 & 2.28 & 2.64 & 94 & 95 \\
+One matched transformer & 13.4 & 14.6 & 17.4 & 28.7 & 2.11 & 2.20 & 2.42 & 3.15 & 93 & 86 \\
+Writer alone & 13.8 & 14.5 & 16.1 & 22.5 & 2.16 & 2.21 & 2.31 & 2.65 & 93 & 95 \\
+\midrule
+\multicolumn{11}{@{}l@{}}{\emph{Averages of three networks, every third target}} \\
+UPT & 13.8 & 14.5 & 16.0 & 22.0 & 2.11 & 2.16 & 2.26 & 2.59 & 93 & 94 \\
+Matched transformer & 13.8 & 14.5 & 16.1 & 22.7 & 2.11 & 2.16 & 2.27 & 2.67 & 93 & 92 \\
+Writer alone & 14.3 & 14.8 & 16.2 & 22.0 & 2.17 & 2.21 & 2.29 & 2.60 & 92 & 94 \\
+UPT-G & 13.8 & 14.6 & 16.4 & 22.9 & 2.17 & 2.20 & 2.30 & 2.63 & 91 & 95 \\
+Gaussian model & 22.6 & 23.1 & 24.5 & 30.0 & 3.76 & 3.72 & 3.75 & 3.99 & 76 & 88 \\
+\bottomrule
+\end{tabular}
 
-\paragraph{TabPFN-3.5.} [second-tabpfn]
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Means over the groups. CRPS in percent of the standard deviation of the calibration targets, log loss at the reporting step in nats, coverage of the central $90\%$ interval in percent.
+\end{minipage}
+\end{table}
+
+\paragraph{Further comparisons.} Supplementary Table~\ref{tab:s-pairs} compares the parts of UPT with each other and with one or two matched transformers. The comparison of UPT with the average of the writer and the free answers shows the price of the tie. It is 0.4 and 0.6\% of the CRPS with three and six lost sensors, less than $0.1\%$ with none, and with nine the tied version is not worse. The protocol had called the tie free of charge where the interval of the primary comparison ends below $1.01$. This holds under all four conditions.
+
+The writer alone did not repeat its result on the development windows. There, after $3{,}000$ training steps, it had been $1.8\%$ more accurate than the matched transformer with all sensors. In the second test, after $10{,}000$ steps, it is 3.4\% less accurate. The advantage of UPT over one matched transformer with all sensors is also smaller, 1.0 instead of 3.3\%. The data do not show whether the longer training or the later season is the reason.
+
+\begin{table}[ht]
+\caption{\label{tab:s-pairs}Second test: further comparisons.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lost sensors & 0 & 3 & 6 & 9 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Trained with up to eight lost sensors, mean of three seeds}} \\
+UPT / two matched & 0.999$\,\pm\,$0.004 & 0.996$\,\pm\,$0.004 & 0.989$\,\pm\,$0.004 & 0.961$\,\pm\,$0.008 \\
+UPT / one matched & 0.990$\,\pm\,$0.004 & 0.987$\,\pm\,$0.004 & 0.980$\,\pm\,$0.004 & 0.951$\,\pm\,$0.009 \\
+two matched / one matched & 0.991$\,\pm\,$0.001 & 0.991$\,\pm\,$0.001 & 0.991$\,\pm\,$0.001 & 0.989$\,\pm\,$0.001 \\
+writer / one matched & 1.034$\,\pm\,$0.009 & 1.017$\,\pm\,$0.008 & 0.994$\,\pm\,$0.006 & 0.952$\,\pm\,$0.009 \\
+imagined readings / one matched & 1.001$\,\pm\,$0.001 & 0.995$\,\pm\,$0.002 & 0.989$\,\pm\,$0.003 & 0.960$\,\pm\,$0.009 \\
+writer and free answers / one matched & 0.990$\,\pm\,$0.004 & 0.984$\,\pm\,$0.004 & 0.974$\,\pm\,$0.004 & 0.953$\,\pm\,$0.007 \\
+UPT / writer and free answers & 1.000$\,\pm\,$0.000 & 1.004$\,\pm\,$0.001 & 1.006$\,\pm\,$0.002 & 0.997$\,\pm\,$0.003 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Trained without removed sensors, one seed}} \\
+UPT / two matched* & 1.003$\,\pm\,$0.005 & 1.005$\,\pm\,$0.005 & 1.012$\,\pm\,$0.006 & 0.999$\,\pm\,$0.007 \\
+UPT / one matched* & 0.994$\,\pm\,$0.004 & 0.997$\,\pm\,$0.004 & 1.002$\,\pm\,$0.005 & 0.990$\,\pm\,$0.007 \\
+UPT / UPT* & 1.003$\,\pm\,$0.002 & 1.008$\,\pm\,$0.002 & 1.021$\,\pm\,$0.003 & 1.040$\,\pm\,$0.006 \\
+UPT / one matched & 0.991$\,\pm\,$0.004 & 0.967$\,\pm\,$0.005 & 0.897$\,\pm\,$0.013 & 0.759$\,\pm\,$0.024 \\
+writer / one matched* & 1.034$\,\pm\,$0.009 & 1.024$\,\pm\,$0.008 & 1.015$\,\pm\,$0.008 & 0.991$\,\pm\,$0.007 \\
+imagined readings / one matched* & 1.003$\,\pm\,$0.003 & 1.004$\,\pm\,$0.003 & 1.012$\,\pm\,$0.005 & 1.002$\,\pm\,$0.006 \\
+one matched / one matched* & 1.003$\,\pm\,$0.003 & 1.031$\,\pm\,$0.005 & 1.118$\,\pm\,$0.017 & 1.305$\,\pm\,$0.039 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Averages of three networks, every third target}} \\
+UPT / matched & 1.000$\,\pm\,$0.006 & 0.996$\,\pm\,$0.005 & 0.991$\,\pm\,$0.006 & 0.957$\,\pm\,$0.010 \\
+writer / matched & 1.046$\,\pm\,$0.012 & 1.028$\,\pm\,$0.010 & 1.007$\,\pm\,$0.009 & 0.959$\,\pm\,$0.010 \\
+UPT-G / matched & 1.045$\,\pm\,$0.011 & 1.035$\,\pm\,$0.009 & 1.034$\,\pm\,$0.010 & 1.002$\,\pm\,$0.013 \\
+UPT / UPT-G & 0.957$\,\pm\,$0.007 & 0.962$\,\pm\,$0.006 & 0.958$\,\pm\,$0.007 & 0.955$\,\pm\,$0.009 \\
+UPT / Gaussian model & 0.586$\,\pm\,$0.028 & 0.601$\,\pm\,$0.029 & 0.623$\,\pm\,$0.032 & 0.704$\,\pm\,$0.030 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Ratio of the CRPS of two systems; the number after $\pm$ is half the width of the $95\%$ interval. An asterisk marks networks that were trained with up to eight lost sensors.
+\end{minipage}
+\end{table}
+
+\paragraph{Checks added after the scoring.} The eight ratios and intervals of Table~1 were computed a second time by an independent program, with the same result. A permutation test, which exchanges the two systems at random in whole groups, gives $P=0.675$, $0.062$, $5.0\times10^{-5}$ and $5.0\times10^{-5}$ for UPT trained with failures and zero, three, six and nine lost sensors, and $P=0.292$, $0.033$, $2.5\times10^{-4}$ and $0.874$ for UPT that never saw a failure. The value $5\times10^{-5}$ is the smallest one that $20{,}000$ permutations can give. In 39 windows all calibration targets are equal. Without these windows, all ratios stay the same to four digits. When one of the seven networks is left out, the ratio with nine lost sensors lies between 0.958 and 0.968 for UPT trained with failures, and the ratio with six lost sensors between 1.007 and 1.017 for UPT that never saw one.
+
+The weights of the groups matter for the third block. The protocol gives every group the same weight. If every window counts equally instead, the rivers provide 64\% of the data. The ratios are then 1.000, 0.999, 0.993 and 0.955 for UPT trained with failures, and 1.008, 1.013, 1.023 and 1.008 for UPT that never saw one. If every network counts equally, they are 0.996, 0.994, 0.987 and 0.961, and 0.998, 1.001, 1.005 and 0.993.
+
+\paragraph{TabPFN-3.5.} Three primary comparisons of UPT with TabPFN-3.5, on every third target, were planned and not carried out. The server of its publisher rejected the licence key that had been stored for this project. This was known before the data were downloaded, and the protocol states what should happen in this case. The correction for eleven comparisons was kept for the other eight.
+
+\paragraph{TabICLv2.} To compare UPT with a foundation model on the new data nevertheless, TabICLv2 was run on every third target. This was decided after the scoring of the other systems, and nothing was chosen from the outcome. TabICLv2 has $28.5$ million weights. It received the calibration table of a window once and then answered all queries (Supplementary Table~\ref{tab:s-tabicl}). By default, it replaces missing readings by the means of the calibration readings. This is a weak method, and it matters even when all sensors work, because $20\%$ of the calibration readings are hidden. The CRPS of UPT is 28\% lower with all sensors and 64\% lower with nine lost sensors. These numbers show above all how much the handling of missing readings matters. The development windows allow a fairer comparison. There, the calibration table was completed first, and TabICLv2 received a new context for every query, with the surviving sensors only. The CRPS of UPT is then 18\% lower with all sensors and 6\% lower with nine lost sensors.
+
+The writers of UPT can also imagine the lost readings for TabICLv2. The CRPS of the same model then falls by 17, 43 and 59\% with three, six and nine lost sensors. UPT with TabICLv2 as its reader is 3 to 11\% less accurate than UPT with its own reader, which was trained on the seven networks. TabICLv2 was not.
+
+\begin{table}[ht]
+\caption{\label{tab:s-tabicl}TabICLv2 on the second test.}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lost sensors & 0 & 3 & 6 & 9 \\
+\midrule
+UPT / TabICLv2 & 0.722$\,\pm\,$0.033 & 0.629$\,\pm\,$0.042 & 0.455$\,\pm\,$0.050 & 0.364$\,\pm\,$0.048 \\
+Matched transformer / TabICLv2 & 0.722$\,\pm\,$0.032 & 0.632$\,\pm\,$0.041 & 0.459$\,\pm\,$0.049 & 0.380$\,\pm\,$0.048 \\
+UPT-G / TabICLv2 & 0.754$\,\pm\,$0.036 & 0.654$\,\pm\,$0.044 & 0.475$\,\pm\,$0.053 & 0.381$\,\pm\,$0.051 \\
+TabICLv2 with imagined readings / TabICLv2 & 1.003$\,\pm\,$0.002 & 0.832$\,\pm\,$0.024 & 0.573$\,\pm\,$0.043 & 0.409$\,\pm\,$0.047 \\
+UPT with TabICLv2 as reader / TabICLv2 & 0.801$\,\pm\,$0.022 & 0.686$\,\pm\,$0.035 & 0.488$\,\pm\,$0.047 & 0.375$\,\pm\,$0.048 \\
+UPT with TabICLv2 as reader / UPT & 1.110$\,\pm\,$0.020 & 1.091$\,\pm\,$0.019 & 1.072$\,\pm\,$0.015 & 1.032$\,\pm\,$0.007 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Ratio of the CRPS of two systems on every third target ($1{,}770$ windows, $112$ groups); the number after $\pm$ is half the width of the $95\%$ interval. UPT, UPT-G and the matched transformer are averages of three networks. TabICLv2 was added after the scoring of the other systems.
+\end{minipage}
+\end{table}
+
+\paragraph{One reader with two writers.} Theorem~\ref{thm:s-imagine} says that a better density of the readings helps every predictor. This was tested on $550$ development windows after the design had been fixed. The same matched transformer served as the reader of two writers, that of UPT and that of UPT-G (Supplementary Table~\ref{tab:s-writers}). With the writer of UPT, the reader's answers to imagined rows are better than its own free answers, by $0.7$, $1.5$ and $4.1\%$ with three, six and nine lost sensors. With the writer of UPT-G they are worse, by $0.6$, $1.4$ and $0.2\%$. The reader and its weights are the same in both cases, so the density alone makes the difference.
+
+\begin{table}[ht]
+\caption{\label{tab:s-writers}One reader with two writers.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lost sensors & 0 & 3 & 6 & 9 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Writer of UPT}} \\
+Writer alone & 0.986$\,\pm\,$0.011 & 0.982$\,\pm\,$0.008 & 0.971$\,\pm\,$0.009 & 0.942$\,\pm\,$0.010 \\
+Reader with imagined readings & 1.001$\,\pm\,$0.001 & 0.993$\,\pm\,$0.004 & 0.985$\,\pm\,$0.006 & 0.959$\,\pm\,$0.009 \\
+Average of the two & 0.969$\,\pm\,$0.006 & 0.971$\,\pm\,$0.005 & 0.967$\,\pm\,$0.007 & 0.945$\,\pm\,$0.010 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Writer of UPT-G}} \\
+Writer alone & 1.008$\,\pm\,$0.014 & 1.005$\,\pm\,$0.012 & 1.003$\,\pm\,$0.014 & 0.985$\,\pm\,$0.014 \\
+Reader with imagined readings & 1.001$\,\pm\,$0.001 & 1.006$\,\pm\,$0.006 & 1.014$\,\pm\,$0.011 & 1.002$\,\pm\,$0.014 \\
+Average of the two & 0.977$\,\pm\,$0.007 & 0.986$\,\pm\,$0.008 & 0.996$\,\pm\,$0.011 & 0.986$\,\pm\,$0.014 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+CRPS relative to the free answers of the reader; the number after $\pm$ is half the width of the $95\%$ interval over 92 groups of network and period ($550$ development windows). All networks were trained for $3{,}000$ steps.
+\end{minipage}
+\end{table}
+
+\paragraph{Other predictors.} The theorem holds for every predictor, not only for networks that were trained together with the writer. Four other predictors were therefore given the $48$ calibration rows of a development window: a Bayesian linear regression, a random forest with $100$ trees, a Gaussian process with a squared-exponential kernel, and TabICLv2\cite{qu2026tabiclv2}, an openly available foundation model for tables with $28.5$ million weights. All of them need complete rows. Missing cells of the calibration rows were filled once, for all variants alike, with one draw from the density of the writer given the other cells of the row. When sensors were lost, imagined readings were compared with three common ways to go on: the mean of the calibration readings of the lost sensor, a ridge regression of the lost readings on the surviving ones, and a new fit to the surviving sensors for every single query. The writer had been trained for $3{,}000$ steps and had never seen the target sensors of these windows. Supplementary Table~\ref{tab:s-readers} gives the results. Imagined readings are better than mean values and better than a ridge regression for all four predictors and every number of lost sensors. With nine lost sensors, the CRPS is 63 to 72\% lower than with mean values and 12 to 25\% lower than with a ridge regression. A new fit for every query is the strongest of the three other ways, but the predictor must then be fitted again for every failure pattern. Imagined readings need a single fit. For the first three predictors, their CRPS is nevertheless 5 to 14\% lower with nine lost sensors. For TabICLv2 the two ways do not differ significantly with six and nine lost sensors.
+
+\begin{table}[ht]
+\caption{\label{tab:s-readers}Imagined readings for other predictors.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lost readings replaced by & 0 & 3 & 6 & 9 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Bayesian linear regression}} \\
+Mean value & 0.967$\,\pm\,$0.023 & 0.462$\,\pm\,$0.087 & 0.352$\,\pm\,$0.076 & 0.339$\,\pm\,$0.070 \\
+Ridge regression & 0.999$\,\pm\,$0.001 & 0.935$\,\pm\,$0.013 & 0.867$\,\pm\,$0.020 & 0.804$\,\pm\,$0.029 \\
+Nothing: new fit for every query & 0.999$\,\pm\,$0.001 & 0.954$\,\pm\,$0.009 & 0.902$\,\pm\,$0.016 & 0.859$\,\pm\,$0.025 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Random forest}} \\
+Mean value & 0.987$\,\pm\,$0.008 & 0.567$\,\pm\,$0.065 & 0.408$\,\pm\,$0.064 & 0.366$\,\pm\,$0.063 \\
+Ridge regression & 1.000$\,\pm\,$0.001 & 0.977$\,\pm\,$0.007 & 0.942$\,\pm\,$0.011 & 0.879$\,\pm\,$0.022 \\
+Nothing: new fit for every query & 1.001$\,\pm\,$0.001 & 0.981$\,\pm\,$0.006 & 0.922$\,\pm\,$0.011 & 0.925$\,\pm\,$0.015 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Gaussian process}} \\
+Mean value & 0.970$\,\pm\,$0.022 & 0.456$\,\pm\,$0.082 & 0.344$\,\pm\,$0.071 & 0.327$\,\pm\,$0.065 \\
+Ridge regression & 0.998$\,\pm\,$0.003 & 0.933$\,\pm\,$0.012 & 0.864$\,\pm\,$0.020 & 0.793$\,\pm\,$0.028 \\
+Nothing: new fit for every query & 1.002$\,\pm\,$0.002 & 0.962$\,\pm\,$0.011 & 0.953$\,\pm\,$0.015 & 0.951$\,\pm\,$0.012 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{TabICLv2, a foundation model}} \\
+Mean value & 0.980$\,\pm\,$0.017 & 0.435$\,\pm\,$0.070 & 0.283$\,\pm\,$0.057 & 0.279$\,\pm\,$0.056 \\
+Ridge regression & 0.997$\,\pm\,$0.003 & 0.845$\,\pm\,$0.036 & 0.752$\,\pm\,$0.044 & 0.747$\,\pm\,$0.047 \\
+Nothing: new fit for every query & 0.999$\,\pm\,$0.002 & 0.957$\,\pm\,$0.029 & 0.968$\,\pm\,$0.032 & 0.985$\,\pm\,$0.045 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+CRPS with imagined readings divided by the CRPS with another way of handling lost readings; values below one favour imagined readings. The number after $\pm$ is half the width of the $95\%$ interval over the groups of network and period: $550$ development windows in 92 groups for the first three predictors, $184$ windows in 92 groups for TabICLv2.
+\end{minipage}
+\end{table}
 
 \paragraph{Test of the scripts.} Before the data were downloaded, the final networks were scored on every sixtieth development window to test the scripts from end to end. The targets of these windows were training targets of the final networks in earlier months. Nothing was chosen from the outcome, and the values are not part of the results. They are stored with the code.
-
-\paragraph{Theorem 4 on the known law.} The law of Fig.~2 of the main text was also used to test Theorem~\ref{thm:s-imagine}. A reader, the same perceptron without a pattern input, and a density of the eight readings with eight Gaussian worlds were trained on complete rows only, separately and with three seeds. The other $255$ patterns were answered with $512$ imagined rows per query and compared with the exact conditional densities on $2{,}000$ samples. With all sensors, the excess loss of the reader is at most $[im-full]$ nats, and the excess loss of the density of the readings is at most $[im-readings]$ nats. Their sum bounds the excess loss under every pattern. The largest excess loss over all $256$ patterns and three seeds is $[im-max]$ nats. [im-text]
 
 % Section 12 of the Supplementary Note: detailed results of the first test.
 \section{First test: detailed results}\label{sn:results}
@@ -995,7 +1221,7 @@ Log loss at the reporting step in nats. The number after $\pm$ is half the width
 \begin{table}[ht]
 \caption{\label{tab:s-net-bin}Log loss at the reporting step.}
 \centering\footnotesize
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{2.9pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
  & \multicolumn{4}{c}{No sensor lost} & \multicolumn{4}{c}{Six lost} & \\

@@ -30,4 +30,6 @@ In operation, a network will meet failures that its training did not contain. Th
 
 @@table_parts@@
 
-Two additions were tried on the development windows and left out (Supplementary Note, Section~10). The first is a critic that weights the imagined rows by their plausibility, trained with a ranking loss, with the log loss of the target, or with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}. It lowers the CRPS by at most @@critic_best@@\%, less than a larger number of imagined rows does. The second pulls the hidden features of a damaged query towards those of the complete query during training. It improves the matched transformer by @@teach_plain_lo@@ to @@teach_plain_hi@@\%, but not the writer. A joint density already ties the two answers together. @@res_time2@@
+@@res_readers@@
+
+Two additions were tried on the development windows and left out (Supplementary Note, Section~10). A critic that weights the imagined rows by their plausibility, trained for example with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}, lowers the CRPS by at most @@critic_best@@\%. A teacher signal, which pulls the hidden features of a damaged query towards those of the complete query, improves the matched transformer by @@teach_plain_lo@@ to @@teach_plain_hi@@\%, but not the writer. A joint density already ties the two answers together. @@res_time2@@

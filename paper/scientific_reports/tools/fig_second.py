@@ -14,7 +14,7 @@ F = Path(sys.argv[1]) if len(sys.argv) > 1 else EP / 'results' / 'second'; NAME 
 NET = [('usgs_ny', 'River flow, New York'), ('usgs_wa', 'River flow, Washington'), ('usgs_q', 'River flow, Pennsylvania'), ('dwd_p', 'Air pressure'), ('dwd_t2m', 'Air temperature'), ('aurn_pm25', 'PM$_{2.5}$'), ('aurn_no2', 'NO$_2$')]
 have = {n: next((x for x in (f'{n}_f', n) if (F / f'{x}.npz').exists()), None) for n, _ in NET}; NET = [(have[n], t) for n, t in NET if have[n]]
 S, G, N, _ = read(F, [n for n, _ in NET]); c = lambda s, k: S[s][:, LOST.index(k), 0]; R = lambda a, b, k, w=slice(None): ratio(c(a, k)[w], c(b, k)[w], G[w])
-fig = plt.figure(figsize=(W * MM, 66 * MM)); axs = [fig.add_axes(r) for r in ([.1, .26, .285, .6], [.575, .26, .185, .6], [.795, .26, .185, .6])]
+fig = plt.figure(figsize=(W * MM, 66 * MM)); axs = [fig.add_axes(r) for r in ([.1, .26, .275, .6], [.588, .26, .18, .6], [.806, .26, .18, .6])]
 DASH = (0, (4, 2)); dot = dict(marker='o', ms=4.6, mec='white', mew=.7); ring = dict(marker='o', ms=4.4, mfc='white', mew=1.1)
 
 ax = axs[0]; grid(ax); x = np.array(LOST); ax.axhline(1, color=FREE, lw=1.6, zorder=2)
@@ -22,7 +22,8 @@ L = [('upt', 'pair', JOINT, dict(lw=1.6, **dot), 'UPT'), ('upt_never', 'pair_s1'
 top = 1.
 for a, b, col, st, _ in L:
     ks = [k for k in LOST if np.isfinite(c(a, k)).any()]; v = [R(a, b, k) for k in ks]; top = max(top, max(q['hi'] for q in v)); ax.fill_between(ks, [q['lo'] for q in v], [q['hi'] for q in v], color=col, alpha=.13, lw=0, zorder=1); ax.plot(ks, [q['ratio'] for q in v], color=col, zorder=3, **st)
-ax.set_yscale('log'); ax.set_ylim(.9, top * 1.04); t = [v for v in (.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2) if v <= top * 1.04]; ax.set_yticks(t); ax.set_yticklabels([f'{v:g}' for v in t]); ax.minorticks_off(); ax.set_xticks(LOST); ax.set_xlim(-.4, 9.4)
+high = .9 * (top * 1.02 / .9) ** (1 / (.93 - .083 * (len(L) + 1)))                # room for the legend above the highest point
+ax.set_yscale('log'); ax.set_ylim(.9, high); t = [v for v in (.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2) if v <= top * 1.04]; ax.set_yticks(t); ax.set_yticklabels([f'{v:g}' for v in t]); ax.minorticks_off(); ax.set_xticks(LOST); ax.set_xlim(-.4, 9.4)
 ax.set_xlabel('lost sensors (of 11)'); ax.set_ylabel('CRPS relative to two\nmatched transformers')
 h = [plt.Line2D([], [], color=col, **st) for _, _, col, st, _ in L] + [plt.Line2D([], [], color=FREE, lw=1.6)]
 ax.legend(h, [q[-1] for q in L] + ['two matched transformers'], loc='upper left', bbox_to_anchor=(.02, .985), fontsize=6.2, handlelength=2.2, borderaxespad=0, labelspacing=.35, frameon=True, facecolor='white', edgecolor='none', framealpha=1, borderpad=.25)
@@ -46,7 +47,7 @@ for ax in axs[1:]:
     ax.set_ylim(len(NET) + 1.4, -.6); ax.set_yticks(y); ax.set_yticklabels([]); ax.tick_params(axis='y', length=0); ax.grid(True, axis='x', color=GRID, lw=.5, zorder=0); ax.set_axisbelow(True); ax.spines['left'].set_visible(False); ax.axhline(len(NET) - .15, color='#c9c9c9', lw=.6)
 axs[1].set_yticklabels([t for _, t in NET] + ['Mean'], fontsize=6.5, color=INK)
 h = [plt.Line2D([], [], color=JOINT, marker='o', ms=4.2, mfc=JOINT if f else 'white', mec='white' if f else JOINT, mew=.7 if f else 1.1, lw=1.1) for f in (True, False)]
-fig.legend(h, ['all sensors work', 'nine lost'], loc='upper left', bbox_to_anchor=(.42, .985), ncol=1, fontsize=6.3, handlelength=1.6, labelspacing=.3, borderaxespad=0)
+fig.legend(h, ['all sensors work', 'nine lost'], loc='upper left', bbox_to_anchor=(.433, .985), ncol=1, fontsize=6.3, handlelength=1.6, labelspacing=.3, borderaxespad=0)
 for ax, l, d in zip(axs, 'abc', (-.33, -.33, -.33)):
     panel(ax, l, d)
 save(fig, NAME)

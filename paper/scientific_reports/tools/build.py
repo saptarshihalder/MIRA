@@ -32,6 +32,8 @@ def prose(s):
 
 
 words = lambda s: len(re.findall(r"[A-Za-z0-9][A-Za-z0-9,.'\-]*", prose(s)))
+tabs = re.findall(r'\\label\{(tab:[^}]+)\}', fill('\n'.join(read(p) for p in SUPP)))                 # Supplementary Tables in the order of their numbers
+V['num_pairs'] = str(tabs.index('tab:s-pairs') + 1)
 bib = set(re.findall(r'@\w+\{([^,]+),', (R / 'references.bib').read_text(encoding='utf-8')))
 bad = []
 for out, parts in (('main', MAIN), ('supplementary', SUPP)):
@@ -53,7 +55,7 @@ for out, parts in (('main', MAIN), ('supplementary', SUPP)):
         print('abstract words', words(fill('@@abstract@@')), '| title words', len(fill('@@title@@').split()),
               '| main text words', {q: words(fill(read(q))) for q in MAIN[1:6]}, 'sum', sum(words(fill(read(q))) for q in MAIN[1:6]), '| methods', words(read('part_methods')) + words(read('part_methods_end')),
               '| figures', s.count('\\begin{figure'), 'tables', s.count('\\begin{table'), '| cited', len(cites), 'cited in neither file', sorted(unc - supp_c))
-        for c in re.findall(r'\\caption\{(.*?)\}\s*\\label', s, flags=re.S):
+        for c in re.findall(r'\\caption\{(?!\\label)(.*?)\}\s*\\label', s, flags=re.S):
             n = words(c)
             if n > 350:
                 bad.append(('main', 'long legend', n))

@@ -21,6 +21,18 @@ This section reports the test of the final version on the days from 13 October t
 
 @@table_pairs@@
 
+@@second_checks@@
+
 \paragraph{TabPFN-3.5.} @@second_tabpfn@@
+
+@@second_tabicl@@
+
+\paragraph{One reader with two writers.} Theorem~\ref{thm:s-imagine} says that a better density of the readings helps every predictor. This was tested on $@@wr_windows@@$ development windows after the design had been fixed. The same matched transformer served as the reader of two writers, that of UPT and that of UPT-G (Supplementary Table~\ref{tab:s-writers}). @@sup_writers@@
+
+@@table_writers@@
+
+\paragraph{Other predictors.} The theorem holds for every predictor, not only for networks that were trained together with the writer. Four other predictors were therefore given the $48$ calibration rows of a development window: a Bayesian linear regression, a random forest with $100$ trees, a Gaussian process with a squared-exponential kernel, and TabICLv2\cite{qu2026tabiclv2}, an openly available foundation model for tables with $28.5$ million weights. All of them need complete rows. Missing cells of the calibration rows were filled once, for all variants alike, with one draw from the density of the writer given the other cells of the row. When sensors were lost, imagined readings were compared with three common ways to go on: the mean of the calibration readings of the lost sensor, a ridge regression of the lost readings on the surviving ones, and a new fit to the surviving sensors for every single query. The writer had been trained for $3{,}000$ steps and had never seen the target sensors of these windows. Supplementary Table~\ref{tab:s-readers} gives the results. @@sup_readers@@
+
+@@table_readers@@
 
 \paragraph{Test of the scripts.} Before the data were downloaded, the final networks were scored on every sixtieth development window to test the scripts from end to end. The targets of these windows were training targets of the final networks in earlier months. Nothing was chosen from the outcome, and the values are not part of the results. They are stored with the code.
