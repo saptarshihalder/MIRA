@@ -1,0 +1,12 @@
+{"out": "runs/l_plain", "model": "plain", "split": "full", "steps": 1000, "batch": 64, "queries": 24, "lr": 0.0005, "lam": 0.1, "crps": 1.0, "drop": "any", "seed": 1, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": true, "later": true, "start": "runs/a_plain", "teacher": "", "distill": 0.5, "draws": 8} parameters 881133
+100 nll 0.9012 x 0.0000 17s
+200 nll 0.8907 x 0.0000 24s
+300 nll 0.9557 x 0.0000 30s
+400 nll 0.8619 x 0.0000 36s
+500 nll 0.8225 x 0.0000 42s
+600 nll 0.7293 x 0.0000 50s
+700 nll 0.7149 x 0.0000 56s
+800 nll 0.6870 x 0.0000 64s
+900 nll 0.6966 x 0.0000 71s
+1000 nll 0.6853 x 0.0000 78s
+done 78 s

@@ -271,6 +271,44 @@
    "dev": false
   }
  },
+ "l_joint": {
+  "role": "development, writer n_any after further training in the order of time",
+  "sha256": "f55c34bcd2ea0ad0a85f623b3151cadfa5de0b2c0b010d076f44665fd7537eba",
+  "bytes": 3726065,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true,
+   "later": true,
+   "start": "runs/n_any"
+  }
+ },
+ "l_plain": {
+  "role": "development, matched transformer a_plain after further training in the order of time",
+  "sha256": "519bda08166c0e6041f8af14dec5f74ab50f30e787845b64ca22a50f9ab51765",
+  "bytes": 3550113,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true,
+   "later": true,
+   "start": "runs/a_plain"
+  }
+ },
  "n_any": {
   "role": "development",
   "sha256": "8ac6aa920afefdb25f5148c3e5c1cfb76726bda4dec33db30c15a43e6fa643ab",
