@@ -26,4 +26,6 @@ once exact $P exact_crps.py --runs $J --out results/exact --device $D
 once precision $P check_precision.py --runs $J --out results/precision.json
 once complete_one $P complete.py --joint runs/o_joint --plain runs/o_plain --also nolik=runs/o_joint_lam0 --out results/complete_one.json --device $D
 once complete_any $P complete.py --joint runs/a_full --plain runs/a_plain --also nolik=runs/a_lam0 --out results/complete_any.json --device $D
+once repeats $P repeats.py --scores results/test --out results/repeats.json
+once check $P check_results.py --results results --out results/check.json
 date > runs/after.done; echo "all steps finished"

@@ -6,6 +6,7 @@ For every comparison: the two-sided t test over the 49 group values (the test be
 Shapiro-Wilk test of normality of these values, and two tests that do not need normality, the Wilcoxon signed-rank test and a
 sign-flip test with 200,000 draws. Only the t test belongs to the protocol; the others were added after the scoring.
 With the files of exact_crps.py in results/exact, the six CRPS comparisons are repeated with all components of the pool.
+The results on unseen failures (extra.json, complete_one.json and complete_any.json) are recomputed from the scores of the windows as well.
 """
 import argparse, json, math
 from pathlib import Path
@@ -54,6 +55,26 @@ def tests(v, level):
                 wilcoxon_p=float(stats.wilcoxon(v).pvalue), flip_p=float((1 + (flip >= abs(v.mean()) - 1e-15).sum()) / (1 + len(flip))))
 
 
+def unseen(R):
+    """Largest difference between the stored summaries of the unseen failures and a second computation."""
+    worst, count = {}, 0; X = json.loads((R / 'extra.json').read_text())['curve']; F = []
+    for net in data.NETS:
+        tag, panel = files(net)[:2]; keys = torch.load(panel, weights_only=False)['pool']['keys']; Z = {r: np.load(R / 'curve' / f'{r}__{tag}.npz') for r in ('o_joint', 'o_plain', 'a_full', 'a_plain')}
+        F.append(pd.DataFrame({'group': [f"{net}|{k.split('|')[0]}" for k in keys], **{f'{r}|{k}|crps': z[f'e{k}_crps'] / z['yscale'] for r, z in Z.items() for k in range(11)}, **{f'{r}|{k}|bin': z[f'e{k}_bin'] for r, z in Z.items() for k in range(11)}}))
+    F = pd.concat(F, ignore_index=True).groupby('group').mean(); short = {'joint_one': 'o_joint', 'plain_one': 'o_plain', 'joint_any': 'a_full', 'plain_any': 'a_plain'}; todo = []
+    for pair in ('joint_one/plain_one', 'joint_any/plain_any', 'joint_one/joint_any', 'plain_one/plain_any'):
+        u, v = (short[s] for s in pair.split('/')); todo += [(F, f'{u}|{k}', f'{v}|{k}', X[f'{pair}|crps'][k], X[f'{pair}|bin'][k], 'test windows') for k in range(11)]
+    for name in ('complete_one', 'complete_any'):
+        Q, z = json.loads((R / f'{name}.json').read_text()), np.load(R / f'{name}.npz'); D = pd.DataFrame({k: z[k].astype(float) for k in z.files if k != 'groups'}).groupby(z['groups']).mean()
+        for m, r in (('upt', 'plain'), ('completed', 'plain'), ('completed', 'upt'), ('nolik', 'upt'), ('nolik', 'plain')):
+            todo += [(D, f'{m}|{k}', f'{r}|{k}', Q[f'{m}/{r}|{k}']['crps'], Q[f'{m}/{r}|{k}']['bin'], name) for k in Q['lost']]
+    for D, u, v, c, b, where in todo:
+        q = np.log(D[f'{u}|crps'] / D[f'{v}|crps']); g = D[f'{v}|bin'] - D[f'{u}|bin']; n = len(D); iv = lambda t: stats.t.interval(.95, n - 1, t.mean(), stats.sem(t))
+        d = max(abs(math.exp(q.mean()) - c['ratio']), *(abs(math.exp(i) - c[j]) for i, j in zip(iv(q), ('lo', 'hi'))), abs(g.mean() - b['gain']), *(abs(i - b[j]) for i, j in zip(iv(g), ('lo', 'hi')))); worst[where] = max(worst.get(where, 0.), float(d)); count += 1
+        assert int((g > 0).sum()) == b['better'] or where != 'test windows', (u, v, int((g > 0).sum()), b['better'])
+    return dict(comparisons=count, largest_difference=worst)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--results', default='results'); ap.add_argument('--out', required=True); a = ap.parse_args(); R = Path(a.results)
     D = pd.concat([windows(R, n) for n in data.NETS], ignore_index=True); A = json.loads((R / 'analysis.json').read_text())['primary']; res, worst = {}, 0.; level = 1 - .05 / 9
@@ -74,5 +95,6 @@ if __name__ == '__main__':
             q = D[f'exact{e}'] / D[f'upt{e}'].where(D[f'upt{e}'] > 0); z = D[f'again{e}'] / D[f'upt{e}'].where(D[f'upt{e}'] > 0)
             res[f'exact windows|{e}'] = dict(largest=float((q - 1).abs().max()), mean=float((q - 1).mean()), total=float(D[f'exact{e}'].sum() / D[f'upt{e}'].sum() - 1), repeated_scoring=float((z - 1).abs().max()))
         print({k: {a: round(b, 7) for a, b in v.items()} for k, v in res.items() if k.startswith('exact')}, flush=True)
+    res['unseen'] = unseen(R); print('unseen failures', res['unseen']); assert max(res['unseen']['largest_difference'].values()) < 1e-5
     Path(a.out).write_text(json.dumps(res, indent=1)); print('largest difference from analysis.json', worst)
-    print(pd.DataFrame({k: v for k, v in res.items() if not k.startswith('exact')}).T[['value', 'lower', 'upper', 'p', 'shapiro_p', 'wilcoxon_p', 'flip_p', 'better']].astype(float).to_string(float_format=lambda z: f'{z:.4g}'))
+    print(pd.DataFrame({k: v for k, v in res.items() if not k.startswith(('exact', 'unseen'))}).T[['value', 'lower', 'upper', 'p', 'shapiro_p', 'wilcoxon_p', 'flip_p', 'better']].astype(float).to_string(float_format=lambda z: f'{z:.4g}'))
