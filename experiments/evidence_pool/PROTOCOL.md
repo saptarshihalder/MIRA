@@ -216,6 +216,17 @@ finite. The two air-quality networks are computed once more; the others have no 
 changed above; it altered the costs of 8 windows by at most 0.001 nats. The second run gave the same realized costs as the first
 (largest difference 1e-6).
 
+Added on 25 December 2026, 14:21 (IST), after all scores had been read and before any of these runs was started: the results on unseen
+failures rest on one training run per network. They are repeated on the development windows only (`colab/remote_final.py --only r_`,
+then `complete.py`), and all of them are reported whatever they show.
+
+* `r_joint_s2`, `r_joint_s3`, `r_plain_s2`, `r_plain_s3`, `r_lam0_s2`, `r_lam0_s3`: o_joint, o_plain and o_joint_lam0 with the
+  training seeds 2 and 3 and nothing else changed (3,000 steps, at most one lost sensor, `--dev`). Each seed is scored as seed 1 was,
+  with 0 to 10 lost sensors, and the averages of the three networks are scored as well.
+* `r_joint_long`, `r_plain_long`: o_joint and o_plain (seed 1) with 10,000 steps, the length of the final networks.
+
+No network of this list is scored on a test window, and the comparisons on the test windows stay as they are.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

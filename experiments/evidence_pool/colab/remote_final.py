@@ -2,7 +2,8 @@
 
     python colab/remote_final.py --workers 6 [--only f_,o_,a_]
 f_*: final networks, any number of lost sensors in training; o_*: at most one lost sensor; a_*: ablations of the final design,
-scored on the development windows only (ablate.py). Finished runs are skipped, interrupted ones continue from their checkpoint.
+scored on the development windows only (ablate.py); r_*: the o runs with other seeds and with longer training, scored on the
+development windows only (complete.py). Finished runs are skipped, interrupted ones continue from their checkpoint.
 """
 import argparse, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +16,9 @@ JOBS = [(f'f_{m}_s{s}', m, f'--steps 10000 --val-every 1000 --seed {s}', {}) for
 A = '--steps 3000 --val-every 1000 --dev --seed 1'
 JOBS += [('o_joint', 'joint', A + ' --drop one', {}), ('o_plain', 'plain', A + ' --drop one', {}), ('a_full', 'joint', A, {}), ('a_plain', 'plain', A, {}), ('a_lam0', 'joint', A + ' --lam 0', {}), ('o_joint_lam0', 'joint', A + ' --drop one --lam 0', {}),
          ('a_global', 'joint', A, dict(use_local=False, use_repeat=False, use_value=False)), ('a_vote', 'joint', A, dict(use_local=False, use_repeat=False, use_value=False, G=1, slide=0, sizes=False, vote=True))]
+D = '--val-every 1000 --dev --drop one'                            # repetitions of the o runs, added after the scoring: other seeds, longer training
+JOBS += [(f'r_{n}_s{s}', m, f'--steps 3000 {D} --seed {s}{x}', {}) for s in (2, 3) for n, m, x in (('joint', 'joint', ''), ('plain', 'plain', ''), ('lam0', 'joint', ' --lam 0'))]
+JOBS += [(f'r_{m}_long', m, f'--steps 10000 {D} --seed 1', {}) for m in ('joint', 'plain')]
 
 
 def go(j):
