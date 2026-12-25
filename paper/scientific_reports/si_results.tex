@@ -5,7 +5,7 @@ All values refer to the test windows for which TabPFN-3.5 returns a prediction, 
 
 \subsection{Primary comparisons}
 
-Supplementary Table~\ref{tab:s-primary} gives the nine comparisons that were declared before scoring.
+Supplementary Table~\ref{tab:s-primary} gives the nine comparisons that were declared before scoring. @@exact_text@@
 
 @@table_primary@@
 
@@ -18,6 +18,10 @@ Supplementary Tables~\ref{tab:s-net-upt} and~\ref{tab:s-net-plain} compare UPT a
 @@table_net_plain@@
 
 @@table_net_ratio@@
+
+\paragraph{Where UPT loses against the matched transformer.} UPT is less accurate on the three river networks and about equally accurate on the others. Supplementary Table~\ref{tab:s-repeats} shows on which queries the difference arises. The queries are divided into those whose target value occurs among the calibration targets of the window and those with a new value. This analysis was added after the scoring. On the rivers, the matched transformer is better by @@old_gain_lo@@ to @@old_gain_hi@@ nats at repeated values when no sensor is lost, and at new values the difference is at most @@new_gain_hi@@ nats. The free output of the matched transformer can point to any calibration row for any reason that training has shown to be useful. In UPT, the weight of a row must follow from the density of the readings by Bayes' rule. The other networks have fewer repeated values, so the difference matters less there.
+
+@@table_repeats@@
 
 @@table_net_bin@@
 
@@ -33,13 +37,38 @@ Supplementary Table~\ref{tab:s-density} gives the log loss of the density at the
 
 \subsection{Failures that training never showed}
 
-Supplementary Table~\ref{tab:s-curve} contains the values behind Fig.~5a and the corresponding CRPS, on all $2{,}344$ test windows. The four networks were trained with the same budget and differ only in the kind of network and in the number of sensors that were removed during training.
+Supplementary Table~\ref{tab:s-curve} contains the values behind Fig.~5a and the corresponding CRPS, on all $2{,}344$ test windows. The four networks were trained with the same budget and differ only in the kind of network and in the number of sensors that were removed during training. Supplementary Table~\ref{tab:s-unseen} compares the two kinds of networks, and Supplementary Table~\ref{tab:s-few-many} shows what each of them loses when training contains single failures only.
 
 @@table_curve@@
 
+@@table_unseen@@
+
+@@table_few@@
+
+\subsection{What the protection depends on}
+
+Two further comparisons ask which part of UPT protects it against failures that training never showed. They were added after the scoring of the test windows and use the development windows only (Section~\ref{sn:data}).
+
+\paragraph{The likelihood of the readings.} UPT was trained once more with at most one lost sensor, but without the last term of the loss, the likelihood of the readings. This network still writes one joint density, so its answers agree with each other. Supplementary Table~\ref{tab:s-dev-one} shows that it is as accurate as UPT with zero and one lost sensor and that it falls behind with every further loss. With eight lost sensors its CRPS is @@nolikp_one_8@@\% higher than that of UPT ($95\%$ interval @@nolikplo_one_8@@ to @@nolikphi_one_8@@\%), and from three lost sensors on it is also higher than that of the matched transformer. The theorems explain this. The excess loss under every pattern is at most the joint excess loss $J$, and Theorem~\ref{thm:s-few} bounds $J$ by errors that include the prediction of the readings. Good predictions of the target under the patterns seen in training do not make $J$ small, because the density of the readings can be wrong with little effect on them. The experiment with a known law shows the same (Section~\ref{sn:few}). When up to eight sensors are removed in training, the prediction loss itself covers most of the patterns, and the likelihood of the readings changes the CRPS by at most @@nolikp_any_max@@\% (Supplementary Table~\ref{tab:s-dev-any}).
+
+@@table_dev_one@@
+
+\paragraph{Completion.} The density of the readings can also tie the answers of another network. Let $r(y\mid x)$ be the answer of any network to complete readings, and let $Q(x)$ be the density of the readings that UPT writes. Then $r(y\mid x)\,Q(x)$ is a joint density, and its answer to the surviving readings is
+\begin{equation}
+q_S(y\mid x_S)=\int r(y\mid x_S,u)\,Q(u\mid x_S)\,\mathrm{d}u ,
+\label{eq:s-completion}
+\end{equation}
+where $u$ stands for the lost readings. The answers to complete readings stay as they are. By Theorem~\ref{thm:s-one} and the chain rule, the excess loss of $q_S$ under every pattern $S$ is at most the excess loss of $r$ for complete readings plus $\mathrm{KL}(p(x)\,\|\,Q(x))$, which equation~\eqref{eq:s-readings} bounds in turn. The integral was replaced by the mean over $16$ samples of $u$, in which every reading was filled in that was lost or missing.
+
+The last column of Supplementary Table~\ref{tab:s-dev-one} belongs to the completion of the matched transformer that was trained with at most one lost sensor. With eight lost sensors, its CRPS is @@dev_one_completed_pct_8@@\% lower than that of the direct answers of the same network and only @@complete_upt_8@@\% higher than that of UPT. The protection is thus an effect of the joint density and not of another feature of UPT. The completion does not help a network that has already seen many failures: for the matched transformer trained with up to eight lost sensors, it raises the CRPS by up to @@complete_any_max@@\%.
+
+@@table_dev_any@@
+
 \subsection{Forecast of the cost of failures}
 
-Supplementary Table~\ref{tab:s-atlas} compares the forecast and the realized cost by the number of lost sensors, on $@@atlas_windows@@$ windows and all $2{,}047$ patterns with at least one lost sensor. The realized cost of a pattern is an average over only $48$ queries, so its rank correlation with the forecast cannot reach one even for a perfect forecast. The forecast is made for complete readings, whereas the realized cost includes the gaps in the records.
+Supplementary Table~\ref{tab:s-atlas} compares the forecast and the realized cost by the number of lost sensors, on $@@atlas_windows@@$ windows and all $2{,}047$ patterns with at least one lost sensor. The forecast is about three times the realized cost for three lost sensors and one and a half times for eight, and it is correct within $3\%$ when all eleven are lost. For an exact density, the two would agree on average, so the difference shows that the written density takes the readings to be more informative than they are. Proposition~\ref{prop:s-forecast} bounds this difference by the joint excess loss. The gaps in the records do not explain it. The forecast is made for complete readings and the realized cost is not, but only $0.9\%$ of the readings of the queries are missing.
+
+The realized cost of a pattern is an average over only $48$ queries, so its rank correlation with the forecast cannot reach one even for a perfect forecast. The last two rows of the table therefore compare the forecast with a trial. The queries of a window are divided into two halves. The trial ranks the patterns by the cost realized on one half, and both rankings are compared with the cost realized on the other half. The trial is better for every number of lost sensors. Over all patterns, the mean rank correlation is @@atlas_half_all@@ for the forecast, which needs no query, and @@atlas_trial_all@@ for the trial, which needs $24$ queries with known targets.
 
 @@table_atlas@@
 
