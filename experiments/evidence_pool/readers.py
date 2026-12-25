@@ -29,11 +29,22 @@ from train import take
 LOST, WAYS, KINDS = (0, 3, 6, 9), ('imagined', 'mean', 'ridge', 'refit'), ('linear', 'forest', 'process')
 UPT = ('writer', 'imagined', 'upt', 'free')                                  # the four columns of the kind upt
 
+LOADED = {}
+
 
 def fit(kind, X, y, seed=0):
     """Predictor: rows -> (mean, variance) of a Gaussian, or (quantiles, None)."""
     if kind == 'tabicl' and X.shape[1]:
         from tabicl import TabICLRegressor
+        if not LOADED:                                                         # the weights are read from the disk once, not for every fit
+            load = TabICLRegressor._load_model
+
+            def once(self):
+                if not LOADED:
+                    load(self); LOADED.update({k: getattr(self, k) for k in ('model_path_', 'model_', 'model_config_')})
+                for k, v in LOADED.items():
+                    setattr(self, k, v)
+            TabICLRegressor._load_model = once
         r = TabICLRegressor(device=DEVICE, n_jobs=1).fit(X, y); return lambda Z: (r.predict(Z, output_type='raw_quantiles'), None)
     from sklearn.ensemble import RandomForestRegressor
     from sklearn.gaussian_process import GaussianProcessRegressor
