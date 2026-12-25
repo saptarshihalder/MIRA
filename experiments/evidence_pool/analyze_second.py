@@ -25,7 +25,7 @@ def read(folder, nets=tuple(data.NETS)):
             S.setdefault(s, []).append(v[:, :, j])
         G += [f"{n}|{x.split('|')[0]}" for x in k]; N += [n] * len(k); K += k
     S = {s: np.concatenate(v) for s, v in S.items()}
-    for kind in {s.rsplit('_', 1)[0] for s in S if s.endswith('_s1')}:
+    for kind in sorted({s.rsplit('_', 1)[0] for s in S if s.endswith('_s1')}):
         S[kind] = np.mean([S[f'{kind}_{s}'] for s in SEEDS], 0)                  # mean score of the three seeds
     return S, np.array(G), np.array(N), np.array(K)
 
