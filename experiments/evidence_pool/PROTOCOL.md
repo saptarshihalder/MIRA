@@ -439,6 +439,12 @@ The following was added after the design had been fixed. It is not part of the p
    sensors whose readings are correlated most with its own. Networks, windows and score are those of item 2. Compared are UPT, its two
    parts, and UPT that never saw a failure, each with the free answers of the matched transformer that was trained with randomly lost
    sensors, by the ratio of the CRPS with a 95% interval over the 92 groups. The result will be reported in the paper whatever it shows.
+   **Result (01:06 on 26 December).** With 3, 6 and 9 lost sensors, the CRPS of the matched transformer is 1.212, 1.485, 2.329 times its value
+   without a failure for `best`, 1.090, 1.332, 2.106 times for `block` and 1.065, 1.201, 1.710 times for random failures. UPT divided by the matched
+   transformer: `best` 0.954 [0.943, 0.965], 0.934 [0.922, 0.947], 0.940 [0.927, 0.953]; `block` 0.959 [0.949, 0.968], 0.939 [0.927, 0.951], 0.931
+   [0.919, 0.944]; random failures 0.971, 0.967, 0.945. The lead of UPT is thus larger when sensors fail in groups. UPT that never saw a failure,
+   divided by the same transformer: `best` 0.964, 0.957, 0.973; `block` 0.965, 0.961, 0.963. The free answers of its reader: `best` 1.062, 1.171,
+   1.382; `block` 1.038, 1.167, 1.370.
 9. `later.py`: queries after the calibration, on development windows. **Written at 23:29, before these runs had started.** In training and in both
    tests, the 96 instants of a window are divided into calibration rows and queries at random. In operation the calibration comes first. Here the
    same 96 instants are put in the order of time: the first 48 are the calibration rows, the last 48 the queries. This is harder for every method:

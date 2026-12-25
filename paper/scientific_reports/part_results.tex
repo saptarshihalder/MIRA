@@ -1,10 +1,10 @@
 \subsection{A first test and its lesson}\label{sec:first}
 
-Seven public sensor networks serve as the test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. A window supplies $48$ calibration rows and $48$ queries, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
+Seven public sensor networks serve as the test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants. Its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-A first version of the network, UPT-G, had Gaussian worlds only and no reader. Tested once, on $@@windows_all@@$ windows from September and October 2026 (Supplementary Note, Section~12), it was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer. On failures that training had not shown, UPT-G did better than its counterpart, but this lead depended on the random seed and shrank with longer training. The tie had a price, and its benefit was uncertain.
+A first version of the network, UPT-G, had Gaussian worlds only and no reader. Tested once, on $@@windows_all@@$ windows from September and October 2026 (Supplementary Note, Section~12), it was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer. On failures that training had not shown, UPT-G did better than its counterpart, but this lead depended on the random seed and shrank with longer training. The tie had a price.
 
-The cause lies in the density of the readings, from which equation~\eqref{eq:bayes} computes the weight of every world. On two river networks, @@rep_read_lo@@ and @@rep_read_hi@@\% of all readings repeat a value that the gauge has already shown in the window. Gaussian worlds cannot give an exact repetition a probability of its own, but mosaic states can. Theorem~\ref{thm:imagine} offers a second remedy: to protect the free network instead of replacing it. Both changes were developed on windows from before 10 September 2026.
+Its cause lies in the density of the readings, from which equation~\eqref{eq:bayes} computes the weight of every world. On two river networks, @@rep_read_lo@@ and @@rep_read_hi@@\% of all readings repeat a value that the gauge has already shown in the window. Gaussian worlds cannot give an exact repetition a probability of its own, but mosaic states can. Theorem~\ref{thm:imagine} offers a second remedy: to protect the free network instead of replacing it. Both changes were developed on windows from before 10 September 2026.
 
 \subsection{A second test on later data}\label{sec:second}
 
@@ -22,7 +22,17 @@ The final version was tested once on new days, from 13 October to 23 December 20
 
 \subsection{Failures that training never showed}\label{sec:unseen}
 
-In operation, a network will meet failures that its training did not contain. The strictest case is a training without any failure. Another writer and another reader were therefore trained on queries from which no sensor was removed. By Theorem~\ref{thm:imagine}, this can be enough if the density has learned how the readings depend on each other. The two networks were compared with matched transformers trained with up to eight lost sensors. @@res_never@@
+A network will meet failures that its training did not contain. The strictest case is a training without any failure. Another writer and another reader were therefore trained on queries from which no sensor was removed. By Theorem~\ref{thm:imagine}, this can be enough if the density has learned how the readings depend on each other. The two networks were compared with matched transformers trained with up to eight lost sensors. @@res_never@@
+
+\subsection{Conditions closer to operation}\label{sec:operation}
+
+@@res_operation@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_operation.pdf}
+\caption{\textbf{Conditions closer to operation.} Results on $@@wr_windows@@$ development windows of four networks; vertical lines are $95\%$ intervals over $@@wr_groups@@$ groups. (a) CRPS of UPT relative to the matched transformer when sensors are lost at random, anew for every query, and when the same sensors are missing in the whole window: those most correlated with the target first, or a block of similar sensors. (b) CRPS of the matched transformer and UPT when calibration rows and queries are divided at random, when all queries come after the calibration, and for the same queries after further training on windows in the order of time. The CRPS of the matched transformer with the random division is one, separately for all sensors and for nine lost ones. (c) Share of the targets inside the central $90\%$ interval, averaged over zero, three, six and nine lost sensors. The grey line marks $90\%$.}\label{fig:operation}
+\end{figure}
 
 \subsection{What each part contributes}\label{sec:parts}
 
@@ -32,4 +42,4 @@ In operation, a network will meet failures that its training did not contain. Th
 
 @@res_readers@@
 
-Two additions were tried on development windows and left out (Supplementary Note, Section~10). A critic that weights the imagined rows by their plausibility, trained for example with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}, lowers the CRPS by at most @@critic_best@@\%. A teacher signal, which pulls the hidden features of a damaged query towards those of the complete query, improves the matched transformer by @@teach_plain_lo@@ to @@teach_plain_hi@@\%, but not the writer. A joint density already ties the two answers together. @@res_time2@@
+Two additions were tried on development windows and left out (Supplementary Note, Section~10). A critic that weights the imagined rows, trained for example with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}, lowers the CRPS by at most @@critic_best@@\%. Pulling the hidden features of a damaged query towards those of the complete one improves the matched transformer by @@teach_plain_lo@@ to @@teach_plain_hi@@\%, but not the writer, whose joint density already ties the two answers together. @@res_time2@@
