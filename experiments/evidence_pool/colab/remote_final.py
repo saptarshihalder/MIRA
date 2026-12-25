@@ -21,6 +21,10 @@ JOBS += [(f'r_{n}_s{s}', m, f'--steps 3000 {D} --seed {s}{x}', {}) for s in (2, 
 JOBS += [(f'r_{m}_long', m, f'--steps 10000 {D} --seed 1', {}) for m in ('joint', 'plain')]
 MOSAIC = dict(mosaic=32, use_repeat=False)                       # development of the second design: mosaic states, a reader of complete rows
 JOBS += [(f'n_{k}', 'joint', f'--steps 3000 --val-every 1000 --dev --seed 1 --drop {k}', MOSAIC) for k in ('any', 'one', 'none')] + [('n_reader', 'plain', '--steps 3000 --val-every 1000 --dev --seed 1 --drop none', {})]
+TEACH = ' --teacher runs/a_plain+runs/o_plain+runs/n_reader'        # the answer of three networks to the complete row, to be predicted from the surviving readings
+JOBS += [('t_two', 'joint', A, dict(MOSAIC, states=2)), ('t_teach', 'joint', A + TEACH, MOSAIC), ('t_plain', 'plain', A + TEACH, {}), ('t_lam3', 'joint', A + ' --lam .3', MOSAIC)]
+F2 = '--steps 10000 --val-every 1000 --seed'                       # networks of the second test: writers with mosaic states, and a writer and a reader that never see a failure
+JOBS += [(f'g_joint_s{s}', 'joint', f'{F2} {s}', MOSAIC) for s in (1, 2, 3)] + [('h_joint', 'joint', f'{F2} 1 --drop none', MOSAIC), ('h_plain', 'plain', f'{F2} 1 --drop none', {})]
 
 
 def go(j):

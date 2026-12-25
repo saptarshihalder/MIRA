@@ -11,12 +11,24 @@ from joint import ESCAPE, LOG2PI, SIZES, factored
 from mosaic import snap, step
 
 
-def fill(w, qx, qm, m, g):
-    """m samples of all readings given the surviving ones, from the written density: (B, Q, m, P). Present readings stay as they are."""
-    B, Q, P = qx.shape; n = qm.sum(-1, keepdim=True); d, ld, _, _ = factored(w, qx, qm); C = d.shape[-1]; R = w.L.shape[-1]
-    a = torch.cat([(w.logw + w.ls[..., i])[:, None] - .5 * (d / s ** 2 + ld + n * (LOG2PI + 2 * math.log(s))) for i, s in enumerate(SIZES)], -1)
+def spread(a, y, m, g):
+    """m components of a mixture with log weights a (B, Q, C) for every query. The components are put in the order of their mean answers y, and
+    one is drawn from each of m slices of equal probability. Every sample alone still follows the weights, and the mean of the m answers varies less."""
+    B, Q, C = a.shape; o = y.argsort(-1); c = torch.softmax(a.double(), -1).gather(-1, o).cumsum(-1); u = (torch.arange(m) + torch.rand(B, Q, m, generator=g, dtype=torch.float64)) / m
+    return o.gather(-1, torch.searchsorted(c, u * c[..., -1:]).clamp_max(C - 1))
+
+
+def fill(w, qx, qm, m, g, even=True):
+    """m samples of all readings given the surviving ones, from the written density: (B, Q, m, P). Present readings stay as they are.
+    even: the worlds and states of the samples are spread evenly over the answers (see spread) instead of being drawn independently."""
+    B, Q, P = qx.shape; n = qm.sum(-1, keepdim=True); d, ld, my, _ = factored(w, qx, qm); C = d.shape[-1]; R = w.L.shape[-1]
+    a = torch.cat([(w.logw + w.ls[..., i])[:, None] - .5 * (d / s ** 2 + ld + n * (LOG2PI + 2 * math.log(s))) for i, s in enumerate(SIZES)], -1) if w.ls is not None else w.logw[:, None] - .5 * (d + ld + n * LOG2PI)
     G = a.shape[-1]; a = torch.cat([a] + [t.logw[:, None] + t.evidence(qx, qm) for t in w.mosaics], -1)
-    j = torch.multinomial(torch.softmax(a.double(), -1).reshape(B * Q, -1), m, replacement=True, generator=g).reshape(B, Q, m); i = j.clamp_max(G - 1); c, s = i % C, torch.tensor(SIZES)[i // C][..., None]
+    if even:
+        my = torch.cat([my] * (G // C) + [t.mean()[:, None].expand(B, Q, -1) for t in w.mosaics], -1); j = spread(a, my, m, g)
+    else:
+        j = torch.multinomial(torch.softmax(a.double(), -1).reshape(B * Q, -1), m, replacement=True, generator=g).reshape(B, Q, m)
+    i = j.clamp_max(G - 1); c, s = i % C, torch.tensor(SIZES)[i // C][..., None]
     b = torch.arange(B)[:, None, None]; mu, psi, L = w.mu[b, c].double(), w.psi[b, c].double(), w.L[b, c].double(); s = s.double(); q = qm[:, :, None].double(); x = qx[:, :, None].double()      # (B, Q, m, P[, R])
     A = torch.eye(R, dtype=torch.float64) + torch.einsum('bqmpr,bqmpt,bqmp->bqmrt', L, L, q / psi); h = torch.einsum('bqmpr,bqmp->bqmr', L, q * (x - mu) / (s * psi))
     U = torch.linalg.cholesky(A); rn = lambda *k: torch.randn(*k, generator=g).double()
@@ -28,11 +40,11 @@ def fill(w, qx, qm, m, g):
 
 
 @torch.no_grad()
-def completed(plain, w, b, qx, qm, m, g, snapped=False, critics=None):
+def completed(plain, w, b, qx, qm, m, g, snapped=False, critics=None, even=True):
     """Mixture of y for queries: the mean of the ensemble `plain` over m completions of the readings under the worlds w. The repeated
     calibration values and the broad share are the same in every completion, so only the free components multiply. critics: {name: one
     critic for every reader}; then the completions are weighted by exp(critic), and the result is {name: mixture}, with '' for equal weights."""
-    B, Q, P = qx.shape; X = fill(w, qx, qm, m, g).reshape(B, Q * m, P); one = torch.ones_like(X); out = {k: [] for k in ('', *(critics or ()))}
+    B, Q, P = qx.shape; X = fill(w, qx, qm, m, g, even).reshape(B, Q * m, P); one = torch.ones_like(X); out = {k: [] for k in ('', *(critics or ()))}
     if snapped:                                                                # real or imagined, a reading next to a remembered value is this value
         X = snap(X, b, step(b['sx'], b['sm']))
     for i, net in enumerate(plain):

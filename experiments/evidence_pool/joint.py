@@ -232,7 +232,7 @@ def tail(p, s, v):
 
 class JointNet(nn.Module):
     def __init__(self, d=64, layers=3, heads=4, ff=128, K=2, extra=2, G=2, floor_y=1e-3, floor_x=1e-2,
-                 use_local=True, use_repeat=True, use_global=True, use_value=True, knn=0, slide=0, sizes=False, pair=False, vote=False, mosaic=0):
+                 use_local=True, use_repeat=True, use_global=True, use_value=True, knn=0, slide=0, sizes=False, pair=False, vote=False, mosaic=0, states=1):
         super().__init__()
         self.K, self.E, self.G, self.R = K, extra, G, 1 + K + extra
         self.slide = slide                                # number of observed rows towards which a local world can move
@@ -264,26 +264,31 @@ class JointNet(nn.Module):
                 nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
         self.miss = nn.Parameter(torch.tensor(1.))        # log variance added where a calibration reading is missing
         self.mosaic = mosaic                              # > 0: mosaic states; size of the vectors that choose the remembered rows
-        if mosaic:
-            self.mq, self.mk, self.mqy, self.mky = (nn.Linear(d, mosaic, bias=False) for _ in range(4))
-            self.mx, self.my, self.ms = nn.Linear(d, 4), nn.Linear(d, 6), nn.Linear(2 * d, 3)
-            for m in (self.mx, self.my, self.ms):
-                nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
-            for m in (self.mq, self.mqy):
-                nn.init.normal_(m.weight, std=1e-3)
+        if mosaic:                                        # states: number of mosaic states per calibration row; the further ones start wider
+            self.memory = nn.ModuleList(nn.Module() for _ in range(states - 1))
+            for h in (self, *self.memory):
+                h.mq, h.mk, h.mqy, h.mky = (nn.Linear(d, mosaic, bias=False) for _ in range(4))
+                h.mx, h.my, h.ms = nn.Linear(d, 4), nn.Linear(d, 6), nn.Linear(2 * d, 3)
+                for m in (h.mx, h.my, h.ms):
+                    nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
+                for m in (h.mq, h.mqy):
+                    nn.init.normal_(m.weight, std=1e-3)
+            for h in self.memory:
+                with torch.no_grad():
+                    h.mx.bias.copy_(torch.tensor([-1., 1.5, -1., 1.])); h.my.bias.copy_(torch.tensor([-1., 1.5, .5, 1.5, 0., -1.]))
 
-    def remember(self, b, t, bw, ny, vbar):
+    def remember(self, h, b, t, bw, ny, vbar):
         """The mosaic states: which remembered values every sensor shows in the state of every calibration row."""
         sx, sy, sm = b['sx'], b['sy'], b['sm']; B, n, P = sx.shape; tx, ty = t[:, :, :P], t[:, :, P]; e = torch.cat((t.mean(2), ty), -1)
-        s = self.ms(e); eye = torch.eye(n, dtype=torch.bool); far = -.5 * self.near[1].clamp_max(60.); rep = lambda same, on: (same * on).sum(1) / on.sum(1).clamp_min(1)
-        c = self.mx(tx); same = ((sx[:, :, None] - sx[:, None]).abs() < 1e-6) & (sm[:, :, None] * sm[:, None] > 0) & ~eye[None, :, :, None]
+        s = h.ms(e); eye = torch.eye(n, dtype=torch.bool); far = -.5 * self.near[1].clamp_max(60.); rep = lambda same, on: (same * on).sum(1) / on.sum(1).clamp_min(1)
+        c = h.mx(tx); same = ((sx[:, :, None] - sx[:, None]).abs() < 1e-6) & (sm[:, :, None] * sm[:, None] > 0) & ~eye[None, :, :, None]
         share = rep(same.any(2).float(), sm).mul(.9).add(.05)                    # closed-form share of the readings that repeat another one
         rho = torch.sigmoid(c[..., 0] + torch.logit(share)[:, None]); var = bw * torch.exp(bounded(c[..., 1], 5.)) + 1e-6
-        A = (self.mq(tx).transpose(1, 2) @ self.mk(tx).permute(0, 2, 3, 1)) / math.sqrt(self.mosaic) + (far * torch.exp(bounded(s[..., 1:2], 2.)) - 1.)[:, None]
+        A = (h.mq(tx).transpose(1, 2) @ h.mk(tx).permute(0, 2, 3, 1)) / math.sqrt(self.mosaic) + (far * torch.exp(bounded(s[..., 1:2], 2.)) - 1.)[:, None]
         A = torch.where(eye, c[..., 2].transpose(1, 2)[..., None] + 1.5, A); A = torch.where(sm.transpose(1, 2)[:, :, None] > 0, A, -1e4)
         A = torch.softmax(torch.cat((A, (c[..., 3].transpose(1, 2) - 2.5)[..., None]), -1), -1)
-        z = self.my(ty); sh = ((sy[:, :, None] - sy[:, None]).abs() < 1e-6) & ~eye; o = rep(sh.any(2).float(), torch.ones_like(sy))[:, None].expand(B, n)
-        Ay = self.mqy(ty) @ self.mky(ty).transpose(1, 2) / math.sqrt(self.mosaic) + far * torch.exp(bounded(s[..., 2:], 2.)) - 1.
+        z = h.my(ty); sh = ((sy[:, :, None] - sy[:, None]).abs() < 1e-6) & ~eye; o = rep(sh.any(2).float(), torch.ones_like(sy))[:, None].expand(B, n)
+        Ay = h.mqy(ty) @ h.mky(ty).transpose(1, 2) / math.sqrt(self.mosaic) + far * torch.exp(bounded(s[..., 2:], 2.)) - 1.
         Ay = torch.softmax(torch.where(eye, z[..., 5:] + 1.5, Ay), -1)
         ly = torch.log_softmax(torch.stack((z[..., 0] + (.1 + o).log(), z[..., 1] + (1.1 - o).log(), z[..., 2] - 2.), -1), -1)
         vy = torch.stack((torch.full_like(sy, 1e-6), ny * torch.exp(bounded(z[..., 3], 6.)) + 1e-6, vbar[:, None] * torch.exp(bounded(z[..., 4] + .7, 4.)) + 1e-6), -1)
@@ -436,7 +441,7 @@ class JointNet(nn.Module):
             parts.append((lw, mu, ps, (LR * free)[:, None] * s[:, :, None], sy, py, torch.zeros(B, n, self.R), *tail(tl[..., 4] + 1.5, tl[..., 5], vbar[:, None])))
         if self.mosaic:
             bw = torch.where(sm > 0, torch.minimum((.5 * (self.gk if self.knn else sp[:, None])) ** 2 + 1e-4, psi[:, None]), psi[:, None])
-            lm, mos = self.remember(b, t, bw, ny if self.slide else .25 * vbar[:, None], vbar)
+            mos = [self.remember(h, b, t, bw, ny if self.slide else .25 * vbar[:, None], vbar) for h in (self, *self.memory)]; lm = torch.cat([l - math.log(len(mos)) for l, _ in mos], 1)
         if self.sizes:
             shares += [sr[:, :, i] for i in range(3) if self.use[1 + i]]
         if self.slide:                                                         # the other worlds do not use the paths
@@ -449,7 +454,9 @@ class JointNet(nn.Module):
         c = n if self.slide and self.use[1] else 0; o = z[0].shape[1] - c
         ranks = tuple(x for x in ((o, self.R), (c, self.R + self.slide)) if x[0])
         if self.mosaic:
-            lw = torch.log_softmax(torch.cat((z[0], lm), 1), -1); z[0] = lw[:, :-n]; mos.logw = lw[:, -n:]; mos = (mos,)
+            lw = torch.log_softmax(torch.cat((z[0], lm), 1), -1); k = z[0].shape[1]; z[0] = lw[:, :k]; mos = tuple(m for _, m in mos)
+            for i, m in enumerate(mos):
+                m.logw = lw[:, k + i * n:k + (i + 1) * n]
         else:
             z[0] = torch.log_softmax(z[0], -1); mos = ()
         return Worlds(z[0], *z[1:], torch.cat(shares, 1) if self.sizes else None, ranks, mos)
@@ -460,6 +467,12 @@ class JointNet(nn.Module):
 
 
 # ------------------------------------------------------------------ scores of the predictive mixture
+def absolute(m, s):
+    """E|m + s N(0, 1)|"""
+    z = m / s
+    return s * math.sqrt(2 / math.pi) * torch.exp(-.5 * z * z) + m * torch.erf(z / math.sqrt(2))
+
+
 def crps(lw, mean, var, y, chunk=4096):
     """Closed-form CRPS of a Gaussian mixture (Grimit et al. 2006); inputs (N, C) and (N,)."""
     def A(m, s):

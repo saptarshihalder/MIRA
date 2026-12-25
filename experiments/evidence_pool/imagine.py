@@ -17,14 +17,8 @@ from complete import completed
 from critic import load_critics
 from devscore import NETS
 from evaluate import load, nested_masks, pool_worlds, predict
-from joint import escape, predictive
+from joint import absolute, escape, predictive
 from train import take
-
-
-def absolute(m, s):
-    """E|m + s N(0, 1)|"""
-    z = m / s
-    return s * math.sqrt(2 / math.pi) * torch.exp(-.5 * z * z) + m * torch.erf(z / math.sqrt(2))
 
 
 def prune(lw, m, v, k):
@@ -51,8 +45,10 @@ def cell(lw, m, v, y, half):
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--system', action='append', required=True); ap.add_argument('--extra', action='append', default=[]); ap.add_argument('--critic', action='append', default=[], help='system=run of critic.py, trained for the only reader of this system'); ap.add_argument('--out', required=True); ap.add_argument('--device', default='cpu')
-    ap.add_argument('--folder', default='dev_panels'); ap.add_argument('--every', type=int, default=2); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--chunk', type=int, default=16); ap.add_argument('--lost', default='0,1,3,6,8,9,10'); ap.add_argument('--top', type=int, default=256)
+    ap.add_argument('--folder', default='dev_panels'); ap.add_argument('--every', type=int, default=2); ap.add_argument('--nets', default=','.join(NETS)); ap.add_argument('--threads', type=int, default=0); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--independent', action='store_true', help='draw the worlds of the samples independently'); ap.add_argument('--chunk', type=int, default=16); ap.add_argument('--lost', default='0,1,3,6,8,9,10'); ap.add_argument('--top', type=int, default=256)
     a = ap.parse_args(); lost = [int(k) for k in a.lost.split(',')]; t0 = time.time(); S = {}
+    if a.threads:
+        torch.set_num_threads(a.threads)
     if a.device != 'cpu':
         torch.set_default_device(a.device)
     get = lambda v: [load(r)[0].eval().to(a.device) for r in v.split('+') if r]
@@ -61,7 +57,7 @@ def main():
     X = {e.split('=')[0]: get(e.split('=')[1]) for e in a.extra}; K = {e.split('=')[0]: {k: [c.to(a.device)] for k, c in load_critics(e.split('=')[1]).items()} for e in a.critic}
     names = [f'{n}|{k}' for n, (w, r) in S.items() for k in ('U', *(('F', 'D', *(f'K:{c}' for c in K.get(n, ()))) if r else ()), *(f'D:{x}' for x in X))] + [f'F:{x}' for x in X]
     out, G = {}, []; print(names, flush=True)
-    for net in NETS:
+    for net in a.nets.split(','):
         d = torch.load(Path(a.folder) / f'dev_{net}.pt', weights_only=False, map_location='cpu'); s = np.arange(0, d['pool']['n'], a.every); t = torch.as_tensor(s, device='cpu'); p = data.panel_pool(d, t); masks = nested_masks(p['qnat'])
         half = (torch.as_tensor(data.step(net, d['pool']['qy'][t].double().numpy()) / 2, device=a.device) / p['yscale'][:, None].double()).float(); G += [f"{net}|{d['pool']['keys'][i].split('|')[0]}" for i in s]
         for i in range(0, len(s), a.chunk):
@@ -71,9 +67,9 @@ def main():
                 for n, (w, r) in S.items():
                     E.append(escape(*predictive(W[n], b['qx'], qm)[:3])); state = g[n].get_state()
                     if r:
-                        o = completed(r, W[n], b, b['qx'], qm, a.samples, g[n], True, K.get(n)); E += [predict(r, b, b['qx'], qm), *(o.values() if n in K else [o])]
+                        o = completed(r, W[n], b, b['qx'], qm, a.samples, g[n], True, K.get(n), not a.independent); E += [predict(r, b, b['qx'], qm), *(o.values() if n in K else [o])]
                     for x in X.values():
-                        g[n].set_state(state); E.append(completed(x, W[n], b, b['qx'], qm, a.samples, g[n], True))          # the same imagined readings for every reader
+                        g[n].set_state(state); E.append(completed(x, W[n], b, b['qx'], qm, a.samples, g[n], True, None, not a.independent))          # the same imagined readings for every reader
                 E += [predict(x, b, b['qx'], qm) for x in X.values()]; y = b['qy']; f = lambda t: t.reshape(-1, t.shape[-1])
                 M = gram([tuple(f(t) for t in prune(*e, a.top)) for e in E], y.reshape(-1)).reshape(*y.shape, len(E), len(E)).mean(1)
                 out.setdefault(('G', k), []).append(M.cpu().numpy()); out.setdefault(('B', k), []).append(torch.stack([cell(*e, y, half[z]) for e in E], -1).cpu().numpy())

@@ -50,6 +50,10 @@ class Mosaic:
         lw = (w[0] + w[1].clamp_min(1e-30).log())[..., None] + self.ly[:, None]; ex = lambda t: t[:, None].expand(B, Q, n, K).reshape(B, Q, n * K)
         return lw.reshape(B, Q, n * K), ex(self.y[..., None].expand(B, n, K)), ex(self.vy)
 
+    def mean(self):
+        """Mean of the target in every state: (B, n)."""
+        return (self.Ay @ self.y[..., None])[..., 0]
+
     def draw(self, i, g):
         """i (B, S): states -> readings of all sensors (B, S, P). Exact repetitions return the remembered value itself."""
         B, S = i.shape; n, P = self.x.shape[1:]; b = torch.arange(B)[:, None]

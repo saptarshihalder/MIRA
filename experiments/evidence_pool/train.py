@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import data
-from joint import JointNet, predictive, escape, mix_logpdf, mix_logcell, crps
+from joint import JointNet, absolute, predictive, escape, mix_logpdf, mix_logcell, crps
 import plain
 
 
@@ -105,6 +105,8 @@ def main():
     ap.add_argument('--device', default='cpu'); ap.add_argument('--val-n', type=int, default=40)
     ap.add_argument('--cell', type=int, default=0, help='1: likelihood of the reporting step that holds the target instead of the density at the target')
     ap.add_argument('--dev', action='store_true', help='keep the targets of the development windows out of training')
+    ap.add_argument('--teacher', default='', help='run+run: trained networks that see every row complete; the network also learns to predict their answer from the surviving readings')
+    ap.add_argument('--distill', type=float, default=.5, help='share of the answers of the teacher in the target loss'); ap.add_argument('--draws', type=int, default=8)
     a = ap.parse_args()
     if a.device != 'cpu':
         torch.set_default_device(a.device)
@@ -113,7 +115,10 @@ def main():
     nets = list(data.NETS) if a.nets == 'all' else a.nets.split(',')
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     arch = json.loads(a.arch)
-    model = (JointNet if a.model == 'joint' else plain.PlainNet)(**arch)
+    model = (JointNet if a.model == 'joint' else plain.PlainNet)(**arch); T = []
+    if a.teacher:
+        from evaluate import load, predict
+        T = [load(r)[0].eval().to(a.device).requires_grad_(False) for r in a.teacher.split('+')]
     dec = [p for p in model.parameters() if p.dim() > 1]; nod = [p for p in model.parameters() if p.dim() <= 1]
     opt = torch.optim.AdamW([dict(params=dec, weight_decay=1e-2), dict(params=nod, weight_decay=0.)], lr=a.lr, betas=(.9, .98))
     warm = 100
@@ -152,15 +157,25 @@ def main():
         k = {'any': torch.where(u < .4, torch.randint(0, 2, (B, a.queries)), torch.randint(0, 9, (B, a.queries))),
              'one': torch.randint(0, 2, (B, a.queries)), 'none': torch.zeros(B, a.queries, dtype=torch.long)}[a.drop].float()
         qm = query_masks(nat, k)
+        if T:                                                                  # targets drawn from the answer of the teacher to the complete row
+            with torch.no_grad():
+                l, m, v = predict(T, b, qx, nat); i = torch.multinomial(l.exp().reshape(-1, l.shape[-1]), a.draws, replacement=True).reshape(B, a.queries, -1)
+                ty = m.gather(-1, i) + v.gather(-1, i).sqrt() * torch.randn(i.shape)
         opt.zero_grad(set_to_none=True); step_nll = step_x = 0.
         for c in torch.arange(B).chunk(a.micro):
             r = slice(int(c[0]), int(c[-1]) + 1); share = len(c) / B
             lw, m, v, lz = answer(model, take(b, r), qx[r] * qm[r], qm[r])
             nll = -mix_logcell(lw, m, v, qy[r], qh[r]) if a.cell else -mix_logpdf(lw, m, v, qy[r])
             loss = nll.clamp_max(50).mean()
+            if T:
+                ex = lambda t: t[:, :, None].expand(-1, -1, a.draws, *t.shape[2:]).flatten(1, 2)
+                loss = (1 - a.distill) * loss - a.distill * mix_logcell(ex(lw), ex(m), ex(v), ty[r].flatten(1), ex(qh[r])).clamp_min(-50).mean()
             if a.crps:                                                      # CRPS of the 24 heaviest components
-                l, i = lw.topk(min(24, lw.shape[-1]), -1); f = lambda t: t.reshape(-1, t.shape[-1])
-                loss = loss + a.crps * crps(f(l - torch.logsumexp(l, -1, keepdim=True)), f(m.gather(-1, i)), f(v.gather(-1, i)), qy[r].reshape(-1)).clamp_max(10).mean()
+                l, i = lw.topk(min(24, lw.shape[-1]), -1); f = lambda t: t.reshape(-1, t.shape[-1]); q3 = f(l - torch.logsumexp(l, -1, keepdim=True)), f(m.gather(-1, i)), f(v.gather(-1, i))
+                c = crps(*q3, qy[r].reshape(-1))
+                if T:                                                       # the term that does not depend on the target is the same for the drawn targets
+                    d = lambda y: (q3[0].exp()[:, None] * absolute(y[..., None] - q3[1][:, None], q3[2][:, None].sqrt())).sum(-1); c = c + a.distill * (d(ty[r].reshape(-1, a.draws)).mean(1) - d(qy[r].reshape(-1, 1))[:, 0])
+                loss = loss + a.crps * c.clamp_max(10).mean()
             xn = (-lz / qm[r].sum(-1).clamp_min(1)).clamp_max(20).mean() if lz is not None else torch.zeros(())
             if a.lam and lz is not None:
                 loss = loss + a.lam * xn
