@@ -3,6 +3,8 @@
 
 This section reports the first test in full. It was carried out with UPT-G, the version without mosaic states and without a reader. All values refer to the windows between 10 September and 12 October 2026 for which TabPFN-3.5 returns a prediction, unless stated otherwise. UPT-G and the matched transformer are averages of three networks. Intervals are $t$ intervals over the $49$ groups of network and period. For a single network, they are $t$ intervals over its $4$ or $11$ groups.
 
+The stored outputs of TabPFN-3.5 contain its density at the observed value, but not the probability of the reporting step. In its log loss, this probability is approximated by the density times the width of the step, but at most one. The approximation is in favour of TabPFN-3.5 when a peak of its density is narrower than the step.
+
 \subsection{Primary comparisons}
 
 Supplementary Table~\ref{tab:main} and Supplementary Fig.~\ref{fig:results} show the scores. Supplementary Table~\ref{tab:s-primary} gives the nine comparisons that were declared before scoring. @@exact_text@@

@@ -1052,6 +1052,8 @@ CRPS with imagined readings divided by the CRPS with another way of handling los
 
 This section reports the first test in full. It was carried out with UPT-G, the version without mosaic states and without a reader. All values refer to the windows between 10 September and 12 October 2026 for which TabPFN-3.5 returns a prediction, unless stated otherwise. UPT-G and the matched transformer are averages of three networks. Intervals are $t$ intervals over the $49$ groups of network and period. For a single network, they are $t$ intervals over its $4$ or $11$ groups.
 
+The stored outputs of TabPFN-3.5 contain its density at the observed value, but not the probability of the reporting step. In its log loss, this probability is approximated by the density times the width of the step, but at most one. The approximation is in favour of TabPFN-3.5 when a peak of its density is narrower than the step.
+
 \subsection{Primary comparisons}
 
 Supplementary Table~\ref{tab:main} and Supplementary Fig.~\ref{fig:results} show the scores. Supplementary Table~\ref{tab:s-primary} gives the nine comparisons that were declared before scoring. The CRPS of UPT-G was computed from the $512$ Gaussian densities with the largest weights in each prediction, a rule that was fixed before the scoring. With all $2{,}631$ densities of the average of three networks, the six CRPS ratios in the table change by at most 0.0002, and the CRPS of a single window changes by at most 1.2\%.
@@ -1261,7 +1263,7 @@ NO$_2$ & 4.81 & 4.77 & 4.76 & 4.75 & 4.96 & 4.93 & 4.92 & 4.91 & 0.71 \\
 
 \smallskip
 \begin{minipage}{\linewidth}\footnotesize
-Means over the windows of a network, in nats. Comb.\ is the weighted average of UPT-G and TabPFN-3.5, and $w$ is the mean weight of UPT-G in it when no sensor is lost. The values for TabPFN-3.5 use the approximation described in Methods.
+Means over the windows of a network, in nats. Comb.\ is the weighted average of UPT-G and TabPFN-3.5, and $w$ is the mean weight of UPT-G in it when no sensor is lost. The values for TabPFN-3.5 use the approximation described at the start of this section.
 \end{minipage}
 \end{table}
 
