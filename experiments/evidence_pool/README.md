@@ -33,7 +33,7 @@ dated amendments; the section on the second test was pushed before its data were
 `theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together) and the two experiments with a
 known law.
 
-`steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on
+`requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on
 its processors; `cpu_final.py`: training without a graphics card). `results/` holds the scores of every test window, from which all numbers, tables and
 figures of the paper are computed by `paper/scientific_reports/tools`. `results/second_dev/` is only a test of the scripts. `scratch/` holds
 old versions of scripts and tests; nothing in it belongs to the results.

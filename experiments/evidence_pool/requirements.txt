@@ -1,0 +1,10 @@
+# Versions used for the second test and all later checks, with Python 3.13. The images of modal_*.py name the same versions.
+torch==2.16.0
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
+rdata==1.1.0          # fetch_second.py: files of the British air-quality network
+# comparison methods only: tabicl==2.2.1 (readers.py, tabicl_second.py), tabpfn==9.1.0 with a licence key of its own (tabpfn_second.py)
+# runs on rented machines only: modal==1.7.1

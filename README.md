@@ -1,5 +1,21 @@
 # MIRA
 
+## Universal pool transformers answer every pattern of sensor failures with one joint density
+
+Code, protocols, data and results of this paper:
+
+| Part | Place |
+|---|---|
+| code, the order in which to run it, package versions | [`experiments/evidence_pool`](experiments/evidence_pool) (`README.md`, `steps.sh`, `requirements.txt`) |
+| dated protocols of both tests with all amendments | [`experiments/evidence_pool/PROTOCOL.md`](experiments/evidence_pool/PROTOCOL.md) |
+| scores of every method on every test window | [`experiments/evidence_pool/results`](experiments/evidence_pool/results) |
+| sensor data with digests | [`data_snapshots/v16`](data_snapshots/v16) and [`v17`](data_snapshots/v17) (training and first test), [`second`](data_snapshots/second) (second test) |
+| manuscript, supplement, figures | [`paper/scientific_reports`](paper/scientific_reports) |
+
+Everything below describes earlier projects in this repository.
+
+## Earlier projects
+
 **Current status (October 7):** the lifted cavity paper is drafted in NeurIPS format, with every number regenerated
 from committed per-task scores. The draft is at [paper/lifted_cavity/main.pdf](paper/lifted_cavity/main.pdf) and the
 results are summarized in [docs/LIFTED_CAVITY_RESULTS.md](docs/LIFTED_CAVITY_RESULTS.md).
