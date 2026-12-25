@@ -64,7 +64,7 @@ for k, c, n in (('sensor', VOTE, 'votes on $y$, trained'), ('lifted', JOINT, 'vo
             q[d['d']].append(d['total'])
     ax.scatter(sorted(q), [np.median(q[t]) for t in sorted(q)], s=20, color=c, edgecolor='white', lw=.6, zorder=3, label=n)
 ax.set_xlabel('strength $d$ of the shared disturbance'); ax.set_ylabel('excess loss, 4 patterns (nats)'); ax.set_xlim(-.05, 2.1); ax.set_ylim(-.04, 2.05); ax.set_yticks([0, .5, 1, 1.5])
-ax.legend(loc='upper left', handlelength=1.8, borderaxespad=.1, fontsize=6)
+ax.legend(loc='upper left', handlelength=1.8, borderaxespad=.1, fontsize=6, frameon=True, facecolor='white', edgecolor='none', framealpha=1, borderpad=.2)
 for a, l, y in zip(axs, 'abcd', (.06, .06, -.235, -.235)):
     panel(a, l, y)
 save(fig, 'fig_floor')

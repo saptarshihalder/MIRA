@@ -429,6 +429,14 @@ The following was added after the design had been fixed. It is not part of the p
    number of samples in a separate trial. The excess losses of the 256 patterns became larger by 0.006 nats on average and by at most 0.016; the largest of them is
    0.011 before and after. The paper contains the corrected values. The
    number D in `theory/patterns.py` had a choice of the same kind. After its correction no printed value changed.
+6. `fill_in.py`: the log loss per lost reading of the three densities of item 2, on the same windows (23:06).
+7. `theory/check_combined.py`: the bound that follows from Theorems 3 and 4 together, on 20,000 random Gaussian laws (23:05).
+8. `outages.py`: failures in groups, on development windows. **Written at 23:09, before these runs had started.** Both tests remove sensors at
+   random and anew for every query. Here all queries of a window lose the same 3, 6 or 9 sensors, in one of two orders: `best`, the sensors
+   with the highest absolute correlation with the target over the calibration rows first, or `block`, a random sensor together with the
+   sensors whose readings are correlated most with its own. Networks, windows and score are those of item 2. Compared are UPT, its two
+   parts, and UPT that never saw a failure, each with the free answers of the matched transformer that was trained with randomly lost
+   sensors, by the ratio of the CRPS with a 95% interval over the 92 groups. The result will be reported in the paper whatever it shows.
 
 Correction to "Tried and not used" above: the critic trained with the log loss of the target lowers the CRPS by up to 0.4%, not 0.3%. The
 imagined rows in that comparison were still drawn independently of each other (item 5 of the same list came later).

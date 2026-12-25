@@ -47,6 +47,7 @@ once second_score $P score_second.py --panels second_panels --out results/second
 once second_score_all $P score_second.py --panels second_panels --out results/second --device $D --only all --third
 once second_analysis $P analyze_second.py --scores results/second --out results/second/analysis.json
 once second_timing $P timing_second.py --panel second_panels/second_usgs_q_f.pt --out results/second/timing_$D.json --device $D
+once check_combined $P theory/check_combined.py
 for s in 0 1 2; do once imagined_$s $P theory/imagined.py --seed $s --device $D --out results/theory/imagined_$s.jsonl; done
 cat results/theory/imagined_[0-2].jsonl > results/theory/imagined.jsonl
 once second_check $P check_second.py --scores results/second --panels second_panels --out results/second/check.json
@@ -61,6 +62,11 @@ once variants_networks $P score_second.py --panels dev_panels --prefix dev_ --ne
 once variants_gaussian $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --out results/variants/gaussian --device $D --networks '{"normal": [["closed"], ["runs/a_plain"]]}'
 once variants_rows $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --samples 64 --top 640 --chunk 4 --pairs 32 --out results/variants/rows64 --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]]}'
 once variants $P variants.py --folder results/variants --out results/variants.json
+for n in ${N//,/ }; do once fill_in_$n $P fill_in.py --panels dev_panels --nets $n --every 8 --out results/variants/fill_in/$n.npz; done
+once fill_in $P fill_in.py --summary results/variants/fill_in --out results/variants/fill_in.json
+once outage_panels $P outages.py --panels dev_panels --out outage_panels                                    # failures in groups
+for k in best block; do once outages_$k $P score_second.py --panels outage_panels/$k --prefix dev_ --nets $N --every 8 --out results/outages/$k --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'; done
+once outages $P outages.py --summary results/outages --random results/variants --out results/outages.json
 for n in ${N//,/ }; do once readers_$n $P readers.py --net $n --folder dev_panels --every 8 --kinds linear,forest,process --out results/readers/simple_${n}_0.npz; done
 if $P -c 'import tabicl' 2>/dev/null; then                                    # TabICLv2, package tabicl 2.2.1
   for n in ${N//,/ }; do once tabicl_$n $P readers.py --net $n --folder dev_panels --every 24 --queries 6 --kinds tabicl,upt --device $D --out results/readers/tabicl_${n}_0.npz; done

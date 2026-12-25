@@ -384,6 +384,20 @@ R_S\ \le\ R_T(r)+I_{S\to T}\ \le\ R_T(r)+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr) .
 
 \paragraph{What the theorem says.} The predictor $r$ receives a complete row and is not told which of its readings are real. Part (a) says that this ignorance keeps its answers consistent, and part (c) says that every consistent set of answers arises in this way. If the predictor is told which readings are imagined, the function $r$ changes with $S$, and the answers are in general no longer the conditionals of one density. The bound separates two tasks. Its first term is the error of $r$ on real, complete rows. It does not depend on the failure. The second term is the error of $Q$ when it fills in the lost readings. It does not depend on $r$. A predictor can therefore be trained on complete rows alone, it can be frozen, and it can be of a kind that does not accept missing inputs.
 
+\begin{corollary}[$P+2$ numbers for any predictor]\label{cor:s-any}
+Let $Q(x)$ have a hidden state, with the fill-in losses $I_1,\dots,I_P$ and the state error $D$ of Section~\ref{sn:few}. Then, for every predictor $r$ and every true law, the answers of equation~\eqref{eq:s-imagine} satisfy
+\begin{equation}
+\max_SR_S\ \le\ R_{\{1,\dots,P\}}(r)+\sum_{j=1}^{P}I_j+D .
+\label{eq:s-any}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Steps~1 to~3 in the proof of Theorem~\ref{thm:s-few} use the readings only. They give equation~\eqref{eq:s-readings}, which bounds the last term of equation~\eqref{eq:s-imagine-bound}.
+\end{proof}
+
+None of these numbers concerns a row with more than one lost reading. A predictor that is accurate on complete rows is therefore safe when any number of sensors fails, if it is given a density that can fill in any single reading and knows how often each hidden state occurs. For UPT, $r$ is the average of $Q(y\mid x)$ and the reader. The bound held on $20{,}000$ random Gaussian laws with random densities and random linear predictors.
+
 \paragraph{Rows that cannot occur.} An imagined row may be unlike all rows on which $r$ was trained, and the answer of $r$ to it may be useless. The theorem covers this case. Suppose that $Q(u\mid x_S)$ gives the probability $\alpha$ to such rows. The remaining answers keep the weight $1-\alpha$, so the useless ones cost at most $\log(1/(1-\alpha))$ nats, and this cost is part of $I_{S\to T}$.
 
 \paragraph{Averages of tied predictors.} Let $r_1$ and $r_2$ be two predictors, let $q^1_S$ and $q^2_S$ be their answers under the same density $Q(x)$, and let $0<\theta<1$. The average $\theta r_1+(1-\theta)r_2$ is again a predictor for complete rows, so
@@ -961,6 +975,8 @@ Ratio of the CRPS of two systems on every third target ($1{,}770$ windows, $112$
 \end{table}
 
 \paragraph{One reader with three densities.} By Theorem~\ref{thm:s-imagine}, a failure adds at most the error that the density of the readings makes when it fills in the lost ones. A better density should therefore help every predictor. This was tested on $550$ development windows after the design had been fixed. The same matched transformer answered with imagined readings from three densities (Supplementary Table~\ref{tab:s-writers}): that of the writer of UPT, that of the writer of UPT-G, and the closed-form Gaussian model of the window, which both writers receive as an input. With the writer of UPT, the reader's answers to imagined rows are better than its own free answers, by 0.7, 1.5 and 4.1\% with three, six and nine lost sensors. With the writer of UPT-G they are not better: the CRPS is 0.6, 1.4 and 0.2\% higher. With the Gaussian model it is 3.2, 7.4 and 8.4\% higher. The reader and its weights are the same in all three cases, so the density alone makes the difference. It is not enough to fill in the lost readings in some plausible way. The density must also be good, and this is what the writer learns.
+
+The error of a density in filling in the lost readings, the last term of equation~\eqref{eq:s-imagine-bound}, cannot be measured, because the true law is unknown. The difference between two densities can be measured, because the unknown entropy cancels. Per lost reading, the log loss of the writer of UPT-G is 0.97 to 1.01 nats higher than that of the writer of UPT. The Gaussian model is worse than the writer of UPT in all 92 groups, by 1.46 to 1.57 nats in the median. Its mean is far higher still, because it considers a few readings almost impossible. The better a density fills in the lost readings, the better are the answers of the reader.
 
 \begin{table}[ht]
 \caption{\label{tab:s-writers}One reader with three densities.}

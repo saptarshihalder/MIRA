@@ -34,6 +34,10 @@ def values(R, fmt):
         V |= {f'wr_{q}_{k}_{l}': f(X[f'{q}_{k}'][str(l)]['ratio']) for q in ('writer', 'imagined', 'upt') for k in ('s1', 'old', 'none', 'normal') for l in LOST}
         V |= {f'wr_gain_{k}_{l}': f(abs(pc(X[f'imagined_{k}'][str(l)])), 1) for k in ('s1', 'old', 'normal') for l in LOST}
         assert all(X['imagined_s1'][str(l)]['hi'] < 1 and X['imagined_normal'][str(l)]['lo'] > 1 and X['imagined_old'][str(l)]['ratio'] > 1 and X['upt_normal'][str(l)]['lo'] > 1 for l in LOST[1:])
+    p = R / 'variants' / 'fill_in.json'
+    if p.exists():
+        X = json.loads(p.read_text()); X, G = X['rows'], X['groups']; V['fi_old_lo'], V['fi_old_hi'] = span([X['old'][str(l)]['more'] for l in LOST[1:]], 2); V['fi_normal_lo'], V['fi_normal_hi'] = span([X['normal'][str(l)]['median'] for l in LOST[1:]], 2)
+        assert all(X['normal'][str(l)]['worse'] == G and X['old'][str(l)]['more'] > X['old'][str(l)]['half'] and X['normal'][str(l)]['more'] > 10 * X['normal'][str(l)]['median'] for l in LOST[1:]); V['fi_groups'] = str(G)
     p = R / 'readers.json'
     if p.exists():
         X = json.loads(p.read_text()); T0, X = X['sets'], X['rows']; rows = []; KIND = (('linear', 'Bayesian linear regression'), ('forest', 'Random forest'), ('process', 'Gaussian process'), ('tabicl', 'TabICLv2, a foundation model')); V |= {'rd_windows': big(T0['simple']['windows']), 'rd_groups': str(T0['simple']['groups']), 'ti_windows': big(T0['tabicl']['windows']), 'ti_groups': str(T0['tabicl']['groups'])}

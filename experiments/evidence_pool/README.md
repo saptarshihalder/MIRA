@@ -16,7 +16,8 @@ dated amendments; the section on the second test was pushed before its data were
 | `tabpfn_second.py`, `modal_tabpfn.py` | TabPFN-3.5 on every third target of the second test (planned; not carried out, because its licence key is rejected) |
 | `check_second.py`, `exact_second.py` | second computation of the primary comparisons and further checks; the CRPS with all components of the mixtures; added after the scoring |
 | `tabicl_second.py`, `modal_tabicl.py` | TabICLv2 on every third target of the second test, by itself and with imagined readings, added after the scoring |
-| `variants.py` | one reader with several writers on development windows, added after the design was fixed |
+| `variants.py`, `fill_in.py` | one reader with several writers on development windows, and how well each of them fills in lost readings; added after the design was fixed |
+| `outages.py` | failures in groups on development windows: the most informative sensors first, or a block of similar sensors; added after the scoring |
 | `readers.py` | imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2 on development windows, added after the design was fixed |
 | `timing_second.py`, `example_second.py` | computing time; the example window of Figure 3 |
 | `readings.py`, `imagine.py`, `density_only.py`, `critic.py`, `explore.py` | development of the final design on development windows, with the critics and the teacher signal that were left out |
@@ -29,7 +30,7 @@ dated amendments; the section on the second test was pushed before its data were
 | `exact_crps.py`, `check_precision.py`, `check_quantiles.py`, `repeats.py` | numerical checks and the analysis of repeated target values, all added after the scoring |
 | `devpanel.py`, `devscore.py`, `devcomb.py` | development windows (before 10 September 2026) used to choose the designs |
 
-`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4) and the two experiments with a
+`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together) and the two experiments with a
 known law.
 
 `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on

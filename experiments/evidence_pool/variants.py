@@ -3,7 +3,7 @@
     python score_second.py --panels dev_panels --prefix dev_ --nets usgs_ny,usgs_wa,dwd_p,aurn_pm25 --every 8 --out results/variants --networks \\
         '{"s1": [["runs/n_any"], ["runs/a_plain"]], "old": [["runs/a_full"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'
     python score_second.py (the same windows) --out results/variants/gaussian --networks '{"normal": [["closed"], ["runs/a_plain"]]}'
-    python score_second.py (the same windows) --samples 64 --out results/variants/rows64 --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]]}'
+    python score_second.py (the same windows) --samples 64 --top 640 --chunk 4 --pairs 32 --out results/variants/rows64 --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]]}'
     python variants.py --folder results/variants --out results/variants.json
 
 s1: writer with mosaic states; old: writer of the first design (Gaussian worlds only); both with the reader a_plain. none: writer and reader that were
