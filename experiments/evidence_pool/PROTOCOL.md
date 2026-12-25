@@ -185,7 +185,7 @@ of Modal finished without divergence (10,000 steps in 34 minutes each), and thei
 networks. The training on the processor (f_joint_s1 at step 3,600, f_plain_s1 at step 2,700) was stopped, and its networks were
 deleted without being scored.
 
-Added on 25 December 2026, 13:52 (IST), after the nine primary comparisons were known (UPT has a higher CRPS than the matched
+Added on 25 December 2026, 13:48 (IST), after the nine primary comparisons were known (UPT has a higher CRPS than the matched
 transformer) and before the scores of the unseen failures on the test windows were read:
 
 * `exact_crps.py`: the CRPS of UPT on the test windows with all 2,631 components instead of the 512 heaviest. A numerical check of
