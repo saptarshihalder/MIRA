@@ -17,7 +17,7 @@ from evaluate import load, nested_masks, pool_worlds
 from imagine import cell, prune
 from joint import absolute, escape, predictive
 from mosaic import snap, step
-from score_second import LOST, W, distance
+from score_second import LOST, W, distance, third
 from train import take
 
 NAMES = ('tabpfn', 'imagined_tabpfn', 'tied_tabpfn', 'untied_tabpfn', 'writer_all')
@@ -33,11 +33,11 @@ def grouped(p, lo, hi, G=256):
 @torch.no_grad()
 def main():
     from tabpfn_colab import make_regressor
-    ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='second_panels'); ap.add_argument('--prefix', default='second_'); ap.add_argument('--nets', default=','.join(data.NETS)); ap.add_argument('--out', required=True); ap.add_argument('--every', type=int, default=3, help='every n-th target')
+    ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='second_panels'); ap.add_argument('--prefix', default='second_'); ap.add_argument('--nets', default=','.join(data.NETS)); ap.add_argument('--out', required=True); ap.add_argument('--every', type=int, default=3, help='3: every third target, as in score_second.py --third; otherwise every n-th window')
     ap.add_argument('--writers', default=','.join(W)); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--limit', type=int, default=None); ap.add_argument('--check', action='store_true'); a = ap.parse_args(); D = 'cuda'; out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     reg = make_regressor(D, 'v3.5'); torch.set_default_device(D); J = [load(r)[0].eval().to(D) for r in a.writers.split(',')]; A = MIX.to(D); need = [(e, f) for e, f in itertools.combinations_with_replacement(range(3), 2) if any(s[e] * s[f] for s in MIX.tolist())]
     for net in a.nets.split(','):
-        d = torch.load(Path(a.panels) / f'{a.prefix}{net}.pt', weights_only=False, map_location='cpu'); q = d['pool']; name = [k.split('|')[1] for k in q['keys']]; use = sorted(set(name))[::a.every]; s = [i for i, x in enumerate(name) if x in use][:a.limit]; t = torch.as_tensor(s, device='cpu'); lost = tuple(d['conds']) if a.check else LOST
+        d = torch.load(Path(a.panels) / f'{a.prefix}{net}.pt', weights_only=False, map_location='cpu'); q = d['pool']; s = (third(q['keys']) if a.every == 3 else np.arange(0, q['n'], a.every))[:a.limit].tolist(); t = torch.as_tensor(s, device='cpu'); lost = tuple(d['conds']) if a.check else LOST
         p = data.panel_pool(d, t); mask = {k: torch.as_tensor(np.asarray(d['conds'][k])[s], dtype=torch.float32, device=D) for k in lost} if a.check or tuple(d['conds']) == LOST else nested_masks(p['qnat']); half = torch.as_tensor(data.step(net, q['qy'][t].double().numpy()) / 2, device=D).double(); O, t0 = [], time.time(); err = []
         for i, j in enumerate(s):
             b = take(p, slice(i, i + 1)); y0, X0 = q['sy'][j].double().numpy(), np.where(q['sm'][j].numpy() > 0, q['sx'][j].double().numpy(), np.nan)

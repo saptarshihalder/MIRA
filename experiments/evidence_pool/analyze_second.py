@@ -14,12 +14,12 @@ import data
 LOST, SEEDS = (0, 3, 6, 9), ('s1', 's2', 's3'); MET = ('crps', 'se', 'bin', 'cov')
 
 
-def read(folder):
+def read(folder, nets=tuple(data.NETS)):
     """{system: (windows, lost, metrics)}, groups, names of the networks, keys of the windows"""
     S, G, N, K = {}, [], [], []
-    for n in data.NETS:
-        z = np.load(Path(folder) / f'{n}.npz'); f = Path(folder) / f'tabpfn_{n}.npz'; v, names = z['scores'].astype(float), [str(s) for s in z['systems']]; k = [str(x) for x in z['keys']]
-        if f.exists():                                                           # TabPFN-3.5 was run on a part of the windows
+    for n in nets:
+        z = np.load(Path(folder) / f'{n}.npz'); v, names = z['scores'].astype(float), [str(s) for s in z['systems']]; k = [str(x) for x in z['keys']]
+        for f in [f for f in (Path(folder) / f'part_{n}.npz', Path(folder) / f'tabpfn_{n}.npz') if f.exists()]:      # TabPFN-3.5 and the averages of three networks: a part of the windows
             t = np.load(f); i = {str(x): j for j, x in enumerate(t['keys'])}; w = np.full((len(k), *t['scores'].shape[1:]), np.nan); w[[k.index(x) for x in i]] = t['scores']; v = np.concatenate((v, w), 2); names += [str(s) for s in t['systems']]
         for j, s in enumerate(names):
             S.setdefault(s, []).append(v[:, :, j])
@@ -48,7 +48,7 @@ def interval(m, level):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--scores', default='results/second'); ap.add_argument('--out', required=True); a = ap.parse_args(); S, G, N, K = read(a.scores); T = 'tabpfn' in S; net = sorted(set(N))
+    ap = argparse.ArgumentParser(); ap.add_argument('--scores', default='results/second'); ap.add_argument('--out', required=True); ap.add_argument('--nets', default=','.join(data.NETS)); a = ap.parse_args(); S, G, N, K = read(a.scores, a.nets.split(',')); T = 'tabpfn' in S; net = sorted(set(N))
     P = [(f'A{k}', 'upt', 'pair', k) for k in LOST] + [(f'B{k}', 'upt_all', 'tabpfn', k) for k in LOST[:3] if T] + [(f'C{k}', 'upt_never', 'pair_s1', k) for k in LOST]; level = 1 - .05 / 11; c = lambda s, k, m='crps': S[s][:, LOST.index(k), MET.index(m)]
     r = dict(windows=len(G), groups=len(set(G)), per_network={n: [int((N == n).sum()), len(set(G[N == n]))] for n in net}, primary={}, secondary={}, networks={}, blocks={}, table={})
     for name, x, y, k in P:

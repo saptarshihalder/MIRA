@@ -1,6 +1,7 @@
 """Scores of the second test for every system, window and number of lost sensors (PROTOCOL.md, second test).
 
-    python score_second.py --panels second_panels --out results/second --device cuda
+    python score_second.py --out results/second --device cuda --only s1,s2,s3,never,first,gauss
+    python score_second.py --out results/second --device cuda --only all --third              (the targets on which TabPFN-3.5 is run)
 A system is a mixture, with constant weights, of these answers:
     <name>|U  the density of the writers, conditioned on the surviving readings
     <name>|F  the free answers of the readers, which are told which sensors are lost
@@ -37,6 +38,11 @@ def systems(names):
     return S
 
 
+def third(keys):
+    """Indices of the windows of every third target of a network (16 of 48)."""
+    name = [k.split('|')[1] for k in keys]; use = set(sorted(set(name))[::3]); return np.array([i for i, x in enumerate(name) if x in use])
+
+
 def distance(e, f, chunk):
     """E|X - Y| for independent X and Y from two mixtures (weights, means, variances), each (N, C)."""
     (p, m, v), (q, k, u) = e, f; o = []
@@ -48,8 +54,8 @@ def distance(e, f, chunk):
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='second_panels'); ap.add_argument('--prefix', default='second_'); ap.add_argument('--nets', default=','.join(data.NETS)); ap.add_argument('--out', required=True); ap.add_argument('--device', default='cpu')
-    ap.add_argument('--networks', default='', help='json: other runs than those of the protocol'); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--top', type=int, default=256); ap.add_argument('--every', type=int, default=1); ap.add_argument('--chunk', type=int, default=16); ap.add_argument('--pairs', type=int, default=256); ap.add_argument('--threads', type=int, default=0)
-    a = ap.parse_args(); t0 = time.time(); D = {k: tuple(v) for k, v in json.loads(a.networks).items()} if a.networks else NETWORKS; S = systems(D); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    ap.add_argument('--networks', default='', help='json: other runs than those of the protocol'); ap.add_argument('--only', default='', help='names of the networks to be scored'); ap.add_argument('--third', action='store_true', help='every third target only; output in part_<network>.npz'); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--top', type=int, default=256); ap.add_argument('--every', type=int, default=1); ap.add_argument('--chunk', type=int, default=16); ap.add_argument('--pairs', type=int, default=256); ap.add_argument('--threads', type=int, default=0)
+    a = ap.parse_args(); t0 = time.time(); D = {k: tuple(v) for k, v in json.loads(a.networks).items()} if a.networks else NETWORKS; D = {k: v for k, v in D.items() if not a.only or k in a.only.split(',')}; S = systems(D); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     if a.threads:
         torch.set_num_threads(a.threads)
     if a.device != 'cpu':
@@ -60,7 +66,7 @@ def main():
         for k, v in s.items():
             A[i, E.index(k)] = v
     for net in a.nets.split(','):
-        d = torch.load(Path(a.panels) / f'{a.prefix}{net}.pt', weights_only=False, map_location='cpu'); s = np.arange(0, d['pool']['n'], a.every); t = torch.as_tensor(s, device='cpu'); p = data.panel_pool(d, t); given = tuple(d['conds']) == LOST
+        d = torch.load(Path(a.panels) / f'{a.prefix}{net}.pt', weights_only=False, map_location='cpu'); s = (third(d['pool']['keys']) if a.third else np.arange(d['pool']['n']))[::a.every]; t = torch.as_tensor(s, device='cpu'); p = data.panel_pool(d, t); given = tuple(d['conds']) == LOST
         mask = {k: torch.as_tensor(d['conds'][k][s], dtype=torch.float32, device=a.device) for k in LOST} if given else nested_masks(p['qnat'])
         half = (torch.as_tensor(data.step(net, d['pool']['qy'][t].double().numpy()) / 2, device=a.device) / p['yscale'][:, None].double()).float(); O = {k: [] for k in LOST}
         for i in range(0, len(s), a.chunk):
@@ -77,9 +83,9 @@ def main():
                 x = lambda t: t.reshape(*y.shape, len(S)).double().mean(1); prob = torch.stack([cell(*e, y, h) for e in P], -1) @ A.T; mean = torch.stack([(l.exp() * m).sum(-1) for l, m, _ in P], -1) @ A.T
                 cdf = torch.stack([(l.exp() * .5 * torch.erfc((m - y[..., None]) / (2 * v).sqrt())).sum(-1) for l, m, v in P], -1) @ A.T
                 O[k].append(torch.stack((x(torch.einsum('se,nef,sf->ns', A, G, A)), x((mean - y[..., None]) ** 2), x(-prob.clamp_min(1e-12).log()), x(((cdf >= .05) & (cdf <= .95)).float())), -1).float().cpu().numpy())
-        np.savez_compressed(out / f'{net}.npz', systems=np.array(list(S)), metrics=np.array(['crps', 'se', 'bin', 'cov']), lost=np.array(LOST), keys=np.array([d['pool']['keys'][i] for i in s]), scores=np.stack([np.concatenate(O[k]) for k in LOST], 1))        # (windows, lost, systems, metrics)
+        np.savez_compressed(out / f"{'part_' * a.third}{net}.npz", systems=np.array(list(S)), metrics=np.array(['crps', 'se', 'bin', 'cov']), lost=np.array(LOST), keys=np.array([d['pool']['keys'][i] for i in s]), scores=np.stack([np.concatenate(O[k]) for k in LOST], 1))        # (windows, lost, systems, metrics)
         print(net, len(s), 'windows', f'{time.time() - t0:.0f}s', flush=True)
-    (out / 'networks.json').write_text(json.dumps(dict(networks=D, systems=S, samples=a.samples, top=a.top, every=a.every), indent=1))
+    (out / f"networks{'_part' * a.third}.json").write_text(json.dumps(dict(networks=D, systems=S, samples=a.samples, top=a.top, every=a.every), indent=1))
 
 
 if __name__ == '__main__':
