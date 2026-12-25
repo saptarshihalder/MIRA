@@ -41,6 +41,13 @@ def values(R, fmt):
     if p.exists():
         X = json.loads(p.read_text()); X, G = X['rows'], X['groups']; V['fi_old_lo'], V['fi_old_hi'] = span([X['old'][str(l)]['more'] for l in LOST[1:]], 2); V['fi_normal_lo'], V['fi_normal_hi'] = span([X['normal'][str(l)]['median'] for l in LOST[1:]], 2)
         assert all(X['normal'][str(l)]['worse'] == G and X['old'][str(l)]['more'] > X['old'][str(l)]['half'] and X['normal'][str(l)]['more'] > 10 * X['normal'][str(l)]['median'] for l in LOST[1:]); V['fi_groups'] = str(G)
+    # ---------------------------------------------------------------- one matched transformer with twice as many blocks; development windows
+    p = R / 'variants.json'; B = json.loads(p.read_text()) if p.exists() else {}
+    if 'larger' in B:
+        w = json.loads((R / 'weights.json').read_text()); m = lambda *n: f(sum(w[x]['weights'] for x in n) / 1e6, 2); V['big_weights'] = m('b_plain'); row = lambda n, k, X: ' & '.join([n, k, *(pm(X[str(l)]) for l in LOST)])
+        rows = [f"Matched transformer, four blocks & {m('a_plain')} & 1 & 1 & 1 & 1", row('Matched transformer, eight blocks', m('b_plain'), B['rows']['free_b1']), row('UPT', m('n_any', 'a_plain'), B['rows']['upt_s1']), '\\midrule', row('UPT / eight blocks', '', B['larger']['upt_s1'])]
+        V |= {f'big_{k}_{l}': f(X[str(l)]['ratio']) for k, X in (('free', B['rows']['free_b1']), ('upt', B['larger']['upt_s1'])) for l in LOST} | {f'big_pct_{k}_{l}': f(abs(pc(X[str(l)])), 1) for k, X in (('free', B['rows']['free_b1']), ('upt', B['larger']['upt_s1'])) for l in LOST} | {f'big_better_{l}': str(B['larger']['upt_s1'][str(l)]['better']) for l in LOST}
+        V['table_larger'] = table('tab:s-larger', 'One larger transformer.', 'lrrrrr', 'System & Weights (millions) & 0 & 3 & 6 & 9', rows, f"CRPS on ${V['wr_windows']}$ development windows by the number of randomly lost sensors, relative to the matched transformer with four blocks. In the last row, the CRPS of UPT is divided by that of the transformer with eight blocks. The number after $\\pm$ is half the width of the $95\\%$ interval over {V.get('wr_groups')} groups. All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
     # ---------------------------------------------------------------- failures in groups, queries after the calibration; development windows
     REST = (('upt_s1', 'UPT'), ('writer_s1', 'Writer alone'), ('imagined_s1', 'Reader, imagined readings'), ('upt_none', 'UPT, no failure seen'), ('free_none', 'Matched, no failure seen'))
     lines = lambda X, names: [' & '.join([n, *(pm(X[k][str(l)]) for l in LOST)]) for k, n in names]

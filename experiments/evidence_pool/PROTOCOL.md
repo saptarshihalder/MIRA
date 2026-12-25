@@ -449,7 +449,7 @@ The following was added after the design had been fixed. It is not part of the p
    **Result (00:05 on 26 December).** The CRPS of the matched transformer, in the units of the target, is 2.43, 2.38, 2.29 and 2.04 times as large as
    with the random division (0, 3, 6 and 9 lost sensors). UPT divided by the matched transformer: 0.954 [0.931, 0.978], 0.954 [0.928, 0.979],
    0.956 [0.927, 0.985] and 0.968 [0.940, 0.998]. The gain comes from air pressure (0.857, 0.852, 0.851, 0.844); on the other three networks it
-   is 0.989 to 0.996 with up to six lost sensors and 1.009 to 1.019 with nine. The central 90% intervals of all networks are far too narrow on
+   is 0.987 to 0.996 with up to six lost sensors and 1.009 to 1.019 with nine. The central 90% intervals of all networks are far too narrow on
    the rivers: they contain 60 to 73% of the targets.
 10. Further training for later queries (`train.py --later --start`, networks l_joint and l_plain of `colab/remote_final.py`). **Written at 00:06 on
    26 December, after the result of item 9 was known and before this training had started.** The networks n_any and a_plain are trained for

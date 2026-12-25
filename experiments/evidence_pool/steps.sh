@@ -64,6 +64,9 @@ N=usgs_ny,usgs_wa,dwd_p,aurn_pm25
 once variants_networks $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --out results/variants --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]], "old": [["runs/a_full"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'
 once variants_gaussian $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --out results/variants/gaussian --device $D --networks '{"normal": [["closed"], ["runs/a_plain"]]}'
 once variants_rows $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --samples 64 --top 640 --chunk 4 --pairs 32 --out results/variants/rows64 --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]]}'
+once larger_training train b_                                                                                # one matched transformer with twice as many blocks
+have b_plain
+once variants_larger $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --out results/variants/larger --device $D --networks '{"b1": [["runs/n_any"], ["runs/b_plain"]]}'
 once variants $P variants.py --folder results/variants --out results/variants.json
 for n in ${N//,/ }; do once fill_in_$n $P fill_in.py --panels dev_panels --nets $n --every 8 --out results/variants/fill_in/$n.npz; done
 once fill_in $P fill_in.py --summary results/variants/fill_in --out results/variants/fill_in.json
@@ -72,7 +75,10 @@ for k in best block; do once outages_$k $P score_second.py --panels outage_panel
 once outages $P outages.py --summary results/outages --random results/variants --out results/outages.json
 once later_panels $P later.py --panels dev_panels --out later_panels                                          # queries after the calibration
 once later_scores $P score_second.py --panels later_panels --prefix dev_ --nets $N --every 8 --out results/later --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'
-once later $P later.py --panels dev_panels --later later_panels --summary results/later --random results/variants --out results/later.json
+once later_training train l_                                                                                 # further training on windows in the order of time
+have l_joint l_plain
+once later_trained $P score_second.py --panels later_panels --prefix dev_ --nets $N --every 8 --out results/later_trained --device $D --networks '{"l1": [["runs/l_joint"], ["runs/l_plain"]]}'
+once later $P later.py --panels dev_panels --later later_panels --summary results/later --random results/variants --trained results/later_trained --out results/later.json
 for n in ${N//,/ }; do once readers_$n $P readers.py --net $n --folder dev_panels --every 8 --kinds linear,forest,process --out results/readers/simple_${n}_0.npz; done
 if $P -c 'import tabicl' 2>/dev/null; then                                    # TabICLv2, package tabicl 2.2.1
   for n in ${N//,/ }; do once tabicl_$n $P readers.py --net $n --folder dev_panels --every 24 --queries 6 --kinds tabicl,upt --device $D --out results/readers/tabicl_${n}_0.npz; done

@@ -84,6 +84,25 @@
    "dev": true
   }
  },
+ "b_plain": {
+  "role": "development, matched transformer with eight blocks",
+  "sha256": "915ca6b2b49e2f08b982b827ca9c0f6ab3fb5e69d7fbc36defff9f7de3ca20ce",
+  "bytes": 6732059,
+  "kind": "plain",
+  "weights": 1672253,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.001,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": true,
+   "later": false,
+   "start": ""
+  }
+ },
  "f_joint_s1": {
   "role": "first test, UPT-G",
   "sha256": "60d339a55df1a4950bd9c71127f9c3a5b5a0894f08ce02a849285440f74a621c",
