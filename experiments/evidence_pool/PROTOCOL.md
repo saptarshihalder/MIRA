@@ -438,6 +438,13 @@ The following was added after the design had been fixed. It is not part of the p
    sensors whose readings are correlated most with its own. Networks, windows and score are those of item 2. Compared are UPT, its two
    parts, and UPT that never saw a failure, each with the free answers of the matched transformer that was trained with randomly lost
    sensors, by the ratio of the CRPS with a 95% interval over the 92 groups. The result will be reported in the paper whatever it shows.
+9. `later.py`: queries after the calibration, on development windows. **Written at 23:29, before these runs had started.** In training and in both
+   tests, the 96 instants of a window are divided into calibration rows and queries at random. In operation the calibration comes first. Here the
+   same 96 instants are put in the order of time: the first 48 are the calibration rows, the last 48 the queries. This is harder for every method:
+   the mean of the target moves by about 1.6 calibration standard deviations (median over the windows of three of the four networks; 0.6 for
+   PM2.5), against 0.1 to 0.2 with the random division. No network was trained for it. Networks, windows, score and random losses of sensors are
+   those of item 2, and the comparisons are those of item 8. The CRPS of the matched transformer in the units of the target is also compared with
+   its CRPS under the random division. The result will be reported in the paper whatever it shows.
 
 Correction to "Tried and not used" above: the critic trained with the log loss of the target lowers the CRPS by up to 0.4%, not 0.3%. The
 imagined rows in that comparison were still drawn independently of each other (item 5 of the same list came later).
