@@ -3,6 +3,7 @@ Every container adds its price to a meter on the volume, and all work stops when
 
     MIRA_GPU=A100-40GB python -m modal deploy modal_run.py       (the application is named after its GPU)
     MIRA_GPU=A100-40GB python modal_run.py probe|start|status|timing|fetch
+    MIRA_GPU=L4 python modal_run.py more <name> "script.py --option value" "other.py ..."
 """
 import json, os, shutil, signal, subprocess, sys, threading, time
 from pathlib import Path
@@ -94,6 +95,25 @@ def timing():
     return dict(code=r.returncode, log=(r.stdout + r.stderr)[-1500:])
 
 
+@app.function(image=image, gpu=GPU, cpu=8, memory=40960, volumes={str(VOL): vol}, timeout=3600, scaledown_window=5)
+def more(name, commands, minutes=50):
+    """Further commands after the scoring (checks and additions), one after the other: each is the list of arguments of one Python call.
+    Output in runs/<name>.log. The price of the whole time limit is on the meter from the start."""
+    ep = prepare(); meter, end, code = Meter(GPU, 8, 40, 60 * minutes), time.time() + 60 * minutes, 0
+    seen = {p: (p.stat().st_size, p.stat().st_mtime_ns) for k in ('runs', 'results') for p in (ep / k).rglob('*') if p.is_file()}      # another container may be writing newer versions
+    with open(ep / 'runs' / f'{name}.log', 'w') as f:
+        for c in commands:
+            t = time.time(); f.write('>> ' + ' '.join(c) + '\n'); f.flush()
+            try:
+                code = subprocess.run([sys.executable, *c], cwd=ep, stdout=f, stderr=subprocess.STDOUT, timeout=max(1, end - time.time()), env=dict(os.environ, PYTHONPATH=str(ep))).returncode
+            except subprocess.TimeoutExpired:
+                code = 124
+            f.write(f'<< exit {code}, {time.time() - t:.0f} s\n'); f.flush(); save(ep, seen)
+            if code:
+                break
+    meter.total(); save(ep, seen); return dict(code=code, log=(ep / 'runs' / f'{name}.log').read_text()[-1500:])
+
+
 @app.function(image=image, gpu=GPU, cpu=8, memory=40960, volumes={str(VOL): vol}, timeout=600, scaledown_window=5)
 def probe(seconds=60):
     """Seconds per step of the six final trainings side by side; nothing but the meter is saved."""
@@ -115,6 +135,8 @@ if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd in ('probe', 'start', 'timing'):
         c = modal.Function.from_name(APP, {'start': 'steps'}.get(cmd, cmd)).spawn(); print(cmd, APP, c.object_id)
+    if cmd == 'more':
+        c = modal.Function.from_name(APP, 'more').spawn(sys.argv[2], [x.split() for x in sys.argv[3:]]); print(cmd, APP, c.object_id)
     if cmd == 'status':
         spent = [json.loads(b''.join(vol.read_file(e.path))) for e in vol.listdir('meter')]; print(f"spent {sum(x['usd'] for x in spent):.2f} US dollars", [(x['gpu'], x['minutes'], round(x['usd'], 2)) for x in spent])
         for p in sorted(vol.listdir('runs', recursive=True) if any(e.path == 'runs' for e in vol.listdir('/')) else [], key=lambda e: e.path):

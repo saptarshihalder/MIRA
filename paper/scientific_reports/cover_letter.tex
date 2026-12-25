@@ -1,0 +1,43 @@
+% Cover letter for Scientific Reports. Text in square brackets must be completed by the authors.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.7em}
+\pagestyle{empty}
+\begin{document}
+
+[Date]
+
+To the Editors of \emph{Scientific Reports}
+
+\textbf{Submission of the article ``Universal pool transformers answer every pattern of sensor failures with one joint density''}
+
+Dear Editors,
+
+please consider this manuscript for publication as an Article in \emph{Scientific Reports}.
+
+Networks of river gauges, weather stations and air-quality monitors increasingly use \emph{virtual sensors}, which estimate a quantity at one place from readings at other places. Sensors fail, and $P$ sensors can fail in $2^P$ ways, far more than any training or test can cover. The manuscript asks what a neural network needs so that its predictions can be trusted under all of them.
+
+It gives an answer in three theorems and a working method. Networks that multiply one vote per sensor have a minimum error that no size and no amount of data removes. For a network that writes one joint density of all readings and the target, a single number bounds the excess loss under every failure pattern, and $P+2$ simple errors control that number. The Universal Pool Transformer turns this result into a method: a transformer reads a short calibration table once and writes such a density, and Bayes' rule answers every query. [cover-results]
+
+The work suits \emph{Scientific Reports} because it joins machine learning, statistics and environmental monitoring. The theorems are not tied to one kind of sensor, and they apply wherever inputs can be missing in many combinations. The tests use only public data from the U.S.\ Geological Survey, the German weather service and the air-quality network of the United Kingdom. The main comparisons were fixed in a written protocol before scoring, and all of them are reported.
+
+[To be confirmed by the authors: The manuscript is original, is not under consideration elsewhere, and has been approved by all authors. The authors have had no prior discussion of this work with a member of the Editorial Board of \emph{Scientific Reports}.]
+
+Suggested reviewers: [names, affiliations and email addresses, to be completed by the authors]
+
+Reviewers to be excluded: [names, or ``none'']
+
+Yours sincerely,
+
+Poulami Das (corresponding author)\\
+Department of Computer Science and Business Systems\\
+NMIMS Mukesh Patel School of Technology Management and Engineering\\
+SVKM's NMIMS (Deemed-to-University), Mumbai, India\\
+\href{mailto:dr.poulamidas.cse@gmail.com}{dr.poulamidas.cse@gmail.com}
+
+on behalf of Saptarshi Halder, Poorva Agrawal, Avishek Ray and Gaurav Londhe
+
+\end{document}

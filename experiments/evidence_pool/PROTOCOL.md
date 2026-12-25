@@ -185,6 +185,17 @@ of Modal finished without divergence (10,000 steps in 34 minutes each), and thei
 networks. The training on the processor (f_joint_s1 at step 3,600, f_plain_s1 at step 2,700) was stopped, and its networks were
 deleted without being scored.
 
+Added on 25 December 2026, 13:52 (IST), after the nine primary comparisons were known (UPT has a higher CRPS than the matched
+transformer) and before the scores of the unseen failures on the test windows were read:
+
+* `exact_crps.py`: the CRPS of UPT on the test windows with all 2,631 components instead of the 512 heaviest. A numerical check of
+  the declared scores, which stay as they are.
+* `complete.py`: the *completion* of the matched transformer, that is, its answers to complete readings averaged over the lost
+  readings under the density of UPT. By Theorem 2 this is again one joint density. It is evaluated on the development windows only
+  (every second window, 0 to 10 lost sensors, 16 samples, no other setting is tried), with the networks a_full and a_plain and with
+  o_joint and o_plain. A first look with 8 samples on 92 development windows preceded this entry. The test windows are not used,
+  because the idea came after their primary scores were known.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

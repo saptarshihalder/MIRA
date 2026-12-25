@@ -1,0 +1,15 @@
+{
+ "components": 2631,
+ "windows": 7,
+ "queries": 1344,
+ "loss_processor_max": 0.00015464293168254706,
+ "crps_processor_max": 0.009963304520330896,
+ "loss_graphics_max": 0.0001976774852103791,
+ "crps_graphics_max": 0.009963307409166622,
+ "crps_512_max": 0.00996327683847742,
+ "loss_processor_mean": 9.653824344414798e-07,
+ "crps_processor_mean": 0.000995444659673217,
+ "loss_graphics_mean": 9.835015750539146e-07,
+ "crps_graphics_mean": 0.0009956091858054786,
+ "crps_512_mean": 0.0009954598218379826
+}

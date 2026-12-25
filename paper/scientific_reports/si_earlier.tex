@@ -5,7 +5,7 @@ An earlier version, also called UPT, was evaluated in thirteen numbered protocol
 \begin{enumerate}[(a)]
 \item It had a lower log loss than a transformer of equal size on $12$ of the $13$ networks.
 \item On its own it lost to TabPFN v2 when all inputs were present and on river gauges in general. On four networks of 2026, the pooled tests of the stand-alone version failed.
-\item Combined with TabPFN-3.5 on the $2{,}344$ test windows of this paper, it lowered the log loss of TabPFN-3.5 by $0.031$ nats with all sensors ($97.5\%$ interval $0.011$ to $0.051$) and by $0.020$ nats with three removed sensors ($0.003$ to $0.037$). The gain of $0.017$ nats with six removed sensors was not significant ($-0.002$ to $0.036$).
+\item Combined with TabPFN-3.5 on the $2{,}344$ test windows of this paper, it lowered the log loss of TabPFN-3.5 by $0.031$ nats with all sensors ($97.5\%$ interval $0.011$ to $0.051$) and by $0.020$ nats with three removed sensors ($0.003$ to $0.037$). With six removed sensors the mean gain was $0.017$ nats, but its interval contained zero ($-0.002$ to $0.036$).
 \item Sharper combination rules than the weighted average failed all of their tests.
 \end{enumerate}
 The protocols, their dates and all of their outcomes, including the failed ones, are part of the code repository.
