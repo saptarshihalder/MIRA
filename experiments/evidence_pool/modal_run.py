@@ -5,7 +5,7 @@ Every container adds its price to a meter on the volume, and all work stops when
     MIRA_GPU=A100-40GB python modal_run.py probe|start|status|timing|fetch
     MIRA_GPU=L4 python modal_run.py more <name> "script.py --option value" "other.py ..."
 """
-import json, os, shutil, signal, subprocess, sys, threading, time
+import json, os, shutil, signal, subprocess, sys, threading, time, uuid
 from pathlib import Path
 import modal
 
@@ -26,7 +26,7 @@ class Meter:
     """Price of this container, written to the volume next to that of all containers before it."""
 
     def __init__(self, gpu, cpu, gib, reserve=0):
-        self.gpu, self.rate, self.t0 = gpu, (PRICE[gpu] + .0473 * cpu + .008 * gib) / 3600, time.time(); self.file = VOL / 'meter' / f'{int(self.t0)}_{gpu}_{os.getpid()}.json'
+        self.gpu, self.rate, self.t0 = gpu, (PRICE[gpu] + .0473 * cpu + .008 * gib) / 3600, time.time(); self.file = VOL / 'meter' / f'{int(self.t0)}_{gpu}_{uuid.uuid4().hex[:8]}.json'
         self.file.parent.mkdir(parents=True, exist_ok=True); self.before = sum(json.loads(p.read_text())['usd'] for p in self.file.parent.glob('*.json'))
         if self.before >= CAP:
             raise RuntimeError(f'spending limit reached: {self.before:.2f} US dollars')

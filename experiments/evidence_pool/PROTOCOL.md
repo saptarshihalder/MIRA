@@ -196,6 +196,19 @@ transformer) and before the scores of the unseen failures on the test windows we
   o_joint and o_plain. A first look with 8 samples on 92 development windows preceded this entry. The test windows are not used,
   because the idea came after their primary scores were known.
 
+Added on 25 December 2026, 13:53 (IST), after all scores had been read:
+
+* `o_joint_lam0` (at most one lost sensor in training, no likelihood of the readings), which was planned at first and dropped at
+  01:05 to save time, is trained after all with the budget of the other further runs (3,000 steps, seed 1, `--dev`). Reason: the
+  ablation a_lam0 shows no effect of this term, but its training contains up to eight lost sensors, whereas Theorem 3 says that the
+  term protects against failures that the training did not contain. The run is compared with o_joint on the development windows
+  only (`complete.py --also`), for 0 to 10 lost sensors, and is reported whatever it shows. The rule that no run is added after the
+  scoring stays in force for the test windows.
+* `atlas.py`: for 2 of the 392 windows the forecast of the costs was undefined, because one of the 48 samples of the target from the
+  written density lay below zero concentration, where the reporting step was not defined. Such samples now get the reporting step
+  of zero, and all forecasts are computed again with the same random numbers. The realized costs do not depend on this. They are
+  now also stored for each half of the queries, which shows how well a cost can be measured on 24 queries at all.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

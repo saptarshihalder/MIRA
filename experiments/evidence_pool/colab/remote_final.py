@@ -13,7 +13,7 @@ JOINT = dict(d=128, layers=4, ff=256, slide=3, sizes=True, pair=True)
 PLAIN = dict(d=128, layers=4, ff=256, near=True, pair=True)
 JOBS = [(f'f_{m}_s{s}', m, f'--steps 10000 --val-every 1000 --seed {s}', {}) for s in (1, 2, 3) for m in ('joint', 'plain')]
 A = '--steps 3000 --val-every 1000 --dev --seed 1'
-JOBS += [('o_joint', 'joint', A + ' --drop one', {}), ('o_plain', 'plain', A + ' --drop one', {}), ('a_full', 'joint', A, {}), ('a_plain', 'plain', A, {}), ('a_lam0', 'joint', A + ' --lam 0', {}),
+JOBS += [('o_joint', 'joint', A + ' --drop one', {}), ('o_plain', 'plain', A + ' --drop one', {}), ('a_full', 'joint', A, {}), ('a_plain', 'plain', A, {}), ('a_lam0', 'joint', A + ' --lam 0', {}), ('o_joint_lam0', 'joint', A + ' --drop one --lam 0', {}),
          ('a_global', 'joint', A, dict(use_local=False, use_repeat=False, use_value=False)), ('a_vote', 'joint', A, dict(use_local=False, use_repeat=False, use_value=False, G=1, slide=0, sizes=False, vote=True))]
 
 

@@ -20,4 +20,10 @@ have o_joint o_plain a_full a_plain a_lam0 a_global a_vote
 [ -f results/ablate.json ] || once ablate $P ablate.py --runs a_full,a_vote,a_global,a_lam0,a_plain --out results/ablate.json --device $D --chunk $([ $D = cuda ] && echo 96 || echo 16)
 once score_curve $P colab/remote_score.py --part curve,floor --device $D
 once extra $P extra.py --results results --out results/extra.json
+# added after the scoring (PROTOCOL.md, 25 December 2026, 13:48 and 13:53): two numerical checks, and three comparisons on development windows
+have o_joint_lam0
+once exact $P exact_crps.py --runs $J --out results/exact --device $D
+once precision $P check_precision.py --runs $J --out results/precision.json
+once complete_one $P complete.py --joint runs/o_joint --plain runs/o_plain --also nolik=runs/o_joint_lam0 --out results/complete_one.json --device $D
+once complete_any $P complete.py --joint runs/a_full --plain runs/a_plain --also nolik=runs/a_lam0 --out results/complete_any.json --device $D
 date > runs/after.done; echo "all steps finished"

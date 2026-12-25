@@ -38,7 +38,7 @@ def completed(plain, w, b, qx, qm, m, g):
 def main():
     """Zero to ten lost sensors on every second development window, as in ablate.py: UPT, the matched transformer and its completion.
 
-        python complete.py --joint runs/o_joint --plain runs/o_plain --out results/complete_one.json [--device cuda] [--samples 16]
+        python complete.py --joint runs/o_joint --plain runs/o_plain --out results/complete_one.json [--device cuda] [--samples 16] [--also nolik=runs/o_joint_lam0]
     """
     import argparse, json, time
     from pathlib import Path
@@ -50,31 +50,32 @@ def main():
     from joint import escape, predictive
     from train import take
     ap = argparse.ArgumentParser(); ap.add_argument('--joint', required=True); ap.add_argument('--plain', required=True); ap.add_argument('--out', required=True); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--every', type=int, default=2)
-    ap.add_argument('--device', default='cpu'); ap.add_argument('--folder', default='dev_panels'); ap.add_argument('--chunk', type=int, default=16); ap.add_argument('--lost', default='0,1,2,3,4,5,6,7,8,9,10'); a = ap.parse_args(); lost = [int(k) for k in a.lost.split(',')]
-    J, F = ([load(r)[0].eval() for r in v.split(',')] for v in (a.joint, a.plain)); t0 = time.time(); R, G = {}, []
+    ap.add_argument('--device', default='cpu'); ap.add_argument('--folder', default='dev_panels'); ap.add_argument('--chunk', type=int, default=16); ap.add_argument('--lost', default='0,1,2,3,4,5,6,7,8,9,10')
+    ap.add_argument('--also', default='', help='further joint networks to be scored on the same queries: name=run,name=run'); a = ap.parse_args(); also = dict(x.split('=') for x in a.also.split(',') if x); lost = [int(k) for k in a.lost.split(',')]
+    J, F = ([load(r)[0].eval() for r in v.split(',')] for v in (a.joint, a.plain)); A = {k: load(r)[0].eval() for k, r in also.items()}; t0 = time.time(); R, G = {}, []
     if a.device != 'cpu':
-        torch.set_default_device(a.device); J, F = ([m.to(a.device) for m in v] for v in (J, F))
+        torch.set_default_device(a.device); J, F = ([m.to(a.device) for m in v] for v in (J, F)); A = {k: m.to(a.device) for k, m in A.items()}
     g = torch.Generator(device=a.device).manual_seed(99)
     with torch.no_grad():
         for n in NETS:
             d = torch.load(Path(a.folder) / f'dev_{n}.pt', weights_only=False, map_location='cpu'); s = np.arange(0, d['pool']['n'], a.every); t = torch.as_tensor(s, device='cpu'); p = data.panel_pool(d, t); masks = nested_masks(p['qnat'])
             half = torch.as_tensor(data.step(n, d['pool']['qy'][t].double().numpy()) / 2, device=a.device) / p['yscale'][:, None].double(); G += [f"{n}|{d['pool']['keys'][i].split('|')[0]}" for i in s]
             for i in range(0, len(s), a.chunk):
-                z = slice(i, i + a.chunk); b = take(p, z); w = pool_worlds([m.write(b) for m in J])
+                z = slice(i, i + a.chunk); b = take(p, z); w = pool_worlds([m.write(b) for m in J]); wa = {k: m.write(b) for k, m in A.items()}
                 for k in lost:
                     qm = masks[k][z]
-                    for name, q in (('upt', escape(*predictive(w, b['qx'], qm)[:3])), ('plain', predict(F, b, b['qx'], qm)), ('completed', completed(F, w, b, b['qx'], qm, a.samples, g))):
+                    for name, q in (('upt', escape(*predictive(w, b['qx'], qm)[:3])), ('plain', predict(F, b, b['qx'], qm)), ('completed', completed(F, w, b, b['qx'], qm, a.samples, g)), *((x, escape(*predictive(v, b['qx'], qm)[:3])) for x, v in wa.items())):
                         r = metrics(*q, b['qy'], top=512, half=half[z].float())
                         for x in ('crps', 'bin'):
                             R.setdefault((name, k, x), []).append(r[x].double().mean(1).cpu().numpy())
             print(n, len(s), f'{time.time() - t0:.0f}s', flush=True)
     R = {k: np.concatenate(v) for k, v in R.items()}; G = np.array(G); gm = lambda v: float(np.mean([v[G == q].mean() for q in sorted(set(G))]))
     res = dict(windows=len(G), groups=len(set(G)), samples=a.samples, joint=a.joint, plain=a.plain, lost=lost, mean={f'{m}|{k}|{x}': gm(v) for (m, k, x), v in R.items()})
-    for m, r in (('completed', 'plain'), ('completed', 'upt'), ('upt', 'plain')):
+    for m, r in (('completed', 'plain'), ('completed', 'upt'), ('upt', 'plain'), *((x, r) for x in also for r in ('upt', 'plain'))):
         for k in lost:
             res[f'{m}/{r}|{k}'] = dict(crps=ratio(R[m, k, 'crps'], R[r, k, 'crps'], G), bin=paired(R[r, k, 'bin'], R[m, k, 'bin'], G)); c, l = res[f'{m}/{r}|{k}'].values()
             print(f"{m:9s} / {r:5s} lost {k:2d}: CRPS {c['ratio']:.3f} [{c['lo']:.3f}, {c['hi']:.3f}] | gain in log loss {l['gain']:+.3f} [{l['lo']:+.3f}, {l['hi']:+.3f}]", flush=True)
-    Path(a.out).write_text(json.dumps(res, indent=1))
+    Path(a.out).write_text(json.dumps(res, indent=1)); np.savez_compressed(Path(a.out).with_suffix('.npz'), groups=G, **{f'{m}|{k}|{x}': v.astype(np.float32) for (m, k, x), v in R.items()})
 
 
 if __name__ == '__main__':
