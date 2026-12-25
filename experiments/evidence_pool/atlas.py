@@ -37,7 +37,7 @@ def losses(w, x, nat, y, half, keep, chunk):
     for k in keep.split(chunk):
         K = len(k); ex = lambda t: t.expand(K, *t.shape[1:]).reshape(1, K * N, *t.shape[2:])
         q = escape(*predictive(w, ex(x), (nat * k[:, None]).reshape(1, K * N, -1))[:3])
-        l = -(mix_logcell(*q, ex(y), ex(half)) + torch.log(2 * ex(half)))
+        l = -(mix_logcell(*q, ex(y), ex(half)) + torch.log(2 * ex(half).clamp_min(1e-30)))      # the width cancels in a cost; it is zero in double precision for a sampled concentration above 10^15
         out.append(l.reshape(K, N))
     return torch.cat(out)
 

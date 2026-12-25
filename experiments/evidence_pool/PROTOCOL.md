@@ -209,6 +209,13 @@ Added on 25 December 2026, 13:53 (IST), after all scores had been read:
   of zero, and all forecasts are computed again with the same random numbers. The realized costs do not depend on this. They are
   now also stored for each half of the queries, which shows how well a cost can be measured on 24 queries at all.
 
+Correction, 25 December 2026, 14:05 (IST): the two undefined forecasts did not come from samples below zero, but from the other end.
+In each of the two windows one sample of the broad share was a concentration above 10^15, where a reporting step of 0.1 is zero in
+double precision, so the loss was infinite under every pattern. The width of the step cancels in a cost, and `atlas.py` now keeps it
+finite. The two air-quality networks are computed once more; the others have no such sample. The step for samples below zero stays as
+changed above; it altered the costs of 8 windows by at most 0.001 nats. The second run gave the same realized costs as the first
+(largest difference 1e-6).
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

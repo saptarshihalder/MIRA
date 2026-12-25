@@ -5,6 +5,7 @@ the tests that the journal asks for. Stops if a value of analysis.json is not re
 For every comparison: the two-sided t test over the 49 group values (the test behind the intervals of the protocol), the
 Shapiro-Wilk test of normality of these values, and two tests that do not need normality, the Wilcoxon signed-rank test and a
 sign-flip test with 200,000 draws. Only the t test belongs to the protocol; the others were added after the scoring.
+With the files of exact_crps.py in results/exact, the six CRPS comparisons are repeated with all components of the pool.
 """
 import argparse, json, math
 from pathlib import Path
@@ -30,11 +31,13 @@ def width(net, y):
 def windows(R, net):
     """One row per window with the scores that the nine comparisons need."""
     tag, panel, cells, per_query, folds = files(net); P = torch.load(panel, weights_only=False)['pool']; T, Q, K = np.load(cells), np.load(per_query), np.load(folds)
-    U, V = (np.load(R / 'test' / f'{m}__{tag}.npz') for m in ('upt', 'plain')); W = np.vectorize(lambda y: width(net, y)); wq, wc = W(P['qy'].double().numpy()), W(P['sy'].double().numpy()); rows = []
+    U, V = (np.load(R / 'test' / f'{m}__{tag}.npz') for m in ('upt', 'plain')); X = np.load(R / 'exact' / f'upt__{tag}.npz') if (R / 'exact' / f'upt__{tag}.npz').exists() else None; W = np.vectorize(lambda y: width(net, y)); wq, wc = W(P['qy'].double().numpy()), W(P['sy'].double().numpy()); rows = []
     for i, key in enumerate(P['keys']):
         r = dict(network=net, group=f"{net}|{key.split('|')[0]}", defined=bool(np.isfinite(T['e0_nll'][i])))
         for e in (0, 3, 6):
             r[f'upt{e}'], r[f'plain{e}'], r[f'tab{e}'] = (float(Z[f'e{e}_crps'][i] / U['yscale'][i]) for Z in (U, V, T))
+            if X is not None:
+                r[f'exact{e}'], r[f'again{e}'] = (float(X[f'e{e}_{k}'][i] / U['yscale'][i]) for k in ('crps', 'crps512'))
             pt = np.minimum(np.exp(-Q[f'e{e}_nll'][i].astype(float)) * wq[i], 1.); pu = np.exp(-U[f'e{e}_q_bin'][i].astype(float))
             ct = np.minimum(np.exp(-K[f'cf_e{e}_nll'][i].astype(float)) * wc[i], 1.); cu = np.exp(-U[f'cf_e{e}_bin'][i].astype(float)); ok = np.isfinite(ct) & np.isfinite(cu)
             with np.errstate(divide='ignore', invalid='ignore'):
@@ -63,5 +66,13 @@ if __name__ == '__main__':
             res[name] = dict(value=h(x['mean']), lower=h(x['lo']), upper=h(x['hi']), windows=len(sel), better=int(((v < 0) if 'ratio' in b else (v > 0)).sum()), difference=d, **{k: x[k] for k in ('n', 'sd', 't', 'p', 'shapiro_p', 'skew', 'wilcoxon_p', 'flip_p')})
             assert (res[name]['windows'], res[name]['better'], x['n']) == (b['windows'], b['better'], b['groups']), (name, b, res[name])
     assert worst < 1e-5, worst
+    if 'exact0' in D and D[[f'exact{e}' for e in (0, 3, 6)]].notna().all().all():
+        for e in (0, 3, 6):
+            for m, t, sel in (('plain', 'plain', D), ('tabpfn35', 'tab', D[D.defined])):
+                x = tests([math.log(g[f'exact{e}'].mean() / g[f'{t}{e}'].mean()) for _, g in sel.groupby('group')], level); d = res[f'crps upt/{m}|{e}']
+                res[f'exact crps upt/{m}|{e}'] = dict(value=math.exp(x['mean']), lower=math.exp(x['lo']), upper=math.exp(x['hi']), p=x['p'], change=math.exp(x['mean']) - d['value'])
+            q = D[f'exact{e}'] / D[f'upt{e}'].where(D[f'upt{e}'] > 0); z = D[f'again{e}'] / D[f'upt{e}'].where(D[f'upt{e}'] > 0)
+            res[f'exact windows|{e}'] = dict(largest=float((q - 1).abs().max()), mean=float((q - 1).mean()), total=float(D[f'exact{e}'].sum() / D[f'upt{e}'].sum() - 1), repeated_scoring=float((z - 1).abs().max()))
+        print({k: {a: round(b, 7) for a, b in v.items()} for k, v in res.items() if k.startswith('exact')}, flush=True)
     Path(a.out).write_text(json.dumps(res, indent=1)); print('largest difference from analysis.json', worst)
-    print(pd.DataFrame(res).T[['value', 'lower', 'upper', 'p', 'shapiro_p', 'wilcoxon_p', 'flip_p', 'better']].astype(float).to_string(float_format=lambda z: f'{z:.4g}'))
+    print(pd.DataFrame({k: v for k, v in res.items() if not k.startswith('exact')}).T[['value', 'lower', 'upper', 'p', 'shapiro_p', 'wilcoxon_p', 'flip_p', 'better']].astype(float).to_string(float_format=lambda z: f'{z:.4g}'))
