@@ -9,6 +9,7 @@ combination with a foundation model needs; no test target enters them.
 Runs called 'closed' are the closed-form Gaussian of the window, without any network.
 """
 import argparse, json, math, time
+from dataclasses import replace
 from pathlib import Path
 import numpy as np
 import torch
@@ -44,7 +45,7 @@ def pool_worlds(ws):
     k = math.log(len(ws))
     f = lambda n: None if getattr(ws[0], n) is None else torch.cat([getattr(w, n) for w in ws], 1)
     ranks = sum((w.ranks or ((w.L.shape[1], w.L.shape[3]),) for w in ws), ())
-    return Worlds(f('logw') - k, *(f(n) for n in FIELDS[1:]), ranks)
+    return Worlds(f('logw') - k, *(f(n) for n in FIELDS[1:]), ranks, tuple(replace(m, logw=m.logw - k) for w in ws for m in w.mosaics))
 
 
 @torch.no_grad()

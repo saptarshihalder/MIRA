@@ -26,6 +26,13 @@ once exact $P exact_crps.py --runs $J --out results/exact --device $D
 once precision $P check_precision.py --runs $J --out results/precision.json
 once complete_one $P complete.py --joint runs/o_joint --plain runs/o_plain --also nolik=runs/o_joint_lam0 --out results/complete_one.json --device $D
 once complete_any $P complete.py --joint runs/a_full --plain runs/a_plain --also nolik=runs/a_lam0 --out results/complete_any.json --device $D
+# the runs on unseen failures once more with the seeds 2 and 3 and with 10,000 steps (PROTOCOL.md, 25 December 2026, 14:21)
+once repetitions train r_
+have r_{joint,plain,lam0}_s{2,3} r_{joint,plain}_long
+for s in 2 3; do once complete_s$s $P complete.py --joint runs/r_joint_s$s --plain runs/r_plain_s$s --also nolik=runs/r_lam0_s$s --out results/complete_s$s.json --device $D; done
+once complete_long $P complete.py --joint runs/r_joint_long --plain runs/r_plain_long --out results/complete_long.json --device $D
+once complete_mean $P complete.py --joint runs/o_joint,runs/r_joint_s2,runs/r_joint_s3 --plain runs/o_plain,runs/r_plain_s2,runs/r_plain_s3 --also nolik=runs/o_joint_lam0+runs/r_lam0_s2+runs/r_lam0_s3 --out results/complete_mean.json --device $D
+once quantiles $P check_quantiles.py --run runs/a_full --out results/quantiles.json
 once repeats $P repeats.py --scores results/test --out results/repeats.json
 once check $P check_results.py --results results --out results/check.json
 date > runs/after.done; echo "all steps finished"

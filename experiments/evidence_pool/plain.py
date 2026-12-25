@@ -47,7 +47,8 @@ class PlainNet(nn.Module):
         with torch.no_grad():
             b = torch.zeros(3, M); b[1] = torch.linspace(-2, 1, M); b[0] = torch.linspace(-.1, .1, M); self.out.bias.copy_(b.reshape(-1))
 
-    def forward(self, b, qx, qm):
+    def forward(self, b, qx, qm, hidden=False):
+        """hidden: also the state of every query, (B, Q, 2 d): its target cell and the mean of its sensor cells."""
         cx, cy, fx, fy, Lx, psi, xhat, vbar = self.f.features(b)
         a = b['anc']; B, Q, P = qx.shape; n = b['sx'].shape[1]
         r = (qx - a['mx'][:, None]) * qm
@@ -91,4 +92,5 @@ class PlainNet(nn.Module):
             lw = torch.cat((lw + nn.functional.logsigmoid(-g), a + nn.functional.logsigmoid(g) + torch.log1p(-eps)[:, None],
                             a + nn.functional.logsigmoid(g) + eps.log()[:, None]), -1)
             mean = torch.cat((mean, ex(b['sy']), ex(b['sy'])), -1); var = torch.cat((var, ex(py), ex(py + tau)), -1)
-        return escape(lw, mean, var)
+        out = escape(lw, mean, var)
+        return (*out, torch.cat((hq, self.norm(t[:, n:, :P]).mean(2)), -1)) if hidden else out

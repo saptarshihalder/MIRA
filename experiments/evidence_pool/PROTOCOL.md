@@ -227,6 +227,15 @@ then `complete.py`), and all of them are reported whatever they show.
 
 No network of this list is scored on a test window, and the comparisons on the test windows stay as they are.
 
+Added on 25 December 2026, 14:46 (IST), after the score of seed 2 had been read:
+
+* `complete.py` could average several networks for UPT and for the matched transformer, but not for UPT without the likelihood of the
+  readings. The first scoring of the averages (results/complete_mean) therefore lacks this comparison, which the entry of 14:21
+  announced. `--also name=run+run+run` now averages, and the averages are scored again with the same random numbers; the other values
+  must not change.
+* `check_quantiles.py`: the CRPS of TabPFN-3.5 was computed from 100 quantiles of its prediction, that of the networks in closed form.
+  The check applies both formulas to the same predictions of a_full on every 50th development window, with 0 and 6 lost sensors.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

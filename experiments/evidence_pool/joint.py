@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 import torch.nn.functional as F
+from mosaic import Mosaic, step
 
 LOG2PI = math.log(2 * math.pi)
 
@@ -39,9 +40,10 @@ class Worlds:
     tau: torch.Tensor
     ls: torch.Tensor = None
     ranks: tuple = None
+    mosaics: tuple = ()                       # further states in which every sensor repeats remembered values on its own (mosaic.py)
 
     def map(self, f):
-        return Worlds(*(None if getattr(self, k) is None else f(getattr(self, k)) for k in FIELDS), self.ranks)
+        return Worlds(*(None if getattr(self, k) is None else f(getattr(self, k)) for k in FIELDS), self.ranks, tuple(m.map(f) for m in self.mosaics))
 
     def to(self, dtype):
         return self.map(lambda t: t.to(dtype))
@@ -50,7 +52,7 @@ class Worlds:
         return self.map(lambda t: t[i])
 
 
-FIELDS = [k for k in Worlds.__dataclass_fields__ if k != 'ranks']
+FIELDS = [k for k in Worlds.__dataclass_fields__ if k not in ('ranks', 'mosaics')]
 SIZES = (1., 2., 4.)
 
 
@@ -135,10 +137,11 @@ def predictive(w, qx, qm):
     else:                                                                     # all sizes of a world share its factorization
         a = torch.cat([(w.logw + w.ls[..., i])[:, None] - .5 * (d / s ** 2 + ld + n * (LOG2PI + 2 * math.log(s))) for i, s in enumerate(SIZES)], -1)
         k = len(SIZES); mean = torch.cat([mean] * k, -1); var = torch.cat([s * s * var for s in SIZES], -1); eps, tau = torch.cat([eps] * k, -1), torch.cat([tau] * k, -1)
-    lz = torch.logsumexp(a, -1)
-    lw = a - lz[..., None]
-    return (torch.cat((lw + torch.log1p(-eps)[:, None], lw + eps.log()[:, None]), -1), torch.cat((mean, mean), -1),
-            torch.cat((var, var + tau[:, None]), -1), lz)
+    e = [m.logw[:, None] + m.evidence(qx, qm) for m in w.mosaics]
+    lz = torch.logsumexp(torch.cat([a] + e, -1), -1)
+    lw = a - lz[..., None]; more = [m.answer(t - lz[..., None]) for m, t in zip(w.mosaics, e)]; also = lambda i: [t[i] for t in more]
+    return (torch.cat((lw + torch.log1p(-eps)[:, None], lw + eps.log()[:, None], *also(0)), -1), torch.cat((mean, mean, *also(1)), -1),
+            torch.cat((var, var + tau[:, None], *also(2)), -1), lz)
 
 
 ESCAPE = ((.0035, 3.), (.001, 30.), (.0005, 300.))
@@ -229,7 +232,7 @@ def tail(p, s, v):
 
 class JointNet(nn.Module):
     def __init__(self, d=64, layers=3, heads=4, ff=128, K=2, extra=2, G=2, floor_y=1e-3, floor_x=1e-2,
-                 use_local=True, use_repeat=True, use_global=True, use_value=True, knn=0, slide=0, sizes=False, pair=False, vote=False):
+                 use_local=True, use_repeat=True, use_global=True, use_value=True, knn=0, slide=0, sizes=False, pair=False, vote=False, mosaic=0):
         super().__init__()
         self.K, self.E, self.G, self.R = K, extra, G, 1 + K + extra
         self.slide = slide                                # number of observed rows towards which a local world can move
@@ -260,6 +263,31 @@ class JointNet(nn.Module):
             for m in (self.sg, self.sr):
                 nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
         self.miss = nn.Parameter(torch.tensor(1.))        # log variance added where a calibration reading is missing
+        self.mosaic = mosaic                              # > 0: mosaic states; size of the vectors that choose the remembered rows
+        if mosaic:
+            self.mq, self.mk, self.mqy, self.mky = (nn.Linear(d, mosaic, bias=False) for _ in range(4))
+            self.mx, self.my, self.ms = nn.Linear(d, 4), nn.Linear(d, 6), nn.Linear(2 * d, 3)
+            for m in (self.mx, self.my, self.ms):
+                nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
+            for m in (self.mq, self.mqy):
+                nn.init.normal_(m.weight, std=1e-3)
+
+    def remember(self, b, t, bw, ny, vbar):
+        """The mosaic states: which remembered values every sensor shows in the state of every calibration row."""
+        sx, sy, sm = b['sx'], b['sy'], b['sm']; B, n, P = sx.shape; tx, ty = t[:, :, :P], t[:, :, P]; e = torch.cat((t.mean(2), ty), -1)
+        s = self.ms(e); eye = torch.eye(n, dtype=torch.bool); far = -.5 * self.near[1].clamp_max(60.); rep = lambda same, on: (same * on).sum(1) / on.sum(1).clamp_min(1)
+        c = self.mx(tx); same = ((sx[:, :, None] - sx[:, None]).abs() < 1e-6) & (sm[:, :, None] * sm[:, None] > 0) & ~eye[None, :, :, None]
+        share = rep(same.any(2).float(), sm).mul(.9).add(.05)                    # closed-form share of the readings that repeat another one
+        rho = torch.sigmoid(c[..., 0] + torch.logit(share)[:, None]); var = bw * torch.exp(bounded(c[..., 1], 5.)) + 1e-6
+        A = (self.mq(tx).transpose(1, 2) @ self.mk(tx).permute(0, 2, 3, 1)) / math.sqrt(self.mosaic) + (far * torch.exp(bounded(s[..., 1:2], 2.)) - 1.)[:, None]
+        A = torch.where(eye, c[..., 2].transpose(1, 2)[..., None] + 1.5, A); A = torch.where(sm.transpose(1, 2)[:, :, None] > 0, A, -1e4)
+        A = torch.softmax(torch.cat((A, (c[..., 3].transpose(1, 2) - 2.5)[..., None]), -1), -1)
+        z = self.my(ty); sh = ((sy[:, :, None] - sy[:, None]).abs() < 1e-6) & ~eye; o = rep(sh.any(2).float(), torch.ones_like(sy))[:, None].expand(B, n)
+        Ay = self.mqy(ty) @ self.mky(ty).transpose(1, 2) / math.sqrt(self.mosaic) + far * torch.exp(bounded(s[..., 2:], 2.)) - 1.
+        Ay = torch.softmax(torch.where(eye, z[..., 5:] + 1.5, Ay), -1)
+        ly = torch.log_softmax(torch.stack((z[..., 0] + (.1 + o).log(), z[..., 1] + (1.1 - o).log(), z[..., 2] - 2.), -1), -1)
+        vy = torch.stack((torch.full_like(sy, 1e-6), ny * torch.exp(bounded(z[..., 3], 6.)) + 1e-6, vbar[:, None] * torch.exp(bounded(z[..., 4] + .7, 4.)) + 1e-6), -1)
+        return s[..., 0] + math.log(.15 / n), Mosaic(None, A[..., :-1], A[..., -1], sx * sm, rho * sm, var, step(sx, sm), Ay, sy, ly, vy)
 
     # .............................................. features from the closed-form anchor
     def features(self, b):
@@ -406,6 +434,9 @@ class JointNet(nn.Module):
             free = torch.ones(self.R); free[0] = 0.                            # the first factor is the target itself
             lw = row[..., 3 + self.R] + math.log(.15 / n)
             parts.append((lw, mu, ps, (LR * free)[:, None] * s[:, :, None], sy, py, torch.zeros(B, n, self.R), *tail(tl[..., 4] + 1.5, tl[..., 5], vbar[:, None])))
+        if self.mosaic:
+            bw = torch.where(sm > 0, torch.minimum((.5 * (self.gk if self.knn else sp[:, None])) ** 2 + 1e-4, psi[:, None]), psi[:, None])
+            lm, mos = self.remember(b, t, bw, ny if self.slide else .25 * vbar[:, None], vbar)
         if self.sizes:
             shares += [sr[:, :, i] for i in range(3) if self.use[1 + i]]
         if self.slide:                                                         # the other worlds do not use the paths
@@ -417,7 +448,11 @@ class JointNet(nn.Module):
         z = [torch.cat(v, 1) for v in zip(*parts)]
         c = n if self.slide and self.use[1] else 0; o = z[0].shape[1] - c
         ranks = tuple(x for x in ((o, self.R), (c, self.R + self.slide)) if x[0])
-        return Worlds(torch.log_softmax(z[0], -1), *z[1:], torch.cat(shares, 1) if self.sizes else None, ranks)
+        if self.mosaic:
+            lw = torch.log_softmax(torch.cat((z[0], lm), 1), -1); z[0] = lw[:, :-n]; mos.logw = lw[:, -n:]; mos = (mos,)
+        else:
+            z[0] = torch.log_softmax(z[0], -1); mos = ()
+        return Worlds(z[0], *z[1:], torch.cat(shares, 1) if self.sizes else None, ranks, mos)
 
     def forward(self, b, qx, qm):
         lw, m, v, lz = predictive(self.write(b), qx, qm)

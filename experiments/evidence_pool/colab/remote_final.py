@@ -19,6 +19,8 @@ JOBS += [('o_joint', 'joint', A + ' --drop one', {}), ('o_plain', 'plain', A + '
 D = '--val-every 1000 --dev --drop one'                            # repetitions of the o runs, added after the scoring: other seeds, longer training
 JOBS += [(f'r_{n}_s{s}', m, f'--steps 3000 {D} --seed {s}{x}', {}) for s in (2, 3) for n, m, x in (('joint', 'joint', ''), ('plain', 'plain', ''), ('lam0', 'joint', ' --lam 0'))]
 JOBS += [(f'r_{m}_long', m, f'--steps 10000 {D} --seed 1', {}) for m in ('joint', 'plain')]
+MOSAIC = dict(mosaic=32, use_repeat=False)                       # development of the second design: mosaic states, a reader of complete rows
+JOBS += [(f'n_{k}', 'joint', f'--steps 3000 --val-every 1000 --dev --seed 1 --drop {k}', MOSAIC) for k in ('any', 'one', 'none')] + [('n_reader', 'plain', '--steps 3000 --val-every 1000 --dev --seed 1 --drop none', {})]
 
 
 def go(j):
