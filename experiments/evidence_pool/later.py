@@ -44,7 +44,7 @@ def main():
         c, u = {}, {}
         for k, f, q in (('random', a.random, a.panels), ('later', a.summary, a.later)):
             d = np.load(Path(f) / f'{n}.npz'); names = [str(s) for s in d['systems']]; use = [names.index(f'{s}_{t}') for t in ('s1', 'none') for s in ('writer', 'upt', 'imagined', 'free', 'untied')]; keys = [str(x) for x in d['keys']]; lost = [int(x) for x in d['lost']]
-            c[k] = d['scores'][..., [str(m) for m in d['metrics']].index('crps')][:, :, use]; p = torch.load(Path(q) / f'dev_{n}.pt', weights_only=False, map_location='cpu')['pool']; i = [p['keys'].index(x) for x in keys]
+            c[k] = d['scores'].astype(float)[..., [str(m) for m in d['metrics']].index('crps')][:, :, use]; p = torch.load(Path(q) / f'dev_{n}.pt', weights_only=False, map_location='cpu')['pool']; i = [p['keys'].index(x) for x in keys]
             y = p['sy'].double().numpy()[i]; u[k] = c[k] * np.maximum(y.std(1, ddof=1), 1e-4 * (1 + np.abs(y.mean(1))))[:, None, None]; c['keys'] = c.get('keys', keys); assert c['keys'] == keys, 'the same windows'
         names = [names[i] for i in use]; g = np.array([x.split('|')[0] for x in keys]); W += len(g)
         for x in sorted(set(g)):
