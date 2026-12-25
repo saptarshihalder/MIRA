@@ -1,0 +1,59 @@
+{
+ "networks": {
+  "s1": [
+   [
+    "runs/n_any"
+   ],
+   [
+    "runs/a_plain"
+   ]
+  ],
+  "none": [
+   [
+    "runs/n_none"
+   ],
+   [
+    "runs/n_reader"
+   ]
+  ]
+ },
+ "systems": {
+  "writer_s1": {
+   "s1|U": 1.0
+  },
+  "upt_s1": {
+   "s1|U": 0.5,
+   "s1|D": 0.5
+  },
+  "imagined_s1": {
+   "s1|D": 1.0
+  },
+  "free_s1": {
+   "s1|F": 1.0
+  },
+  "untied_s1": {
+   "s1|U": 0.5,
+   "s1|F": 0.5
+  },
+  "writer_none": {
+   "none|U": 1.0
+  },
+  "upt_none": {
+   "none|U": 0.5,
+   "none|D": 0.5
+  },
+  "imagined_none": {
+   "none|D": 1.0
+  },
+  "free_none": {
+   "none|F": 1.0
+  },
+  "untied_none": {
+   "none|U": 0.5,
+   "none|F": 0.5
+  }
+ },
+ "samples": 16,
+ "top": 256,
+ "every": 8
+}

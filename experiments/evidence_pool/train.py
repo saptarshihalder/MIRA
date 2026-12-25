@@ -105,6 +105,8 @@ def main():
     ap.add_argument('--device', default='cpu'); ap.add_argument('--val-n', type=int, default=40)
     ap.add_argument('--cell', type=int, default=0, help='1: likelihood of the reporting step that holds the target instead of the density at the target')
     ap.add_argument('--dev', action='store_true', help='keep the targets of the development windows out of training')
+    ap.add_argument('--later', action='store_true', help='calibration rows before the queries: the instants of a window are divided in the order of time instead of at random')
+    ap.add_argument('--start', default='', help='a trained network of the same shape whose weights are the starting point')
     ap.add_argument('--teacher', default='', help='run+run: trained networks that see every row complete; the network also learns to predict their answer from the surviving readings')
     ap.add_argument('--distill', type=float, default=.5, help='share of the answers of the teacher in the target loss'); ap.add_argument('--draws', type=int, default=8)
     a = ap.parse_args()
@@ -116,6 +118,8 @@ def main():
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     arch = json.loads(a.arch)
     model = (JointNet if a.model == 'joint' else plain.PlainNet)(**arch); T = []
+    if a.start:
+        model.load_state_dict(torch.load(Path(a.start) / 'model.pt', weights_only=False, map_location=a.device)['state'])
     if a.teacher:
         from evaluate import load, predict
         T = [load(r)[0].eval().to(a.device).requires_grad_(False) for r in a.teacher.split('+')]
@@ -141,7 +145,7 @@ def main():
             if pl is None or uses >= a.reuse:
                 def ask():
                     ns = 36 if rng.random() < a.small_support else data.NS
-                    return nets, a.split, a.per_net, int(rng.integers(2 ** 31)), ns, a.dev
+                    return nets, a.split, a.per_net, int(rng.integers(2 ** 31)), ns, a.dev, a.later
                 if ahead is None:
                     pl = data.attach_anchor(data.drawn(*ask())[0])
                 else:                                                          # the next set of windows is drawn while this one is used

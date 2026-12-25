@@ -26,6 +26,9 @@ JOBS += [('t_two', 'joint', A, dict(MOSAIC, states=2)), ('t_teach', 'joint', A +
 F2 = '--steps 10000 --val-every 1000 --seed'                       # networks of the second test: writers with mosaic states, and a writer and a reader that never see a failure
 JOBS += [(f'g_joint_s{s}', 'joint', f'{F2} {s}', MOSAIC) for s in (1, 2, 3)] + [('h_joint', 'joint', f'{F2} 1 --drop none', MOSAIC), ('h_plain', 'plain', f'{F2} 1 --drop none', {})]
 
+L = '--steps 1000 --val-every 1000 --dev --seed 1 --lr 5e-4 --later --start'                 # further training on windows whose calibration rows come before the queries
+JOBS += [('l_joint', 'joint', f'{L} runs/n_any', MOSAIC), ('l_plain', 'plain', f'{L} runs/a_plain', {})]
+
 
 def go(j):
     name, model, extra, arch = j; out = Path('runs') / name
