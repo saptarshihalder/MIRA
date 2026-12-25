@@ -5,3 +5,10 @@ dwd_p_f 479 windows 250s
 dwd_t2m_f 468 windows 253s
 aurn_pm25_f 469 windows 253s
 aurn_no2_f 478 windows 284s
+usgs_q_f 383 windows 37s
+usgs_wa_f 377 windows 37s
+usgs_ny_f 381 windows 38s
+aurn_pm25_f 155 windows 52s
+dwd_p_f 159 windows 52s
+dwd_t2m_f 159 windows 52s
+aurn_no2_f 159 windows 59s

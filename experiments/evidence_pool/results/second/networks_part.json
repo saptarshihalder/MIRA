@@ -1,0 +1,38 @@
+{
+ "networks": {
+  "all": [
+   [
+    "runs/g_joint_s1",
+    "runs/g_joint_s2",
+    "runs/g_joint_s3"
+   ],
+   [
+    "runs/f_plain_s1",
+    "runs/f_plain_s2",
+    "runs/f_plain_s3"
+   ]
+  ]
+ },
+ "systems": {
+  "writer_all": {
+   "all|U": 1.0
+  },
+  "upt_all": {
+   "all|U": 0.5,
+   "all|D": 0.5
+  },
+  "imagined_all": {
+   "all|D": 1.0
+  },
+  "free_all": {
+   "all|F": 1.0
+  },
+  "untied_all": {
+   "all|U": 0.5,
+   "all|F": 0.5
+  }
+ },
+ "samples": 16,
+ "top": 256,
+ "every": 1
+}
