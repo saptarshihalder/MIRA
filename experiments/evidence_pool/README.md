@@ -13,7 +13,11 @@ dated amendments; the section on the second test was pushed before its data were
 | `train.py` | training; `colab/remote_final.py` lists the exact commands of all networks of the paper |
 | `fetch_second.py`, `second.py`, `describe_second.py` | download of the new days, the test windows, their description |
 | `score_second.py`, `analyze_second.py` | the single scoring of the second test and its statistics |
-| `tabpfn_second.py`, `modal_tabpfn.py` | TabPFN-3.5 on every third target of the second test |
+| `tabpfn_second.py`, `modal_tabpfn.py` | TabPFN-3.5 on every third target of the second test (planned; not carried out, because its licence key is rejected) |
+| `check_second.py`, `exact_second.py` | second computation of the primary comparisons and further checks; the CRPS with all components of the mixtures; added after the scoring |
+| `tabicl_second.py`, `modal_tabicl.py` | TabICLv2 on every third target of the second test, by itself and with imagined readings, added after the scoring |
+| `variants.py` | one reader with several writers on development windows, added after the design was fixed |
+| `readers.py` | imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2 on development windows, added after the design was fixed |
 | `timing_second.py`, `example_second.py` | computing time; the example window of Figure 3 |
 | `readings.py`, `imagine.py`, `density_only.py`, `critic.py`, `explore.py` | development of the final design on development windows, with the critics and the teacher signal that were left out |
 
@@ -28,7 +32,7 @@ dated amendments; the section on the second test was pushed before its data were
 `theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4) and the two experiments with a
 known law.
 
-`steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal;
-`cpu_final.py`: training without a graphics card). `results/` holds the scores of every test window, from which all numbers, tables and
+`steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on
+its processors; `cpu_final.py`: training without a graphics card). `results/` holds the scores of every test window, from which all numbers, tables and
 figures of the paper are computed by `paper/scientific_reports/tools`. `results/second_dev/` is only a test of the scripts. `scratch/` holds
 old versions of scripts and tests; nothing in it belongs to the results.

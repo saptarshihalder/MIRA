@@ -396,3 +396,39 @@ had gaps of this kind; one more station of the temperature network answered, eve
 | aurn_no2_f | 134 of 134 | 62755834efc6f8f5 | 478 of 480 | d15c86fcd63879f7 |
 
 Together 5,301 of 5,376 planned windows in 112 groups. The others have fewer than 96 readings of the target.
+
+## After the scoring of the second test, 25 December 2026, 23:00 (IST)
+
+All systems of A and C were scored once, between 19:48 and 19:53, with the scripts and windows described above. Of the five scripts named
+there, only `fetch_second.py` was changed after this protocol had been pushed (option `--missing`). CRPS ratios with 99.55% intervals and the P values of the two-sided
+paired t test over the 112 groups:
+
+| lost sensors | A: UPT / two matched transformers | C: UPT that never saw a failure / two matched transformers trained with failures |
+|---|---|---|
+| 0 | 0.999 [0.993, 1.005], P = 0.67 | 1.003 [0.996, 1.010], P = 0.29 |
+| 3 | 0.996 [0.990, 1.002], P = 0.061 | 1.005 [0.998, 1.013], P = 0.034 |
+| 6 | 0.989 [0.983, 0.996], P = 3.5e-6 | 1.012 [1.003, 1.020], P = 2.2e-4 |
+| 9 | 0.961 [0.949, 0.974], P = 1.0e-14 | 0.999 [0.990, 1.009], P = 0.88 |
+
+By the rule above, UPT is more accurate than two matched transformers with 6 and 9 lost sensors, UPT that never saw a failure is less
+accurate than its counterpart with 6 lost sensors, and the tie is free of charge at all four numbers of lost sensors. B was not carried
+out, because there is no new licence key. TabPFN-3.5 as the reader of UPT_all, a planned secondary analysis, is missing for the same reason.
+
+The following was added after the design had been fixed. It is not part of the plan above, and nothing was chosen from its outcome:
+
+1. `check_second.py`: second computation of A and C, permutation test, windows with a constant target left out, one network left out at a
+   time, other weights of the groups (19:58). `exact_second.py`: the CRPS with all 735 components of the writer's answer instead of the 256
+   heaviest, on four queries of one window per group (22:56). The CRPS of UPT changes by at most 0.03%.
+2. `variants.py`: one reader with several writers, on development windows: the writer of UPT, the writer of UPT-G, and the closed-form
+   Gaussian model of the window. The first two were scored at 19:54, the Gaussian at 22:50.
+3. `readers.py`: imagined readings for a linear regression, a random forest, a Gaussian process and TabICLv2, on development windows.
+4. `tabicl_second.py`: TabICLv2 on every third target of the second test, by itself and with imagined readings. It was added because
+   TabPFN-3.5 could not be run. It is described as an addition in the paper and has no part in the eleven comparisons.
+5. The numerical check of the theorem on imagined readings (`theory/imagined.py`) had an error: it kept the answer of an early stage
+   of the sampling where that answer looked certain, which favours answers that are too large by chance. The corrected version chooses the
+   number of samples in a separate trial. The excess losses of the 256 patterns became larger by 0.006 nats on average and by at most 0.016; the largest of them is
+   0.011 before and after. The paper contains the corrected values. The
+   number D in `theory/patterns.py` had a choice of the same kind. After its correction no printed value changed.
+
+Correction to "Tried and not used" above: the critic trained with the log loss of the target lowers the CRPS by up to 0.4%, not 0.3%. The
+imagined rows in that comparison were still drawn independently of each other (item 5 of the same list came later).

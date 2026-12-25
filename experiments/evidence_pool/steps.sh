@@ -49,5 +49,24 @@ once second_analysis $P analyze_second.py --scores results/second --out results/
 once second_timing $P timing_second.py --panel second_panels/second_usgs_q_f.pt --out results/second/timing_$D.json --device $D
 for s in 0 1 2; do once imagined_$s $P theory/imagined.py --seed $s --device $D --out results/theory/imagined_$s.jsonl; done
 cat results/theory/imagined_[0-2].jsonl > results/theory/imagined.jsonl
+once second_check $P check_second.py --scores results/second --panels second_panels --out results/second/check.json
+mkdir -p results/second/parts                                                 # the CRPS with all components, one window of every group
+for n in usgs_ny usgs_wa usgs_q dwd_p dwd_t2m aurn_pm25 aurn_no2; do once exact_$n $P exact_second.py --nets ${n}_f --out results/second/parts/exact_${n}.json; done
+once exact $P exact_second.py --summary results/second/parts --out results/second/exact.json
+# added after the design was fixed, on development windows: one reader with several writers, and imagined readings for other predictors
+once development train n_
+have n_{any,one,none,reader} a_full a_plain
+N=usgs_ny,usgs_wa,dwd_p,aurn_pm25
+once variants_networks $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --out results/variants --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]], "old": [["runs/a_full"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'
+once variants_gaussian $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --out results/variants/gaussian --device $D --networks '{"normal": [["closed"], ["runs/a_plain"]]}'
+once variants_rows $P score_second.py --panels dev_panels --prefix dev_ --nets $N --every 8 --samples 64 --top 640 --chunk 4 --pairs 32 --out results/variants/rows64 --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]]}'
+once variants $P variants.py --folder results/variants --out results/variants.json
+for n in ${N//,/ }; do once readers_$n $P readers.py --net $n --folder dev_panels --every 8 --kinds linear,forest,process --out results/readers/simple_${n}_0.npz; done
+if $P -c 'import tabicl' 2>/dev/null; then                                    # TabICLv2, package tabicl 2.2.1
+  for n in ${N//,/ }; do once tabicl_$n $P readers.py --net $n --folder dev_panels --every 24 --queries 6 --kinds tabicl,upt --device $D --out results/readers/tabicl_${n}_0.npz; done
+  for n in usgs_ny usgs_wa usgs_q dwd_p dwd_t2m aurn_pm25 aurn_no2; do once tabicl_second_$n $P tabicl_second.py --nets ${n}_f --device $D --out results/second/tabicl_${n}_f_0.npz; done
+  once tabicl_second $P tabicl_second.py --summary results/second --out results/second/tabicl.json
+fi
+once readers $P readers.py --summary results/readers --out results/readers.json
 # TabPFN-3.5 (modal_tabpfn.py) needs a licence key; analyze_second.py is repeated when its scores are there
 echo "all steps finished"

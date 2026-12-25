@@ -6,13 +6,14 @@ these two files.
 | File | Content |
 |---|---|
 | `front.tex`, `part_*.tex`, `back.tex` | main paper, in the order given in `tools/build.py` |
-| `si_*.tex` | the Supplementary Note, Sections 1 to 11 |
+| `si_*.tex` | the Supplementary Note, Sections 1 to 13 |
 | `references.bib` | references (conference papers are stored as `@article`, because `sn-nature.bst` drops the name of the proceedings of `@inproceedings`) |
 | `tools/text.json` | title, abstract and other text that depends on the results |
-| `tools/values.json` | every number of the text and every result table; written by `tools/make_results.py` from `experiments/evidence_pool/results` |
+| `tools/values.json` | every number of the text and every result table; written by `tools/make_results.py` and `tools/second_test.py` from `experiments/evidence_pool/results` |
 
     python tools/make_results.py      # result files -> values.json
-    python tools/fig_floor.py         # figures 1 to 5: fig_floor, fig_patterns, fig_network, fig_results, fig_failures
+    python tools/fig_floor.py         # Figure 1; then fig_patterns.py (2), fig_design.py <results/example_second.npz> (3), fig_second.py (4)
+    python tools/fig_results.py       # figures of the Supplementary Note on the first test: fig_results.py, fig_failures.py
     python tools/build.py             # parts + values -> main.tex, supplementary.tex, with checks (labels, citations, words)
     python tools/submission.py <empty folder> --cls <folder with sn-jnl.cls and sn-nature.bst>    # the files to upload
 

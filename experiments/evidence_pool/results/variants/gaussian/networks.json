@@ -1,0 +1,34 @@
+{
+ "networks": {
+  "normal": [
+   [
+    "closed"
+   ],
+   [
+    "runs/a_plain"
+   ]
+  ]
+ },
+ "systems": {
+  "writer_normal": {
+   "normal|U": 1.0
+  },
+  "upt_normal": {
+   "normal|U": 0.5,
+   "normal|D": 0.5
+  },
+  "imagined_normal": {
+   "normal|D": 1.0
+  },
+  "free_normal": {
+   "normal|F": 1.0
+  },
+  "untied_normal": {
+   "normal|U": 0.5,
+   "normal|F": 0.5
+  }
+ },
+ "samples": 16,
+ "top": 256,
+ "every": 8
+}

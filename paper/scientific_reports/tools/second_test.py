@@ -18,8 +18,8 @@ def values(R, fmt):
     rows = []
     for t, r in ROW:
         rows += ['\\midrule'] * bool(rows) + [head(6, t)] + [' & '.join([n, *(pm(E[k][x]) for x in K5)]) for k, n in r]
-    V['table_explore'] = table('tab:s-explore', 'Development of the final version.', 'lrrrrr', 'Lost sensors & 0 & 3 & 6 & 8 & 10', rows, 'CRPS on development windows relative to one matched transformer that was trained with up to eight lost sensors. The number after $\\pm$ is half the width of the $95\\%$ interval over $92$ groups. All networks have $3{,}000$ training steps and one seed. The first two blocks use $1{,}099$ windows, the third block and the first row of the fourth use $367$, and all other rows use $184$.', 'footnotesize', sep='\\setlength{\\tabcolsep}{3.9pt}\n')
-    V['critic_best'] = f(max(100 * (1 - E[f'critic_{c}'][k]['ratio'] / E['upt'][k]['ratio']) for c in ('rank', 'jepa', 'target', 'all') for k in K5), 1); V['teach_plain_lo'], V['teach_plain_hi'] = span([-pc(E['tri_plain_teach'][k]) for k in K5], 1); V['none_free_worst'] = f(max(pc(E['none_free'][k]) for k in K5), 0)
+    V['table_explore'] = table('tab:s-explore', 'Development of the final version.', 'lrrrrr', 'Lost sensors & 0 & 3 & 6 & 8 & 10', rows, 'CRPS on development windows relative to one matched transformer that was trained with up to eight lost sensors. The number after $\\pm$ is half the width of the $95\\%$ interval over $92$ groups. All networks have $3{,}000$ training steps and one seed. The imagined rows were still drawn independently of each other. The first two blocks use $1{,}099$ windows, the third block and the first row of the fourth use $367$, and all other rows use $184$.', 'footnotesize', sep='\\setlength{\\tabcolsep}{3.9pt}\n')
+    V['critic_best'] = f(max(100 * (1 - E[f'critic_{c}'][k]['ratio'] / E['upt'][k]['ratio']) for c in ('rank', 'jepa', 'target', 'all') for k in K5), 1); V['rows_best'] = f(max(100 * (1 - E['upt64'][k]['ratio'] / E['upt'][k]['ratio']) for k in K5), 1); V['teach_plain_lo'], V['teach_plain_hi'] = span([-pc(E['tri_plain_teach'][k]) for k in K5], 1); V['none_free_worst'] = f(max(pc(E['none_free'][k]) for k in K5), 0)
     V |= {f'dev2_upt_{k}': f(-pc(E['upt'][k]), 1) for k in K5} | {f'dev2_none_{k}': f(-pc(E['none_upt'][k]), 1) for k in K5}
     # statements in the text that carry no number of their own
     assert all(E['none_upt'][k]['hi'] < 1 for k in K5) and all(E['writer'][k]['hi'] < 1 for k in K5) and all(E['writer'][a]['ratio'] > E['writer'][b]['ratio'] for a, b in zip(K5, K5[1:])), 'the writer alone is better, and the more so the more sensors are lost'
@@ -28,10 +28,12 @@ def values(R, fmt):
     p = R / 'variants.json'
     if p.exists():
         X = json.loads(p.read_text()); X, V['wr_windows'], V['wr_groups'] = X['rows'], big(X['windows']), str(X['groups']); rows = []
-        for t, k in (('Writer of UPT', 's1'), ('Writer of UPT-G', 'old')):
-            rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([n, *(pm(X[f'{q}_{k}'][str(l)]) for l in LOST)]) for q, n in (('writer', 'Writer alone'), ('imagined', 'Reader with imagined readings'), ('upt', 'Average of the two'))]
-        V['table_writers'] = table('tab:s-writers', 'One reader with two writers.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, f"CRPS relative to the free answers of the reader; the number after $\\pm$ is half the width of the $95\\%$ interval over {V['wr_groups']} groups of network and period (${V['wr_windows']}$ development windows). All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
-        V |= {f'wr_{q}_{k}_{l}': f(X[f'{q}_{k}'][str(l)]['ratio']) for q in ('writer', 'imagined', 'upt') for k in ('s1', 'old', 'none') for l in LOST}
+        for t, k in (('Density of the writer of UPT', 's1'), ('Density of the writer of UPT-G', 'old'), ('Closed-form Gaussian model of the window', 'normal')):
+            rows += ['\\midrule'] * bool(rows) + [head(5, t)] + [' & '.join([n, *(pm(X[f'{q}_{k}'][str(l)]) for l in LOST)]) for q, n in (('writer', 'Density alone'), ('imagined', 'Reader with imagined readings'), ('upt', 'Average of the two'))]
+        V['table_writers'] = table('tab:s-writers', 'One reader with three densities.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, f"CRPS relative to the free answers of the reader; the number after $\\pm$ is half the width of the $95\\%$ interval over {V['wr_groups']} groups of network and period (${V['wr_windows']}$ development windows). All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
+        V |= {f'wr_{q}_{k}_{l}': f(X[f'{q}_{k}'][str(l)]['ratio']) for q in ('writer', 'imagined', 'upt') for k in ('s1', 'old', 'none', 'normal') for l in LOST}
+        V |= {f'wr_gain_{k}_{l}': f(abs(pc(X[f'imagined_{k}'][str(l)])), 1) for k in ('s1', 'old', 'normal') for l in LOST}
+        assert all(X['imagined_s1'][str(l)]['hi'] < 1 and X['imagined_normal'][str(l)]['lo'] > 1 and X['imagined_old'][str(l)]['ratio'] > 1 and X['upt_normal'][str(l)]['lo'] > 1 for l in LOST[1:])
     p = R / 'readers.json'
     if p.exists():
         X = json.loads(p.read_text()); T0, X = X['sets'], X['rows']; rows = []; KIND = (('linear', 'Bayesian linear regression'), ('forest', 'Random forest'), ('process', 'Gaussian process'), ('tabicl', 'TabICLv2, a foundation model')); V |= {'rd_windows': big(T0['simple']['windows']), 'rd_groups': str(T0['simple']['groups']), 'ti_windows': big(T0['tabicl']['windows']), 'ti_groups': str(T0['tabicl']['groups'])}
@@ -53,6 +55,7 @@ def values(R, fmt):
         return V
     # ---------------------------------------------------------------- the test itself
     A = json.loads(p.read_text()); W = json.loads((R / 'second' / 'windows.json').read_text()); P, S, T, N, B = (A[k] for k in ('primary', 'secondary', 'table', 'networks', 'blocks'))
+    X = json.loads((R / 'second' / 'exact.json').read_text()); V['ex_max'] = f(max(abs(pc(X['rows'][s][str(l)])) for s in ('upt_s1', 'upt_never') for l in LOST), 2); V['ex_windows'] = big(X['windows'])
     V.update(windows2=big(A['windows']), groups2=str(A['groups']), planned2=big(sum(W[n]['planned'] for n, _ in NET)))
     for n, _ in NET:
         assert W[n]['windows'] == A['per_network'][n][0] and W[n]['groups'] == A['per_network'][n][1]; V |= {f'win2_{n}': big(W[n]['windows']), f'grp2_{n}': str(W[n]['groups']), f'rep2_{n}': f(W[n]['repeated_targets'], 2)}
