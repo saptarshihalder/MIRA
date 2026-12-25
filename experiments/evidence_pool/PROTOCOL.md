@@ -468,6 +468,10 @@ The following was added after the design had been fixed. It is not part of the p
    3,000 steps with the settings of a_plain, without the targets of the development windows. No other size or setting is tried. It is scored on
    the 550 development windows with sensors lost at random. Compared are its free answers, those of a_plain, and UPT (n_any and a_plain), as
    ratios of the CRPS over the 92 groups. The result will be reported in the paper whatever it shows.
+   **Result (00:54 on 26 December).** With 0, 3, 6 and 9 lost sensors, the transformer with eight blocks divided by the one with four: 0.992 [0.988,
+   0.996], 0.995 [0.990, 0.999], 0.994 [0.990, 0.997], 0.992 [0.987, 0.996]. UPT divided by the transformer with eight blocks: 0.977 [0.971, 0.983],
+   0.976 [0.970, 0.982], 0.974 [0.966, 0.981], 0.952 [0.943, 0.962]; UPT is better in 75, 75, 72, 81 of the 92 groups. Twice the blocks thus lower
+   the CRPS by 0.5 to 0.8%, and UPT stays more accurate.
 
 Correction to "Tried and not used" above: the critic trained with the log loss of the target lowers the CRPS by up to 0.4%, not 0.3%. The
 imagined rows in that comparison were still drawn independently of each other (item 5 of the same list came later).

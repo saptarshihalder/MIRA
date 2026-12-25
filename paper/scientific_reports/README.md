@@ -12,7 +12,7 @@ these two files.
 | `tools/values.json` | every number of the text and every result table; written by `tools/make_results.py` and `tools/second_test.py` from `experiments/evidence_pool/results` |
 
     python tools/make_results.py      # result files -> values.json
-    python tools/fig_floor.py         # Figure 1; then fig_patterns.py (2), fig_design.py <results/example_second.npz> (3), fig_second.py (4)
+    python tools/fig_floor.py         # Figure 1; then fig_patterns.py (2), fig_design.py <results/example_second.npz> (3), fig_second.py (4), fig_operation.py (5)
     python tools/fig_results.py       # figures of the Supplementary Note on the first test: fig_results.py, fig_failures.py
     python tools/build.py             # parts + values -> main.tex, supplementary.tex, with checks (labels, citations, words)
     python tools/submission.py <empty folder> --cls <folder with sn-jnl.cls and sn-nature.bst>    # the files to upload
