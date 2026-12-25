@@ -9,6 +9,7 @@ python analyze.py --scores results/test --out results/analysis.json > runs/analy
 python lam.py --runs $J --out results/lam.npz --device cuda > runs/lam.log 2>&1
 python timing.py --joint $J --plain $F --out results/timing_gpu.json --device cuda --job > runs/timing.log 2>&1
 date > runs/main.done
+python devpanel.py --out dev_panels > runs/devpanel.log 2>&1                      # the ablations are scored on these windows
 python colab/remote_final.py --workers 5 --only o_,a_ > runs/final.log 2>&1
 python colab/remote_score.py --part curve,floor > runs/score_curve.log 2>&1
 python extra.py --results results --out results/extra.json > runs/extra.log 2>&1

@@ -12,5 +12,7 @@
 | `PROTOCOL.md` | the plan with its dated amendments |
 | `devpanel.py`, `devscore.py`, `devcomb.py` | development windows (before 10 September 2026) used to choose the design |
 
-Order: `colab/remote_final.py` (training), `colab/remote_score.py` (scores), `analyze.py`, `extra.py`, `lam.py`, `timing.py`,
+`steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal;
+`cpu_final.py`: training without a graphics card). The order: `colab/remote_final.py` (training), `colab/remote_score.py` (scores),
+`analyze.py`, `lam.py`, the ablations, `extra.py`, `timing.py`,
 then `paper/scientific_reports/tools/make_results.py`.

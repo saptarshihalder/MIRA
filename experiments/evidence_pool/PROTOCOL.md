@@ -169,6 +169,13 @@ Added on 25 December 2026, 01:21 (IST), before any test window was scored: if th
 ablations also run on a processor (`cpu_after.sh`). The CRPS keeps the 512 heaviest components used on a graphics card (`--top 512`),
 so the scores are defined as before. The steps were tried with untrained networks on development windows only.
 
+Added on 25 December 2026, 12:22 (IST), before any test window was scored: the training on a processor stood still from 03:12 to 12:16 (IST)
+because its machine was shut down. f_joint_s1 continues from its checkpoint at step 2,400 and f_plain_s1 from step 1,800, as
+`train.py` does after every interruption. The six commands of `colab/remote_final.py` may also be run, unchanged and from the start,
+on a graphics card of Modal (`modal_run.py`). The final networks are the first complete set in the order Colab, Modal, processor at
+the moment the scoring starts; the other sets are discarded without being scored, and the choice is not changed afterwards.
+`steps.sh` replaces `cpu_after.sh`; the steps are the same.
+
 ## Scoring (once)
 
 UPT = equal-weight pool of f_joint 1-3; matched transformer = equal-weight pool of f_plain 1-3. Conditions, masks, windows,

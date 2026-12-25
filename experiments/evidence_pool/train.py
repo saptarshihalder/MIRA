@@ -21,6 +21,14 @@ def take(p, i):
     return {k: (take(v, i) if isinstance(v, dict) else v[i]) for k, v in p.items()}
 
 
+def put(obj, path):
+    """Write a file completely or not at all, so that a lost machine never leaves half a checkpoint."""
+    tmp = path.with_suffix('.tmp')
+    with open(tmp, 'wb') as f:
+        torch.save(obj, f); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 def query_masks(nat, k):
     """Remove k (B, Q) further observed sensors at random from nat (B, Q, P), keeping at least one."""
     r = torch.rand_like(nat) + 10 * (1 - nat)
@@ -167,8 +175,8 @@ def main():
         if (step + 1) % a.val_every == 0:
             if val is not None:
                 say(step + 1, json.dumps(summary(validate(model, val, full=True), val['net'].cpu().numpy(), nets)))
-            torch.save(dict(m=model.state_dict(), o=opt.state_dict(), s=sched.state_dict(), step=step + 1, el=time.time() - t0), ck)
-    torch.save(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, model=a.model, arch=arch, args=vars(a), seconds=time.time() - t0), out / 'model.pt')
+            put(dict(m=model.state_dict(), o=opt.state_dict(), s=sched.state_dict(), step=step + 1, el=time.time() - t0), ck)
+    put(dict(state={k: v.cpu() for k, v in model.state_dict().items()}, model=a.model, arch=arch, args=vars(a), seconds=time.time() - t0), out / 'model.pt')
     if ck.exists():
         ck.unlink()
     say('done', round(time.time() - t0), 's')

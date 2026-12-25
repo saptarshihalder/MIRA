@@ -1,0 +1,23 @@
+#!/bin/bash
+# Everything after the design was fixed, in order: the six final networks, the single scoring of the test windows, the further
+# trainings, the ablations. A finished step is not repeated, so the script can be started again after an interruption.
+#     DEVICE=cuda PYTHON=python bash steps.sh          (DEVICE=cpu: without a graphics card)
+set -e; cd "$(dirname "$0")"; export PYTHONPATH=$PWD; P=${PYTHON:-python}; D=${DEVICE:-cuda}; mkdir -p runs results
+J=runs/f_joint_s1,runs/f_joint_s2,runs/f_joint_s3
+train() { if [ $D = cuda ]; then $P colab/remote_final.py --workers ${WORKERS:-6} --only $1; else $P cpu_final.py --only $1; fi; }
+once() { local n=$1; shift; [ -f runs/$n.ok ] && return; echo "$(date -u +%H:%M:%S) $n"; "$@" > runs/$n.log 2>&1 && ! grep -q Traceback runs/$n.log && date > runs/$n.ok || { echo "$n FAILED"; tail -5 runs/$n.log; exit 1; }; }
+have() { for r in "$@"; do [ -f runs/$r/model.pt ] || { echo "$r is missing, stopped"; exit 1; }; done; }
+once final train f_
+have f_{joint,plain}_s{1,2,3}
+once score $P colab/remote_score.py --part main,atlas --device $D
+once analysis $P analyze.py --scores results/test --out results/analysis.json
+once lam $P lam.py --runs $J --out results/lam.npz --device $D
+date > runs/main.done
+[ -f dev_panels/dev_dwd_p.pt ] || rm -f runs/devpanel.ok                      # the windows are rebuilt on a new machine
+once devpanel $P devpanel.py --out dev_panels
+once further train o_,a_
+have o_joint o_plain a_full a_plain a_lam0 a_global a_vote
+[ -f results/ablate.json ] || once ablate $P ablate.py --runs a_full,a_vote,a_global,a_lam0,a_plain --out results/ablate.json --device $D --chunk $([ $D = cuda ] && echo 96 || echo 16)
+once score_curve $P colab/remote_score.py --part curve,floor --device $D
+once extra $P extra.py --results results --out results/extra.json
+date > runs/after.done; echo "all steps finished"
