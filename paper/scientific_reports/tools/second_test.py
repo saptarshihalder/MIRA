@@ -47,6 +47,7 @@ def values(R, fmt):
         w = json.loads((R / 'weights.json').read_text()); m = lambda *n: f(sum(w[x]['weights'] for x in n) / 1e6, 2); V['big_weights'] = m('b_plain'); row = lambda n, k, X: ' & '.join([n, k, *(pm(X[str(l)]) for l in LOST)])
         rows = [f"Matched transformer, four blocks & {m('a_plain')} & 1 & 1 & 1 & 1", row('Matched transformer, eight blocks', m('b_plain'), B['rows']['free_b1']), row('UPT', m('n_any', 'a_plain'), B['rows']['upt_s1']), '\\midrule', row('UPT / eight blocks', '', B['larger']['upt_s1'])]
         V |= {f'big_{k}_{l}': f(X[str(l)]['ratio']) for k, X in (('free', B['rows']['free_b1']), ('upt', B['larger']['upt_s1'])) for l in LOST} | {f'big_pct_{k}_{l}': f(abs(pc(X[str(l)])), 1) for k, X in (('free', B['rows']['free_b1']), ('upt', B['larger']['upt_s1'])) for l in LOST} | {f'big_better_{l}': str(B['larger']['upt_s1'][str(l)]['better']) for l in LOST}
+        V['big_pct_free_best'] = f(max(-pc(B['rows']['free_b1'][str(l)]) for l in LOST), 1)
         V['table_larger'] = table('tab:s-larger', 'One larger transformer.', 'lrrrrr', 'System & Weights (millions) & 0 & 3 & 6 & 9', rows, f"CRPS on ${V['wr_windows']}$ development windows by the number of randomly lost sensors, relative to the matched transformer with four blocks. In the last row, the CRPS of UPT is divided by that of the transformer with eight blocks. The number after $\\pm$ is half the width of the $95\\%$ interval over {V.get('wr_groups')} groups. All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
     # ---------------------------------------------------------------- failures in groups, queries after the calibration; development windows
     REST = (('upt_s1', 'UPT'), ('writer_s1', 'Writer alone'), ('imagined_s1', 'Reader, imagined readings'), ('upt_none', 'UPT, no failure seen'), ('free_none', 'Matched, no failure seen'))
@@ -58,6 +59,7 @@ def values(R, fmt):
         for kind, t in (('random', 'As in the tests: lost at random, anew for every query'), ('best', 'The same sensors in the whole window, the most informative ones first'), ('block', 'The same sensors in the whole window, a block of similar ones')):
             rows += ['\\midrule'] * bool(rows) + [head(5, t)] + lines(X[kind], (('free_s1 / no failure', 'Matched / itself, none lost'), *REST))
             V |= {f'og_{k}_{kind}_{l}': f(v[str(l)]['ratio']) for k, v in X[kind].items() if '/' not in k for l in LOST} | {f'og_pct_{k}_{kind}_{l}': f(abs(pc(v[str(l)])), 1) for k, v in X[kind].items() if '/' not in k for l in LOST} | {f'og_hard_{kind}_{l}': f(pc(X[kind]['free_s1 / no failure'][str(l)]), 0) for l in LOST}
+        V['og_never_worst'] = f(max(pc(X[k]['free_none'][str(l)]) for k in ('best', 'block') for l in LOST), 0)
         V['table_groups'] = table('tab:s-groups', 'Failures in groups.', 'lrrrr', 'Lost sensors & 0 & 3 & 6 & 9', rows, f"CRPS on ${V['wr_windows']}$ development windows. ``Matched'' is the matched transformer trained with up to eight randomly lost sensors. The first row of a block divides its CRPS by its own CRPS without a failure. In the other rows, the CRPS is divided by that of the matched transformer under the same failures. ``No failure seen'': trained without a failure. {half} All networks were trained for $3{{,}}000$ steps.", 'footnotesize')
     p = R / 'later.json'
     if p.exists():
@@ -68,6 +70,8 @@ def values(R, fmt):
         if T:
             rows += ['\\midrule', head(5, 'The same networks after $1{,}000$ further training steps in the order of time')] + lines(Z['trained / later'], [('free_l1', 'Matched / itself before'), ('upt_l1', 'UPT / itself before')]) + lines(T, [(k.replace('_s1', '_l1'), n) for k, n in REST[:3]])
             V |= {f'lt_{k}_{l}': f(v[str(l)]['ratio']) for k, v in T.items() for l in LOST} | {f'lt_pct_{k}_{l}': f(abs(pc(v[str(l)])), 1) for k, v in T.items() for l in LOST} | {f'lt_less_{k}_{l}': f(-pc(v[str(l)]), 0) for k, v in Z['trained / later'].items() for l in LOST}
+            for k in ('free', 'upt'):
+                V[f'lt_less_{k}_lo'], V[f'lt_less_{k}_hi'] = span([-pc(Z['trained / later'][f'{k}_l1'][str(l)]) for l in LOST], 0)
         N = Z['networks']; use = [('later', 's1', 'before')] + [('trained', 'l1', 'after')] * bool(T); rows += ['\\midrule', head(5, 'UPT divided by the matched transformer in each network' + (', before and after the further training' if T else ''))]
         rows += [' & '.join([n + (f', {w}' if T else ''), *(f(x) for x in N[k][d][f'upt_{t}']['ratio'])]) for k, n in NN for d, t, w in use]; rows += ['\\midrule', head(5, 'Targets inside the central $90\\%$ interval, in percent, mean of the two river networks')]
         cov = lambda s, d, nets: [100 * sum(N[k][d][s]['cov'][j] for k in nets) / len(nets) for j in range(4)]; riv = [k for k, _ in NN[:2]]
