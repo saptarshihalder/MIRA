@@ -70,6 +70,9 @@ once fill_in $P fill_in.py --summary results/variants/fill_in --out results/vari
 once outage_panels $P outages.py --panels dev_panels --out outage_panels                                    # failures in groups
 for k in best block; do once outages_$k $P score_second.py --panels outage_panels/$k --prefix dev_ --nets $N --every 8 --out results/outages/$k --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'; done
 once outages $P outages.py --summary results/outages --random results/variants --out results/outages.json
+once later_panels $P later.py --panels dev_panels --out later_panels                                          # queries after the calibration
+once later_scores $P score_second.py --panels later_panels --prefix dev_ --nets $N --every 8 --out results/later --device $D --networks '{"s1": [["runs/n_any"], ["runs/a_plain"]], "none": [["runs/n_none"], ["runs/n_reader"]]}'
+once later $P later.py --panels dev_panels --later later_panels --summary results/later --random results/variants --out results/later.json
 for n in ${N//,/ }; do once readers_$n $P readers.py --net $n --folder dev_panels --every 8 --kinds linear,forest,process --out results/readers/simple_${n}_0.npz; done
 if $P -c 'import tabicl' 2>/dev/null; then                                    # TabICLv2, package tabicl 2.2.1
   for n in ${N//,/ }; do once tabicl_$n $P readers.py --net $n --folder dev_panels --every 24 --queries 6 --kinds tabicl,upt --device $D --out results/readers/tabicl_${n}_0.npz; done
