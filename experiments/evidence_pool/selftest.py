@@ -13,7 +13,7 @@ What Theorems 2 to 6 say about a joint density holds for every density, also for
 6  certificate            the interval of a set of sensors does not depend on the other readings, whatever they are; the union of these intervals contains the target as often as Theorem 6 guarantees,
                           although one sensor reports false readings and the network has random weights
 7  theorems               every inequality of the proofs on random laws (theory/check_proofs.py), the price of an unknown history (theory/stream.py), and that every rule which holds against false sensors
-                          contains such a union (theory/necessity.py)
+                          contains such a union (theory/necessity.py) and is, in the worst case, as long as with twice as many announced failures (theory/double.py)
 
 Every line gives the largest difference that was found and the limit. The program ends with an error if a limit is exceeded.
 """
@@ -125,6 +125,7 @@ def main():
     for name, s, limit, least in (('1 inequality of Theorem 1, smallest difference', r'2\|t\|\):', -1e-12, True), ('Theorem 1: excess losses / floor, smallest', 'random laws:', 1., True), ('Theorem 2: identity', 'identity error', 1e-9, False), ('Theorem 2: J minus the worst excess loss, smallest', r'max_S R_S', 0., True), ('Theorem 3: law of the readings from P + 1 answers', 'worst error', 1e-4, False), ('weights of a pool', 'gate error', 1e-9, False), ('price of a pool, smallest slack', 'smallest slack', 0., True)):
         check('7 ' + name.lstrip('1 '), f(s), limit, least)
     check('7 rules against false sensors contain a union (0 = true for all rules and laws)', run('theory/necessity.py', '--laws', '10').returncode, 0)
+    check('7 k silent failures cost as much as 2k announced ones (0 = true for all rules and laws)', run('theory/double.py', '--laws', '10').returncode, 0)
     print(f"\n{'all checks passed' if not failed else 'FAILED: ' + '; '.join(failed)}, {time.time() - start:.0f} seconds"); sys.exit(bool(failed))
 
 

@@ -1,0 +1,334 @@
+{
+ "discrete": {
+  "3 sensors, 1 false": {
+   "laws": 150,
+   "rules_and_sets": 27000,
+   "smallest_difference": -4.440892098500626e-16,
+   "median_difference_of_rules_with_a_guarantee_above_60": 0.20890031958537447,
+   "within_005": 0.23388969203136636
+  },
+  "4 sensors, 1 false": {
+   "laws": 150,
+   "rules_and_sets": 54000,
+   "smallest_difference": -4.440892098500626e-16,
+   "median_difference_of_rules_with_a_guarantee_above_60": 0.23840671984810136,
+   "within_005": 0.17091481231737468
+  },
+  "4 sensors, 2 false": {
+   "laws": 150,
+   "rules_and_sets": 9000,
+   "smallest_difference": -7.771561172376096e-16,
+   "median_difference_of_rules_with_a_guarantee_above_60": 0.13080358051990526,
+   "within_005": 0.3473266785177082
+  },
+  "5 sensors, 2 false": {
+   "laws": 150,
+   "rules_and_sets": 45000,
+   "smallest_difference": -4.440892098500626e-16,
+   "median_difference_of_rules_with_a_guarantee_above_60": 0.11800103095850067,
+   "within_005": 0.3584776037372905
+  }
+ },
+ "normal": {
+  "5 sensors, 1 false": {
+   "threshold": 2.174461566999604,
+   "sd_all": 0.3360620042400826,
+   "sd_two_k_lost": 0.39286791638208796,
+   "false_readings": {
+    "true": {
+     "coverage": 0.983525,
+     "length_mean_max": [
+      1.6335024395605768,
+      1.708552370160129
+     ],
+     "length_of_the_simple_union_mean_max": [
+      1.7890698759930623,
+      2.4076063581929694
+     ],
+     "all_parts_inside": true
+    },
+    "far": {
+     "coverage": 0.936275,
+     "length_mean_max": [
+      1.349531481939495,
+      1.5480552707538842
+     ],
+     "length_of_the_simple_union_mean_max": [
+      11.280840268811325,
+      12.045661730028078
+     ],
+     "all_parts_inside": true
+    },
+    "random": {
+     "coverage": 0.95775,
+     "length_mean_max": [
+      1.5959356400802127,
+      1.7085523701601293
+     ],
+     "length_of_the_simple_union_mean_max": [
+      2.4395080591956133,
+      6.135914598165579
+     ],
+     "all_parts_inside": true
+    },
+    "mirror": {
+     "coverage": 0.954525,
+     "length_mean_max": [
+      1.6424005358257112,
+      1.7085523701601293
+     ],
+     "length_of_the_simple_union_mean_max": [
+      1.8125169790534637,
+      2.575993608263423
+     ],
+     "all_parts_inside": true,
+     "coverage_other": 0.953675,
+     "coverage_both": 0.93255
+    }
+   },
+   "length_of_the_union_for_2k_announced_mean": 2.1313220622782945,
+   "shortest_possible_worst_length": 1.0069609865834204,
+   "worst_length_found": 1.7085523701601293
+  },
+  "5 sensors, 2 false": {
+   "threshold": 2.4485026244892683,
+   "sd_all": 0.25220132772987325,
+   "sd_two_k_lost": 0.7636647689802388,
+   "false_readings": {
+    "true": {
+     "coverage": 0.9988,
+     "length_mean_max": [
+      2.471323696920456,
+      3.4941422921981746
+     ],
+     "length_of_the_simple_union_mean_max": [
+      2.6881446400911204,
+      4.148083949471637
+     ],
+     "all_parts_inside": true
+    },
+    "far": {
+     "coverage": 0.9449,
+     "length_mean_max": [
+      1.9442509859003652,
+      2.241169555869786
+     ],
+     "length_of_the_simple_union_mean_max": [
+      28.93988074303021,
+      30.709961129503483
+     ],
+     "all_parts_inside": true
+    },
+    "random": {
+     "coverage": 0.97105,
+     "length_mean_max": [
+      2.6020281703380683,
+      3.739670382156211
+     ],
+     "length_of_the_simple_union_mean_max": [
+      4.587143715579601,
+      14.516723853329925
+     ],
+     "all_parts_inside": true
+    },
+    "mirror": {
+     "coverage": 0.960375,
+     "length_mean_max": [
+      2.7702958468074264,
+      3.739670382156211
+     ],
+     "length_of_the_simple_union_mean_max": [
+      3.0488295081347623,
+      6.632222664193179
+     ],
+     "all_parts_inside": true,
+     "coverage_other": 0.96965,
+     "coverage_both": 0.945475
+    }
+   },
+   "length_of_the_union_for_2k_announced_mean": 4.275641162226009,
+   "shortest_possible_worst_length": 1.9573515604757619,
+   "worst_length_found": 3.739670382156211
+  },
+  "7 sensors, 2 false": {
+   "threshold": 2.3851407769924324,
+   "sd_all": 0.2713304063559179,
+   "sd_two_k_lost": 0.41852852197937196,
+   "false_readings": {
+    "true": {
+     "coverage": 0.993125,
+     "length_mean_max": [
+      1.540477248257086,
+      1.9964988882147474
+     ],
+     "length_of_the_simple_union_mean_max": [
+      1.702239907691937,
+      2.319851150452342
+     ],
+     "all_parts_inside": true
+    },
+    "far": {
+     "coverage": 0.940425,
+     "length_mean_max": [
+      1.1679060525153115,
+      1.380168531889643
+     ],
+     "length_of_the_simple_union_mean_max": [
+      23.174106717582447,
+      23.929007529035637
+     ],
+     "all_parts_inside": true
+    },
+    "random": {
+     "coverage": 0.963225,
+     "length_mean_max": [
+      1.4452347850417226,
+      1.9964988882147474
+     ],
+     "length_of_the_simple_union_mean_max": [
+      3.5413534361511227,
+      10.753864924666082
+     ],
+     "all_parts_inside": true
+    },
+    "mirror": {
+     "coverage": 0.957525,
+     "length_mean_max": [
+      1.654576925828047,
+      1.9964988882147474
+     ],
+     "length_of_the_simple_union_mean_max": [
+      1.881728061664682,
+      3.7816641619773645
+     ],
+     "all_parts_inside": true,
+     "coverage_other": 0.959275,
+     "coverage_both": 0.93645
+    }
+   },
+   "length_of_the_union_for_2k_announced_mean": 2.3523210573299163,
+   "shortest_possible_worst_length": 1.072731765135464,
+   "worst_length_found": 1.9964988882147474
+  },
+  "7 sensors, 3 false": {
+   "threshold": 2.683299000668359,
+   "sd_all": 0.2094038543758725,
+   "sd_two_k_lost": 0.7667291076110725,
+   "false_readings": {
+    "true": {
+     "coverage": 0.999825,
+     "length_mean_max": [
+      1.9981476597902668,
+      3.053150035630469
+     ],
+     "length_of_the_simple_union_mean_max": [
+      2.1338488415770134,
+      3.1734004952601853
+     ],
+     "all_parts_inside": true
+    },
+    "far": {
+     "coverage": 0.953825,
+     "length_mean_max": [
+      1.3034560041336947,
+      1.5343777057506538
+     ],
+     "length_of_the_simple_union_mean_max": [
+      29.010501300267595,
+      30.289276100073973
+     ],
+     "all_parts_inside": true
+    },
+    "random": {
+     "coverage": 0.9868,
+     "length_mean_max": [
+      2.048994682634931,
+      4.114726896472267
+     ],
+     "length_of_the_simple_union_mean_max": [
+      4.384631575375462,
+      12.662548618082862
+     ],
+     "all_parts_inside": true
+    },
+    "mirror": {
+     "coverage": 0.9781,
+     "length_mean_max": [
+      2.5386870390949263,
+      4.114726896472267
+     ],
+     "length_of_the_simple_union_mean_max": [
+      2.758732297912982,
+      7.694365628879829
+     ],
+     "all_parts_inside": true,
+     "coverage_other": 0.973625,
+     "coverage_both": 0.960525
+    }
+   },
+   "length_of_the_union_for_2k_announced_mean": 4.638949751656214,
+   "shortest_possible_worst_length": 1.9652057764151694,
+   "worst_length_found": 4.114726896472267
+  },
+  "4 sensors, 2 false": {
+   "threshold": 2.3516877023498677,
+   "sd_all": 0.32224021852489904,
+   "sd_two_k_lost": 1.0,
+   "false_readings": {
+    "true": {
+     "coverage": 0.980975,
+     "length_mean_max": [
+      2.8510393484446586,
+      4.240135599163392
+     ],
+     "length_of_the_simple_union_mean_max": [
+      3.088426264658128,
+      4.881951561787337
+     ],
+     "all_parts_inside": true
+    },
+    "far": {
+     "coverage": 0.94825,
+     "length_mean_max": [
+      2.1890019206951425,
+      2.402672368614933
+     ],
+     "length_of_the_simple_union_mean_max": [
+      28.5045999226538,
+      30.599511623385414
+     ],
+     "all_parts_inside": true
+    },
+    "random": {
+     "coverage": 0.967275,
+     "length_mean_max": [
+      3.158279297551482,
+      4.703375404699735
+     ],
+     "length_of_the_simple_union_mean_max": [
+      4.916313187335255,
+      14.681836962405143
+     ],
+     "all_parts_inside": true
+    },
+    "mirror": {
+     "coverage": 0.9581,
+     "length_mean_max": [
+      3.3942056225476396,
+      4.703375404699735
+     ],
+     "length_of_the_simple_union_mean_max": [
+      3.688647954237004,
+      8.946655264568534
+     ],
+     "all_parts_inside": true,
+     "coverage_other": 0.96575,
+     "coverage_both": 0.94345
+    }
+   },
+   "length_of_the_union_for_2k_announced_mean": 4.7033754046997345,
+   "shortest_possible_worst_length": 2.5631031310892016,
+   "worst_length_found": 4.703375404699735
+  }
+ }
+}
