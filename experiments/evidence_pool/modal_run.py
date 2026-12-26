@@ -11,7 +11,7 @@ import modal
 
 GPU = os.environ.get('MIRA_GPU', 'A100-40GB'); APP = 'upt-scirep-' + GPU.lower(); REPO, WORK, VOL = Path('/repo'), Path('/tmp/work'), Path('/vol')
 vol = modal.Volume.from_name('upt-scirep', create_if_missing=True); app = modal.App(APP)
-CAP = 19.                                                         # US dollars of all containers together; the limit of the project is 20, the rest is for start-up and idle seconds
+CAP = 19.6                                                        # US dollars of all containers together; the limit of the project is 20, the rest is for start-up and idle seconds
 PRICE = {'L4': .74, 'A10': .99, 'L40S': 1.99, 'A100-40GB': 2.19, 'RTX-PRO-6000': 3.39, 'H100': 4.29}                # per hour, 25 December 2026; .0473 per core, .008 per GiB
 image = (modal.Image.debian_slim(python_version='3.13').pip_install('torch==2.16.0', 'numpy==2.5.5', 'pandas==3.1.2', 'scikit-learn==1.10.0', 'scipy==1.18.1').env({'MIRA_GPU': GPU}))
 if modal.is_local():

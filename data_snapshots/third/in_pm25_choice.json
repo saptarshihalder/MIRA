@@ -1,0 +1,18 @@
+{
+ "quantity": "fine particles",
+ "place": "India",
+ "unit": "ug/m3",
+ "transform": "log1p",
+ "grid": "h",
+ "days": 7,
+ "licence": "CC BY 4.0 (OpenAQ, Central Pollution Control Board)",
+ "fetched": "2026-12-26 04:20:59 UTC",
+ "first": "2026-11-26T00:00:00",
+ "last": "2026-12-02T23:00:00",
+ "rows": 168,
+ "asked": 206,
+ "stations": 172,
+ "stations_with_data": 172,
+ "observed": 0.8686323366555925,
+ "digest": "690439c2f26472a6"
+}

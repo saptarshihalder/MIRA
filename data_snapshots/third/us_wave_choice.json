@@ -1,0 +1,18 @@
+{
+ "quantity": "wave height",
+ "place": "oceans and lakes around the United States",
+ "unit": "m",
+ "transform": "raw",
+ "grid": "h",
+ "days": 7,
+ "licence": "public domain (NOAA)",
+ "fetched": "2026-12-26 04:20:02 UTC",
+ "first": "2026-11-26T00:00:00",
+ "last": "2026-12-02T23:00:00",
+ "rows": 168,
+ "asked": 243,
+ "stations": 155,
+ "stations_with_data": 155,
+ "observed": 0.9928571428571429,
+ "digest": "ae4d52c87781fd90"
+}

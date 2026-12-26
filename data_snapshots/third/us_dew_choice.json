@@ -1,0 +1,18 @@
+{
+ "quantity": "dew point",
+ "place": "Midwest of the United States",
+ "unit": "degF",
+ "transform": "raw",
+ "grid": "h",
+ "days": 7,
+ "licence": "public domain (Iowa Environmental Mesonet)",
+ "fetched": "2026-12-26 04:20:30 UTC",
+ "first": "2026-11-26T00:00:00",
+ "last": "2026-12-02T23:00:00",
+ "rows": 168,
+ "asked": 420,
+ "stations": 240,
+ "stations_with_data": 240,
+ "observed": 0.9877232142857143,
+ "digest": "b48db506d5a6efc6"
+}

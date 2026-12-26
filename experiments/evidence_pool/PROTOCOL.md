@@ -481,3 +481,129 @@ The following was added after the design had been fixed. It is not part of the p
 
 Correction to "Tried and not used" above: the critic trained with the log loss of the target lowers the CRPS by up to 0.4%, not 0.3%. The
 imagined rows in that comparison were still drawn independently of each other (item 5 of the same list came later).
+
+# Third test, 26 December 2026, 10:28 (IST): silent failures, certified intervals and networks never seen
+
+## Why a third test
+
+The two tests above have three gaps, which the paper names as limits. (1) UPT must be told which sensors have failed. (2) The theorems do not
+give a number for real data, because the true law of the readings is unknown. (3) Both tests use networks and targets that also supplied the
+training data, on later days. This section describes what was added to close these gaps and how it is tested once. **No network is trained
+for it, and the networks of UPT are those of the second test, unchanged.**
+
+## What is new
+
+1. *Answers without being told* (`silent.py`, Theorem 5). A failed sensor may go on reporting false readings. The written density gives every one of the
+   2,048 possible sets of failed sensors its probability given the report, by Bayes' rule: the chance of the set, times the density of the
+   readings of the other sensors, times a broad density for the false readings. The answer is the mean of the answers under all sets with
+   these weights. From report to report the set changes as a Markov chain with one factor per sensor, and the sum over all states is exact.
+   UPT has never seen a false reading in training.
+   Settings, the same for all networks: chance of a fault at the first report .05, of a new fault .01 and of a recovery .1 per report, density of
+   false readings Cauchy with a width of 2 calibration standard deviations. The 16 most probable sets are answered, with 16 imagined rows in all.
+2. *Certified intervals* (`certificate.py`, Theorem 6). For a target level of 1 - a, intervals are made from the 48 calibration rows by leaving out each row once.
+   They cover the target with probability at least 1 - 2a under every set of surviving sensors at once, whatever the cause of the failures is
+   ("announced"), and, as a union over all sets of P - k sensors, although up to k sensors report false readings of any kind ("silent"). The
+   only condition is that the calibration rows and the report are exchangeable. The main level is a = .05 (guarantee 90%).
+
+## What was found on the development windows (days before 10 September 2026)
+
+*Silent faults* (`score_third.py`, 96 windows in 92 groups). Faults of five kinds are put into the reports of a window (`faults.py`): a sensor freezes, is shifted, drifts,
+becomes noisy or shows spikes, from an unknown instant on. CRPS relative to two matched transformers that are told, without a fault:
+
+| | no fault | 1 sensor | 2 sensors | 3 sensors |
+|---|---|---|---|---|
+| UPT, not told | 0.995 | 1.004 | 1.011 | 1.028 |
+| two matched transformers, told which readings are false | 1.000 | 1.013 | 1.020 | 1.031 |
+| two matched transformers, trained further on these five kinds of faults, not told | 1.002 | 1.035 | 1.092 | 1.132 |
+| two matched transformers with a classical detector | 1.017 | 1.043 | 1.055 | 1.069 |
+| two matched transformers that take all readings as true | 1.000 | 1.224 | 1.683 | 1.756 |
+
+The settings above were chosen on 64 of the development windows with faults that were the same in all reports; the optimum is flat. The memory from
+report to report helps where faults last (it recognizes 76 to 79% of the false readings instead of 61 to 65%) and costs up to 1.6% on PM2.5 without a fault.
+
+*Certified intervals* (`certify.py`, 124 windows, a = .05).
+The target is covered under all 2,048 sets of surviving sensors at once in 97.7% [95.8, 99.6] of the reports. Ordinary leave-one-out intervals with one threshold per set,
+which are valid only if the failures do not depend on the readings, reach 58.8%. The certified intervals are 2.2 to 2.5 times as long. The target is covered whatever one silent sensor reports in 95.7% [94.0, 97.3] of
+the reports (length 1.84 times that of an interval that takes all readings as true) and whatever two silent sensors report in 95.5% [93.6, 97.3] (2.31 times). Under the most harmful single false reading, the nominal
+90% intervals of UPT's density cover 60%, those of the matched transformers 54% and those of the fault-trained ones 70% of the targets.
+The strangeness of a target under a set of sensors contains the misfit of the readings with a factor of .5; without this term, one false reading made the intervals 1.9 to 2.0 times as long, with it 1.4 to 1.7 times (40 windows).
+
+The first version of this experiment restricted only the reports, and not the calibration rows, to complete readings, and chose the reports by their
+place in time. Calibration rows and reports were then not exchangeable. This was found while the proof was written; that run was stopped, and
+both are now drawn at random from the complete rows.
+
+## Frozen systems
+
+UPT: writer g_joint_s1, reader f_plain_s1. Two matched transformers: f_plain_s1 and f_plain_s2, averaged, with as many weights as UPT. The same two after 3,000
+further training steps on the source periods with silent faults of the same five kinds and sizes as in the test (q_plain_s1, q_plain_s2, `train.py --silent
+--start`). All were trained before any data of this test were downloaded. The second and third seed are not scored: in the second test, the three
+seeds gave the same picture.
+
+## Data
+
+Twelve sensor networks in seven countries (`fetch_third.py` lists the services and licences). Two of the quantities, river flow and fine particles, were part of the training in other
+countries. The other ten were not: levels of rivers, waterways and the sea, output of wind farms, humidity, speed of road traffic, ozone, wind speed, dew point and wave height.
+
+| network | quantity and place | step | window |
+|---|---|---|---|
+| ca_flow | river flow, Canada | 30 min | 3 days |
+| gb_level | river level, England | 30 min | 3 days |
+| de_level | level of waterways, Germany | 30 min | 3 days |
+| us_tide | sea level, United States | 30 min | 3 days |
+| gb_wind | output of wind farms, Great Britain | 30 min | 3 days |
+| at_humid | relative humidity, Austria | 30 min | 3 days |
+| us_speed | speed of road traffic, New York City | 30 min | 3 days |
+| in_pm25 | fine particles, India | 1 h | 7 days |
+| us_ozone | ozone, North America | 1 h | 7 days |
+| se_wind | wind speed, Sweden | 1 h | 7 days |
+| us_dew | dew point, Midwest of the United States | 1 h | 7 days |
+| us_wave | wave height, buoys of the United States | 1 h | 7 days |
+
+They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was
+dropped because its service has no data after June 2026, and New York City took its place. No candidate was dropped for any other reason.
+
+*Selection days, 26 November to 2 December 2026* (wind farms: 27 October to 2 November). These data have been downloaded and are part of this commit. They
+decide: the stations (readings on at least 80% of the grid, at most 240 per network, drawn at random), 24 targets per network (drawn at random from
+the stations with at least ten different values), and the inputs of every target (the eleven other sensors with the largest absolute correlation; a
+sensor that repeats more than half of the target's readings is left out as a copy). The programs were tried on windows of these days.
+
+*Test days, 3 to 23 December 2026* (wind farms: 3 to 23 November, because their metered output is published three to four weeks later). **No value of these days has been downloaded, read or
+printed when this section is pushed.** Windows without gaps: seven per network with three days, three per network with seven days; 64 groups of
+one network and one window, at most 1,536 windows. 48 calibration rows and 48 reports at random instants, the reports in the order of time. Missing readings stay
+missing, nothing else is hidden. A window is left out if the target was measured at fewer than 96 instants or shows fewer than five different values in the calibration
+rows. If a service does not answer, the download is repeated.
+
+## Comparisons (once)
+
+Score: the CRPS divided by the standard deviation of the calibration targets, averaged over the reports of a window and over the windows of a group; the logarithm of the ratio of
+two systems is averaged over the groups, with a two-sided t interval (`analyze_third.py`).
+
+Primary comparisons (eleven, Bonferroni: 99.55% intervals, joint level 95%):
+
+* A. *Announced failures in new networks.* UPT against two matched transformers with 0, 3, 6 and 9 lost sensors; all are told which.
+* B. *Silent faults.* UPT, not told, against the two transformers that were trained on such faults, with 1, 2 and 3 faulty sensors.
+* C. *The worth of being told.* UPT, not told, against the two matched transformers that are told which readings are false, with 0, 1, 2 and 3 faulty sensors.
+
+UPT is called more accurate than the other system where the whole interval lies below one, and less accurate where it lies above one. In C, UPT is called as good as a system that is
+told if the upper end is at most 1.02. The paper says "in networks that were not part of the training" only together with the second analysis: the logarithms are averaged
+within each network first, and a 95% interval is computed with the twelve networks as units.
+
+* D. *Certified intervals* (`certify.py`, every second window such that all targets take turns, a = .05 and .1). The share of reports whose target is covered (1) under all 2,048 sets of
+  surviving sensors at once, (2) whatever one silent sensor reports, (3) whatever two silent sensors report. By Theorem 6 each is at least 1 - 2a in expectation. The theorem would be contradicted if a 95%
+  interval lay below this value. The price is the length relative to intervals that take all readings as true. For comparison: the share of reports for which the nominal 90%
+  intervals of UPT's density, of the matched and of the fault-trained transformers still cover the target under the most harmful single false reading (11 sensors, 25 values from -6
+  to 6 standard deviations).
+
+Secondary (95% intervals, descriptive): all other systems of `score_third.py`; the kinds of faults; reports with and without a false reading; which false readings are recognized,
+by their size; coverage of the central 90% intervals; the price of not being told in nats; results per network.
+
+* E. *Real failures* (`lab.py`). In March 2004 the batteries of 54 temperature sensors in the Intel Berkeley Research Lab ran down. Below about 2.3 volts a sensor keeps sending, and its
+  temperatures climb to 122 degrees within hours. The systems are calibrated once, on 48 half hours of 5 to 9 March, when 51 sensors were healthy (at least 2.4 volts), and then run through all half hours
+  of 10 to 21 March. Every one of the 51 sensors is a target once. The systems that are told get the voltage: readings sent with less than 2.4 volts are dropped. Reported are the CRPS of all systems by day and by the number of false
+  inputs (below 2.4 volts and more than five degrees from the median of the healthy sensors), the ratios with the targets as units, the false readings that are recognized, and the
+  certified intervals, for which the guarantee does not hold here, because the reports come after the calibration. Only temperatures and voltages were looked at before this
+  section was pushed; the program was tried on 7 to 9 March for one target. An earlier method of this project was developed on these data with the faulty readings removed; the networks of UPT never saw them.
+
+All results are reported whatever they show. The scripts `fetch_third.py`, `third.py`, `faults.py`, `silent.py`, `certificate.py`, `score_third.py`, `certify.py`, `lab.py` and `analyze_third.py` are pushed with this
+section. The design is not changed after the data have been downloaded. If a script turns out to contain an error, the error, its correction and the results before and after it are
+reported here.

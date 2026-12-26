@@ -37,6 +37,17 @@ def query_masks(nat, k):
     return nat * (rank >= k[..., None])
 
 
+def false_readings(b, qx, nat):
+    """Silent faults of the five kinds of faults.py for queries that are seen one by one: 0 to 3 sensors of a window fail at an instant that is
+    uniform over the window, so that each of them is faulty at a query with chance 1/2. Nothing tells the network about them."""
+    B, Q, P = qx.shape; u = lambda: torch.rand(B, Q, P); s = torch.where(u() < .5, -1., 1.); kind = torch.randint(0, 5, (B, Q, P))
+    bad = (u().argsort(-1).argsort(-1) < torch.randint(0, 4, (B, Q, 1))) & (u() < .5) & (nat > 0)
+    old = (torch.rand(B, Q, b['sx'].shape[1], P) + 10 * (1 - b['sm'][:, None])).argmin(2)                         # an earlier reading of the sensor
+    z = torch.stack((b['sx'].gather(1, old), qx + s * (1 + 2 * u()), qx + s * (.05 + .15 * u()) * (data.NQ * (u() - u()).abs()).ceil(),
+                     qx + (1 + u()) * torch.randn(B, Q, P), qx + (u() < 1 / 3) * s * (3 + 7 * u())), -1)
+    return torch.where(bad, z.gather(-1, kind[..., None])[..., 0].clamp(-20, 20), qx)
+
+
 def answer(model, p, qx, qm):
     """(log weights, means, variances) of y for queries (B, Q, P), and log Q(x_S) if the model has one."""
     if isinstance(model, JointNet):
@@ -106,6 +117,7 @@ def main():
     ap.add_argument('--cell', type=int, default=0, help='1: likelihood of the reporting step that holds the target instead of the density at the target')
     ap.add_argument('--dev', action='store_true', help='keep the targets of the development windows out of training')
     ap.add_argument('--later', action='store_true', help='calibration rows before the queries: the instants of a window are divided in the order of time instead of at random')
+    ap.add_argument('--silent', action='store_true', help='some readings of the queries are false, and nothing tells the network which')
     ap.add_argument('--start', default='', help='a trained network of the same shape whose weights are the starting point')
     ap.add_argument('--teacher', default='', help='run+run: trained networks that see every row complete; the network also learns to predict their answer from the surviving readings')
     ap.add_argument('--distill', type=float, default=.5, help='share of the answers of the teacher in the target loss'); ap.add_argument('--draws', type=int, default=8)
@@ -160,7 +172,7 @@ def main():
         u = torch.rand(B, a.queries)
         k = {'any': torch.where(u < .4, torch.randint(0, 2, (B, a.queries)), torch.randint(0, 9, (B, a.queries))),
              'one': torch.randint(0, 2, (B, a.queries)), 'none': torch.zeros(B, a.queries, dtype=torch.long)}[a.drop].float()
-        qm = query_masks(nat, k)
+        qm = query_masks(nat, k); qx = false_readings(b, qx, nat) if a.silent else qx
         if T:                                                                  # targets drawn from the answer of the teacher to the complete row
             with torch.no_grad():
                 l, m, v = predict(T, b, qx, nat); i = torch.multinomial(l.exp().reshape(-1, l.shape[-1]), a.draws, replacement=True).reshape(B, a.queries, -1)

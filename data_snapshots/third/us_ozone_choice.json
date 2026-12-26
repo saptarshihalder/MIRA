@@ -1,0 +1,18 @@
+{
+ "quantity": "ozone",
+ "place": "North America",
+ "unit": "ppb",
+ "transform": "raw",
+ "grid": "h",
+ "days": 7,
+ "licence": "public, preliminary data (AirNow)",
+ "fetched": "2026-12-26 04:19:59 UTC",
+ "first": "2026-11-26T00:00:00",
+ "last": "2026-12-02T23:00:00",
+ "rows": 168,
+ "asked": 993,
+ "stations": 240,
+ "stations_with_data": 240,
+ "observed": 0.9662450396825397,
+ "digest": "9f950d062b43b7fb"
+}

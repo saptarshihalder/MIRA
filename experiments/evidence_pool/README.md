@@ -1,6 +1,6 @@
 # Universal Pool Transformer: one joint density for every pattern of sensor failures
 
-Two designs were tested, each once, on windows that lie after all design decisions. `UPT-G` is the design of the first test (Gaussian
+Two designs were tested, each once, on windows that lie after all design decisions, and the final design a second time in twelve new sensor networks. `UPT-G` is the design of the first test (Gaussian
 worlds only, windows from 10 September to 12 October 2026). `UPT` is the final design (a writer with mosaic states and a reader that
 answers imagined complete rows, windows from 13 October to 23 December 2026). `PROTOCOL.md` holds the plan of both tests with its
 dated amendments; the section on the second test was pushed before its data were downloaded.
@@ -24,6 +24,16 @@ dated amendments; the section on the second test was pushed before its data were
 | `timing_second.py`, `example_second.py` | computing time; the example window of Figure 3 |
 | `readings.py`, `imagine.py`, `density_only.py`, `critic.py`, `explore.py` | development of the final design on development windows, with the critics and the teacher signal that were left out |
 
+| Third test: silent failures, certified intervals, new networks | Purpose |
+|---|---|
+| `silent.py` | answers without being told which sensors have failed: the density weighs all 2,048 sets of failed sensors, with a memory from report to report (Theorem 5) |
+| `certificate.py` | intervals that hold under all failures of any cause at once, and although up to k sensors report false readings (Theorem 6) |
+| `faults.py` | five kinds of silent faults that are put into the reports |
+| `fetch_third.py`, `third.py` | download of twelve new sensor networks, the test windows |
+| `score_third.py`, `certify.py`, `analyze_third.py` | the single scoring, the certified intervals and the statistics |
+| `lab.py` | real silent failures: 54 temperature sensors in a laboratory whose batteries ran down in 2004 |
+| `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |
+
 | First test | Purpose |
 |---|---|
 | `data.py`, `evaluate.py`, `colab/remote_score.py` | source windows, closed-form Gaussian model, reporting steps, scoring panels, scores |
@@ -32,7 +42,7 @@ dated amendments; the section on the second test was pushed before its data were
 | `exact_crps.py`, `check_precision.py`, `check_quantiles.py`, `repeats.py` | numerical checks and the analysis of repeated target values, all added after the scoring |
 | `devpanel.py`, `devscore.py`, `devcomb.py` | development windows (before 10 September 2026) used to choose the designs |
 
-`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together) and the two experiments with a
+`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5) and the two experiments with a
 known law.
 
 `requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on

@@ -1,0 +1,18 @@
+{
+ "quantity": "river flow",
+ "place": "Canada",
+ "unit": "m3/s",
+ "transform": "log1p",
+ "grid": "30min",
+ "days": 3,
+ "licence": "Environment and Climate Change Canada Data Servers End-use Licence",
+ "fetched": "2026-12-26 04:19:58 UTC",
+ "first": "2026-11-26T00:00:00",
+ "last": "2026-12-02T23:30:00",
+ "rows": 336,
+ "asked": 420,
+ "stations": 240,
+ "stations_with_data": 240,
+ "observed": 0.9962797619047619,
+ "digest": "9f440a8612b278ba"
+}

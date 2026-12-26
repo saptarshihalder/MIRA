@@ -44,6 +44,11 @@ class Mosaic:
         E = E + self.free[:, :, None] * torch.exp(-.5 * (q * q / BROAD ** 2 + LOG2PI)) / BROAD
         return (E.clamp_min(1e-30).log() * qm.transpose(1, 2)[..., None]).sum(1)
 
+    def each(self, qx):
+        """Log density of every reading on its own in every state: (B, Q, n, P). Summed over the surviving sensors it is evidence()."""
+        d = qx[:, :, None] - self.x[:, None]; v = self.var[:, None]; K = (1 - self.rho[:, None]) * torch.exp(-.5 * (d * d / v + LOG2PI + v.log())) + self.rho[:, None] * (d.abs() <= .5 * self.h[:, None, None]) / self.h[:, None, None]
+        q = qx.transpose(1, 2)[..., None]; E = K.permute(0, 3, 1, 2) @ self.A.transpose(-1, -2) + self.free[:, :, None] * torch.exp(-.5 * (q * q / BROAD ** 2 + LOG2PI)) / BROAD; return E.clamp_min(1e-30).log().permute(0, 2, 3, 1)
+
     def answer(self, a):
         """a (B, Q, n): log posterior weights of the states -> log weights, means and variances of the target (B, Q, n K)."""
         w = (torch.logsumexp(a, -1, keepdim=True), torch.softmax(a, -1) @ self.Ay); B, Q, n = a.shape; K = self.ly.shape[-1]
