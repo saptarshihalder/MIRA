@@ -21,7 +21,7 @@ import itertools, math, re, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 import torch
-import certificate, groups, silent, stream
+import certificate, groups, lattice, silent, stream
 from certify import family
 from joint import ESCAPE, LOG2PI, SIZES, JointNet, escape, mix_logpdf, predictive
 from theory import groups as hidden, stream as price
@@ -118,6 +118,10 @@ def main():
         (L, U), (A, B) = (D.intervals(D.readings(x), K, t, (alpha,), law)[alpha] for x in (X[NS:], false)); s = torch.as_tensor(s); r = torch.as_tensor(r); same = lambda a, b: float(torch.where(a == b, 0., (a - b).abs()).max()); differ = max(differ, same(L[r, s], A[r, s]), same(U[r, s], B[r, s]))
         lo, hi, _ = certificate.union(A, B); e = L[r, s] <= U[r, s]; inside &= bool(((lo <= L[r, s]) & (U[r, s] <= hi))[e].all()); y = torch.as_tensor(Y[NS:]).float(); cover.append(float(((lo <= y) & (y <= hi)).double().mean()))
     check('6 interval of ten sensors, change by the reading of the eleventh', differ, 0.); check('6 the union contains the interval of the ten true sensors (1 = always)', float(inside), 1., True); check('6 share of covered targets with a false reading in every report, guarantee', float(np.mean(cover)), 1 - 2 * alpha, True)
+
+    # all subsets of the working sensors have a say: P 2^(P - 1) comparisons against the search through all subsets (a bit of the index is a missing sensor)
+    L = torch.randn(9, 64, generator=torch.Generator().manual_seed(4)); U = L + 1.5 + torch.rand(9, 64, generator=torch.Generator().manual_seed(5)); I = np.arange(64); more = [torch.as_tensor(I[(I & i) == i]) for i in I]; lo, hi = (torch.stack([f(E[:, m], 1) for m in more], 1) for f, E in ((torch.amax, L), (torch.amin, U))); none = lo > hi; a, b = lattice.inside(L, U, 6)
+    check('6 intersections over all subsets of the working sensors (0 = the same)', float(torch.maximum((a - torch.where(none, L, lo)).abs().max(), (b - torch.where(none, U, hi)).abs().max())), 0.)
 
     # 7 theorems
     gap, slack = map(np.array, zip(*(price.random(s) for s in range(20)))); check('7 streams: filter against the sum over all histories', gap.max(), 1e-9); check('7 streams: price allowed minus price paid, smallest', slack.min(), 0., True); k = np.array([price.kraft(s) for s in range(400)])

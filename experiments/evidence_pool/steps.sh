@@ -163,6 +163,7 @@ four lab_groups $P groups_third.py --lab ../../data_snapshots/lab/humidity.npz -
 once lab_groups_summary $P groups_third.py --lab x --out results/lab_groups --summary results/lab_groups.json
 # TabPFN-3.5 on the twelve networks: modal_tabpfn.py with "tabpfn_third.py --out results/third_tabpfn --part i/12", i = 0 to 11, then
 once third_tabpfn_analysis $P tabpfn_third.py --out results/third_tabpfn --summary results/third_tabpfn/analysis.json
+once third_tabpfn_silent_analysis $P tabpfn_third.py --silent --out results/third_tabpfn_silent --summary results/third_tabpfn_silent/analysis.json      # the same with --silent --part i/12: more reports with silent faults
 four third_lattice $P lattice.py --panels third_panels --out results/third_lattice                              # intersections of the certified intervals, on windows that part D did not use
 once third_lattice_analysis $P lattice.py --out results/third_lattice --summary results/third_lattice/analysis.json
 once added_check $P check_added.py --out results/added_check.json                                                # TabPFN-3.5 and the intersections a second time

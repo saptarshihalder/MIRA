@@ -1,0 +1,20 @@
+{
+ "processor": "x86_64",
+ "threads": 1,
+ "reports": 48,
+ "write": 0.01615,
+ "told": 0.31463,
+ "pair": 0.05241,
+ "weights": 0.69046,
+ "answer": 0.56944,
+ "stream": 2.09897,
+ "groups": 12.32228,
+ "rows": 42,
+ "leave_one_out": 0.79358,
+ "threshold_announced": 4.14257,
+ "interval_announced": 0.01279,
+ "threshold_1": 0.38044,
+ "interval_1": 0.09685,
+ "threshold_2": 1.41668,
+ "interval_2": 0.33625
+}

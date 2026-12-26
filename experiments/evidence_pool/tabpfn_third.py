@@ -15,6 +15,7 @@ window, with missing cells marked as missing, and answers every report. Settings
 
     python tabpfn_third.py --panels third_panels --out results/third_tabpfn --part 0/4            (graphics card and licence token TABPFN_TOKEN: modal_tabpfn.py)
     python tabpfn_third.py --out results/third_tabpfn --summary results/third_tabpfn/analysis.json      (reads results/third and results/third_unseen for UPT on the same reports)
+    python tabpfn_third.py --silent --out results/third_tabpfn_silent --part 0/12                       (added after the outcome: contexts of their own for six reports with silent faults, evenly spread)
 All twelve networks are divided into parts (--part i/12), so that several graphics cards can share the work.
 """
 import argparse, json, math, time
@@ -91,6 +92,53 @@ def window(reg, J, G, b, masks, seen, new, seeds, context=True):
     return R
 
 
+@torch.no_grad()
+def contexts(reg, G, b, seen, new, seeds, reports):
+    """Silent faults only: the answers of TabPFN-3.5 with a context of its own, without the sensors that the detector drops, to the given reports -> {condition: (2, reports)}"""
+    from tabpfn_second import grouped
+    c, there, y = G.write(b), b['qnat'].float(), b['qy'][0].double(); X0, y0 = np.where(b['sm'][0].numpy() > 0, b['sx'][0].double().numpy(), np.nan), b['sy'][0].double().numpy(); R = {}
+    for kind, k in [('seen', k) for k in seen if k] + [('new', k) for k in new]:
+        z = (faults.inject(b, k, [seeds['seen', k]]) if kind == 'seen' else unseen.inject(b, k, seeds['new', k]))[0]; q = detector(c, z * there, there); r = R[f'{kind}|{k}'] = np.full((2, len(y)), np.nan, 'float32')
+        for i in reports:
+            u = q[0, i].numpy() > 0
+            if not u.any():                                                                # no reading is left: its answer to a row of missing values
+                reg.fit(X0, y0); P, B = bars(reg, np.full((1, data.P), np.nan))
+            else:
+                reg.fit(X0[:, u], y0); P, B = bars(reg, z[0, i:i + 1].double().numpy()[:, u])
+            g, mu, var = grouped(P, B[:-1], B[1:]); r[:, i] = points((g.clamp_min(1e-300).log(), mu, var), y[i:i + 1].to(P.device))[:, 0]
+    return R
+
+
+def late(folder, out):
+    """UPT, the two matched transformers with the detector and TabPFN-3.5 with contexts of their own on the reports of contexts(); repeats the answers that the first run has given as well"""
+    from analyze_second import ratio
+    from analyze_third import networks
+    folder = Path(folder); T = {}
+    for g, part, names in ((folder.parent / 'third_tabpfn', '', ('detector', 'imagined', 'tied', 'context')), (folder.parent / 'third', 'silent|', ('upt', 'pair_detector', 'pair_trained')), (folder.parent / 'third_unseen', 'silent|', ('upt', 'pair_detector', 'pair_trained'))):
+        s = json.loads((g / 'systems.json').read_text())[part[:-1] or 'systems']
+        for f in g.glob('*_[0-9]*.npz'):
+            z = np.load(f)
+            for kind in ('seen', 'new') if not part else ('new',) if g.name == 'third_unseen' else ('seen',):
+                for k in (3, 5):
+                    c = f'{part}{k}' if part else f'{kind}|{k}'
+                    if c in z.files:
+                        v = z[c]; T.update({(f.stem.rsplit('_', 1)[0], str(key), f'{kind}|{k}', ('' if part else 'tabpfn_') + n): v[i, s.index(n)] for i, key in enumerate(z['keys']) for n in names})
+    M, G, same = {}, [], []
+    for f in sorted(folder.glob('*_[0-9]*.npz')):
+        z = np.load(f); n = f.stem.rsplit('_', 1)[0]
+        for i, key in enumerate(z['keys']):
+            for c in ('seen|3', 'new|5'):
+                v = z[c][i]; u = np.isfinite(v[0]); old = T[n, str(key), c, 'tabpfn_context'][0]; b = u & np.isfinite(old); same += np.abs(v[0][b] - old[b]).tolist(); u &= ~b; M.setdefault((c, 'tabpfn_context'), []).append(v[0][u].astype(float).mean())
+                [M.setdefault((c, a), []).append(T[n, str(key), c, a][0][u].astype(float).mean()) for a in ('upt', 'pair_detector', 'pair_trained', 'tabpfn_detector', 'tabpfn_imagined', 'tabpfn_tied')]
+            G.append(f"{n}|{str(key).split('|')[0]}")
+    M, G = {k: np.array(v) for k, v in M.items()}, np.array(G); res = dict(windows=len(G), groups=len(set(G)), repeated=len(same), repeated_difference=max(same, default=None), primary={}, ratio={}); print(res)
+    for c in ('seen|3', 'new|5'):
+        for a, b in [('upt', 'tabpfn_context')] + [(a, 'tabpfn_context') for a in ('tabpfn_tied', 'tabpfn_imagined', 'tabpfn_detector', 'pair_detector', 'pair_trained')] + [('upt', 'tabpfn_detector')]:
+            first = (a, b) == ('upt', 'tabpfn_context'); r = ratio(M[c, a], M[c, b], G, .975 if first else .95) | dict(networks=networks(M[c, a], M[c, b], G)); res['primary' if first else 'ratio'][f'{c}|{a}/{b}'] = r
+            print(f"{c:8s} {a + ' / ' + b:36s} {r['ratio']:.3f} [{r['lo']:.3f}, {r['hi']:.3f}] P {r['p']:.1e}, better in {r['better']} of {r['groups']} groups | networks {r['networks']['ratio']:.3f} [{r['networks']['lo']:.3f}, {r['networks']['hi']:.3f}], better on {r['networks']['better']}")
+    Path(out).write_text(json.dumps(res, indent=1))
+
+
 def collect(folder):
     """{(condition, system): mean CRPS of every window}, group and network of every window; the systems of score_third.py and unseen.py on the same reports are put next to those of TabPFN-3.5."""
     folder = Path(folder); own = {'lost': (folder.parent / 'third', 'announced', ('upt', 'pair', 'writer')), 'seen': (folder.parent / 'third', 'silent', ('upt', 'pair_told', 'pair_detector', 'pair_trained', 'upt_told')), 'new': (folder.parent / 'third_unseen', 'silent', ('upt', 'pair_told', 'pair_detector', 'pair_trained', 'upt_told'))}
@@ -136,16 +184,20 @@ def summary(folder, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='third_panels'); ap.add_argument('--out', required=True); ap.add_argument('--nets', default=','.join(NETS)); ap.add_argument('--every', type=int, default=2); ap.add_argument('--part', default='0/1'); ap.add_argument('--windows', type=int, default=0, help='this many windows of every network, evenly spread (development windows)'); ap.add_argument('--seen', default=','.join(map(str, SEEN))); ap.add_argument('--new', default=','.join(map(str, NEW))); ap.add_argument('--device', default='cuda'); ap.add_argument('--summary', default=''); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='third_panels'); ap.add_argument('--out', required=True); ap.add_argument('--nets', default=','.join(NETS)); ap.add_argument('--every', type=int, default=2); ap.add_argument('--part', default='0/1'); ap.add_argument('--windows', type=int, default=0, help='this many windows of every network, evenly spread (development windows)'); ap.add_argument('--seen', default=','.join(map(str, SEEN))); ap.add_argument('--new', default=','.join(map(str, NEW))); ap.add_argument('--device', default='cuda'); ap.add_argument('--summary', default=''); ap.add_argument('--silent', action='store_true', help='only contexts of their own for reports with silent faults'); a = ap.parse_args()
     if a.summary:
-        return summary(a.out, a.summary)
+        return (late if a.silent else summary)(a.out, a.summary)
     from tabpfn_colab import make_regressor
     torch.set_num_threads(1); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); part, parts = map(int, a.part.split('/')); J, G = load('runs/g_joint_s1')[0].eval(), load('closed')[0].eval(); reg = make_regressor(a.device, 'v3.5'); seen, new = (tuple(int(v) for v in s.split(',') if v) for s in (a.seen, a.new)); t0 = time.time()
     for n in a.nets.split(','):
-        d = torch.load(Path(a.panels) / f'{n}.pt', weights_only=False); p = third.pool(d); masks = nested_masks(p['qnat']); use = (np.linspace(0, len(d['X']) - 1, a.windows).astype(int) if a.windows else turn(d['keys'], a.every))[part::parts]; own = set(use if a.windows else turn(d['keys'], 2 * a.every)); R = {}
+        d = torch.load(Path(a.panels) / f'{n}.pt', weights_only=False); p = third.pool(d); masks = nested_masks(p['qnat']); use = (np.linspace(0, len(d['X']) - 1, a.windows).astype(int) if a.windows else turn(d['keys'], a.every * (1 + a.silent)))[part::parts]; own = set(use if a.windows else turn(d['keys'], 2 * a.every)); R = {}
         for j, i in enumerate(use):
             i = int(i); seeds = {('seen', k): third.seed(n, i, k) for k in range(4)} | {('new', k): third.seed(n, i, 20 + k) for k in unseen.NUMBERS} | dict(rows=third.seed(n, i, 31))
-            for k, v in window(reg, J, G, take(p, slice(i, i + 1)), {k: masks[k][i:i + 1] for k in third.LOST}, seen, new, seeds, i in own).items():
+            if a.silent:
+                w = contexts(reg, G, take(p, slice(i, i + 1)), seen, new, seeds, [*range(4, 48, 8)] + [24] * (j == 0))
+            else:
+                w = window(reg, J, G, take(p, slice(i, i + 1)), {k: masks[k][i:i + 1] for k in third.LOST}, seen, new, seeds, i in own)
+            for k, v in w.items():
                 R.setdefault(k, []).append(v)
             if j % 10 == 0:
                 print(n, j + 1, 'of', len(use), f'{time.time() - t0:.0f}s', flush=True)

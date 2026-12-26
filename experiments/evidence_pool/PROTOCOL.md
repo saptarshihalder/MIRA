@@ -1446,3 +1446,71 @@ from the single scores and confirms that no intersection is longer than its C_S 
 The plan after the failure of item 9 was to look for an improvement on development windows only, and to test it once on windows that item 9 did not use. One idea was tried: UPT's reader has never seen a false reading, its opponent has been trained on them, so UPT's reader was replaced by, or averaged with, one of the opponent's networks (on the raw table, on trusted calibration
 rows, on imagined rows; 12 combinations). On 104 development windows with the calibration first, the present design had .98, .86 and .92 times the opponent's error (no failure, three known faults, five unseen ones) with stand-ins that had not been trained on these four networks, and .97, .90 and .89 times with the final networks. No combination was better by more than one
 percent in more than one of the three conditions. The weakness seen on the twelve networks does not show on the development windows, and a change that is chosen with the test windows would prove nothing. So there is no second design and no second test: under conditions that change after the calibration, with failures at any time, no lead over transformers trained for this situation is claimed.
+
+### Outcome of item 10 (TabPFN-3.5 on the twelve networks), 27 December 2026, 00:54 (IST)
+
+708 windows in 60 groups, scored once from 00:35 to 00:50; contexts of their own for two reports in each of 354 windows. **None of the twelve planned comparisons shows a lead, so both hypotheses failed.** (a) UPT with TabPFN-3.5 as its reader is not more accurate than TabPFN-3.5 in its strongest form in any of the six conditions. (b) UPT itself is not more accurate with silent faults,
+either; the intervals of these two comparisons are wide (708 reports). **With all sensors, TabPFN-3.5 is more accurate than UPT:** the error of UPT is 2.7% higher, and the whole strict interval lies above one. With announced failures, the error of UPT is 5, 5 and 3% higher than that of TabPFN-3.5 with a context of its own for every report (the strict intervals contain one,
+the 95% intervals for three and six lost sensors do not). The two matched transformers are in the same place as UPT. TabPFN-3.5 has about 120 times as many weights as UPT.
+
+| system / TabPFN-3.5 in its strongest form | condition | ratio [99.58% interval] | better groups | networks as units, better |
+|---|---|---|---|---|
+| UPT with TabPFN-3.5 as its reader | all sensors | 0.993 [0.981, 1.006] | 36 of 60 | 0.992 [0.981, 1.003], 7 |
+| UPT with TabPFN-3.5 as its reader | 3 lost | 1.043 [0.979, 1.110] | 31 of 60 | 1.031 [0.981, 1.084], 7 |
+| UPT with TabPFN-3.5 as its reader | 6 lost | 1.045 [0.998, 1.094] | 21 of 60 | 1.035 [1.001, 1.070], 3 |
+| UPT with TabPFN-3.5 as its reader | 9 lost | 1.042 [0.984, 1.104] | 22 of 60 | 1.036 [0.994, 1.079], 5 |
+| UPT with TabPFN-3.5 as its reader | 3 silent faults, learned kinds | 0.982 [0.922, 1.046] | 36 of 60 | 0.988 [0.952, 1.025], 7 |
+| UPT with TabPFN-3.5 as its reader | 5 silent faults, unseen kinds | 0.936 [0.847, 1.035] | 38 of 60 | 0.946 [0.879, 1.019], 8 |
+| UPT | all sensors | 1.027 [1.003, 1.053] | 20 of 60 | 1.019 [0.994, 1.045], 4 |
+| UPT | 3 lost | 1.054 [0.976, 1.137] | 29 of 60 | 1.036 [0.977, 1.097], 5 |
+| UPT | 6 lost | 1.047 [0.996, 1.101] | 21 of 60 | 1.037 [1.000, 1.076], 3 |
+| UPT | 9 lost | 1.032 [0.976, 1.092] | 22 of 60 | 1.028 [0.985, 1.074], 4 |
+| UPT | 3 silent faults, learned kinds | 0.994 [0.924, 1.070] | 33 of 60 | 0.989 [0.946, 1.035], 6 |
+| UPT | 5 silent faults, unseen kinds | 0.962 [0.862, 1.074] | 33 of 60 | 0.960 [0.875, 1.053], 6 |
+
+Secondary results (95% intervals), all 48 reports of 708 windows if nothing else is said:
+
+| condition | ratio | groups | networks as units, better |
+|---|---|---|---|
+| 3 lost | UPT / TabPFN-3.5, told | 0.960 [0.945, 0.976] | 0.965 [0.948, 0.983], 11 |
+| 6 lost | UPT / TabPFN-3.5, told | 0.846 [0.820, 0.874] | 0.870 [0.817, 0.926], 12 |
+| 9 lost | UPT / TabPFN-3.5, told | 0.783 [0.749, 0.819] | 0.815 [0.738, 0.900], 12 |
+| all sensors | two matched transformers / TabPFN-3.5, told | 1.028 [1.011, 1.047] | 1.019 [0.991, 1.048], 4 |
+| 3 lost | two matched transformers / TabPFN-3.5, own context, reports with an own context | 1.042 [0.987, 1.101] | 1.023 [0.972, 1.077], 5 |
+| 6 lost | two matched transformers / TabPFN-3.5, own context, reports with an own context | 1.048 [1.003, 1.096] | 1.039 [0.987, 1.093], 4 |
+| 9 lost | two matched transformers / TabPFN-3.5, own context, reports with an own context | 1.079 [1.037, 1.123] | 1.058 [1.013, 1.105], 2 |
+| 3 lost | TabPFN-3.5, own context / TabPFN-3.5, told, reports with an own context | 0.882 [0.841, 0.925] | 0.906 [0.843, 0.973], 10 |
+| 6 lost | TabPFN-3.5, own context / TabPFN-3.5, told, reports with an own context | 0.766 [0.715, 0.822] | 0.808 [0.720, 0.907], 12 |
+| 9 lost | TabPFN-3.5, own context / TabPFN-3.5, told, reports with an own context | 0.719 [0.656, 0.788] | 0.768 [0.654, 0.902], 11 |
+| no fault, silent mode | UPT / TabPFN-3.5, takes all readings as true | 1.038 [1.021, 1.055] | 1.029 [1.005, 1.054], 2 |
+| no fault, silent mode | UPT / TabPFN-3.5 with the detector | 1.006 [0.990, 1.023] | 1.003 [0.976, 1.031], 7 |
+| 3 silent faults, learned kinds | UPT / TabPFN-3.5, takes all readings as true | 0.747 [0.704, 0.791] | 0.772 [0.687, 0.867], 12 |
+| 3 silent faults, learned kinds | UPT / TabPFN-3.5 with the detector | 0.918 [0.898, 0.938] | 0.926 [0.902, 0.951], 12 |
+| 3 silent faults, learned kinds | UPT / TabPFN-3.5, told | 1.020 [1.005, 1.036] | 1.015 [0.995, 1.036], 4 |
+| 5 silent faults, unseen kinds | UPT / TabPFN-3.5, takes all readings as true | 0.603 [0.550, 0.662] | 0.643 [0.534, 0.776], 12 |
+| 5 silent faults, unseen kinds | UPT / TabPFN-3.5 with the detector | 0.770 [0.721, 0.822] | 0.807 [0.727, 0.895], 12 |
+| 5 silent faults, unseen kinds | UPT / TabPFN-3.5, told | 1.031 [1.009, 1.053] | 1.037 [1.008, 1.067], 3 |
+| 3 silent faults, learned kinds | TabPFN-3.5 protected by UPT / TabPFN-3.5, takes all readings as true | 0.742 [0.699, 0.788] | 0.772 [0.682, 0.874], 12 |
+| 3 silent faults, learned kinds | TabPFN-3.5 protected by UPT / TabPFN-3.5 with the detector | 0.912 [0.892, 0.933] | 0.926 [0.897, 0.957], 12 |
+| 5 silent faults, unseen kinds | TabPFN-3.5 protected by UPT / TabPFN-3.5, takes all readings as true | 0.604 [0.550, 0.664] | 0.646 [0.532, 0.784], 12 |
+| 5 silent faults, unseen kinds | TabPFN-3.5 protected by UPT / TabPFN-3.5 with the detector | 0.771 [0.722, 0.823] | 0.810 [0.725, 0.905], 12 |
+| 3 silent faults, learned kinds | TabPFN-3.5, own context / TabPFN-3.5 with the detector, reports with an own context | 0.975 [0.955, 0.995] | 0.979 [0.959, 0.999], 9 |
+| 5 silent faults, unseen kinds | TabPFN-3.5, own context / TabPFN-3.5 with the detector, reports with an own context | 0.980 [0.949, 1.011] | 0.987 [0.958, 1.016], 6 |
+| all sensors | UPT with TabPFN-3.5 as its reader / UPT | 0.967 [0.957, 0.976] | 0.973 [0.957, 0.990], 11 |
+| 3 lost | UPT with TabPFN-3.5 as its reader / UPT | 0.979 [0.972, 0.985] | 0.983 [0.972, 0.994], 10 |
+| 6 lost | UPT with TabPFN-3.5 as its reader / UPT | 0.990 [0.986, 0.994] | 0.993 [0.987, 0.999], 8 |
+| 9 lost | UPT with TabPFN-3.5 as its reader / UPT | 0.999 [0.998, 1.001] | 1.000 [0.998, 1.002], 5 |
+| 3 silent faults, learned kinds | UPT with TabPFN-3.5 as its reader / UPT | 0.978 [0.971, 0.985] | 0.983 [0.971, 0.995], 10 |
+| 5 silent faults, unseen kinds | UPT with TabPFN-3.5 as its reader / UPT | 0.982 [0.976, 0.989] | 0.985 [0.975, 0.996], 12 |
+
+* *What form matters.* If lost readings are only marked as missing in the common context, TabPFN-3.5 falls 4, 15 and 22% behind UPT with 3, 6 and 9 lost sensors. A context of its own for every report repairs this. The comparison B of the second test (above) used the marked form, so its lead with lost sensors (7, 9 and 14%) is partly due to this form; the lead of 6% with all sensors is not.
+* *Silent faults.* On all 48 reports, the error of UPT is 8% lower than that of TabPFN-3.5 with the classical detector for three faults of the learned kinds and 23% lower for five of the unseen kinds, on 12 of 12 networks in both cases. In its strongest form, TabPFN-3.5 was asked on the 1st and the 25th report only. This was a poor choice for silent faults, because every fault begins at a random
+  report: hardly any has begun before the first one, and about half before the 25th.
+* *Protection.* With the rows that UPT imagines, the error of TabPFN-3.5 falls by 26 and 40% compared with taking all readings as true, and by 9 and 23% compared with the detector. With TabPFN-3.5 as its reader, the error of UPT is 3, 2, 1 and 0% lower with 0, 3, 6 and 9 lost sensors, and 2% lower with silent faults.
+* *Coverage of the central 90% interval* with 0, 3, 6 and 9 lost sensors: UPT 92, 92, 93, 93%, TabPFN-3.5 90, 95, 97, 97% with marked readings.
+* *Checks.* `check_added.py` repeats the twelve comparisons from the single scores. UPT's density was computed again next to TabPFN-3.5; its scores agree with the stored ones (median difference of a window below 1e-6, largest .4%).
+
+### Added after the outcome of item 10 had been read, 27 December 2026, 00:54 (IST), before any of the scores described here existed
+
+TabPFN-3.5 gets a context of its own on more reports with silent faults (`tabpfn_third.py --silent`): every eighth report from the 5th to the 45th, evenly spread over the window, in the same 354 windows, for three faults of the learned kinds and five of the unseen kinds; the sensors that the classical detector drops are left out of the context, as before. Two comparisons, UPT / TabPFN-3.5 in this
+form on these 2,124 reports, with 97.5% intervals. They were added with the other results in view and are no preregistered test; they are reported whatever they show. As a check, one report of every part that has been answered before is answered again.
