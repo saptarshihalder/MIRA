@@ -136,6 +136,7 @@ for i in 0 1 2; do OMP_NUM_THREADS=1 once stream_dev_$i $P stream_third.py --pan
 once stream_dev_summary $P stream_third.py --out results/stream_dev --summary results/stream_dev/analysis.json
 once stream_theory $P theory/stream.py --out results/theory/stream.json
 once necessity $P theory/necessity.py --out results/theory/necessity.json
+once prices $P theory/prices.py --out results/theory/prices.json                                            # exact example: price of ignoring false readings, price of not being told
 once double $P theory/double.py --out results/theory/double.json                                            # k silent failures cost as much as 2k announced ones
 once stream_theory_windows $P theory/stream.py --windows 6 --out results/theory/stream_windows.json
 four third_stream $P stream_third.py --panels third_panels --out results/third_stream --every 2                   # sensors that fail while the calibration is still running

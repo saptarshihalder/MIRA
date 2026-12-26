@@ -129,3 +129,13 @@ def added(R, fmt):
             rows += [' & '.join([n, *(f(100 * A['hit'][f'{x}|{k}|{a}']['mean'], 1) for k in K)]) for x, n in (('own', 'Covered targets (\\%), ordinary'), ('all', 'Covered targets (\\%), certified'), ('inside', 'Covered targets (\\%), intersection'))]
         V['table_lattice'] = table('tab:s-lattice', 'Every group of surviving sensors has a say.', 'lllll', 'Lost sensors & 0 & 3 & 6 & 9', rows, f"Certified intervals of Theorem~\\ref{{thm:s-certificate}} and their intersections over all subsets of the surviving sensors (Corollary~\\ref{{cor:s-lattice}}) on ${V['l11_windows']}$ windows in {V['l11_groups']} groups that Supplementary Table~\\ref{{tab:s-certificate}} does not use, with two reports each. Lengths are compared report by report, and the logarithms of their ratios are averaged; the intervals have a level of $95\\%$.", 'footnotesize', sep='\\setlength{\\tabcolsep}{4pt}\n')
     return V
+
+
+def theory(R, fmt):
+    """Numerical checks of the theorems on silent failures (folder theory/ of the code)"""
+    f, big = fmt['f'], fmt['big']; load = lambda n: json.loads((R / 'theory' / n).read_text()); med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else sum(sorted(v)[len(v) // 2 - 1:len(v) // 2 + 1]) / 2
+    p, w, g, d, n = (load(k + '.json') for k in ('prices', 'stream_windows', 'groups', 'double', 'necessity')); a, b = p['shifted'], p['noise']; e = g['largest_difference']; k = f'{e:.0e}'.split('e'); pairs = [x['rules_and_sets'] for x in d['discrete'].values()]; few = [x for x in n.values() if not x['all_rules']]; assert len({x['rules'] for x in few}) == 1
+    assert max(-x['smallest_difference'] for x in d['discrete'].values()) < 1e-14 and all(x['guarantee_is_joint_coverage'] and x['union_is_part'] for x in n.values()) and all(x['paid'] <= x['allowed'] for x in w) and len({x['rows'] for x in w}) == 1
+    V = dict(th_copy=str(p['copy']), th_fail=str(p['fail']), th_ignore=f(a['price_of_ignoring'], 3), th_untold=f(a['price_of_not_being_told'], 3), th_untold_noise=f(b['price_of_not_being_told'], 3), th_windows=str(len(w)), th_rows=str(w[0]['rows']), gc_exact=f"${k[0]}\\times10^{{{int(k[1])}}}$")
+    V |= {f'th_{x}': f(med([v[y] for v in w]), 1) for x, y in (('paid', 'paid'), ('allowed', 'allowed'), ('trust', 'trusting'))} | dict(gc_windows=str(g['coupling']['true|1']['windows']), db_pairs=big(sum(pairs)), nc_rules=str(n['3 sensors, 1 false']['rules']), nc_random=big(few[0]['rules']))
+    return V | {f"gc_{x}_{m}": f(g['coupling'][f'{x}|{m}']['mean'], 1) for x in ('true', 'false') for m in (1, 2, 3, 5)}

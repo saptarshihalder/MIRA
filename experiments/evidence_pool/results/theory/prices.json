@@ -1,0 +1,20 @@
+{
+ "copy": 0.9,
+ "fail": 0.5,
+ "noise": {
+  "told_uses_all": 0.12477954029576994,
+  "told_ignores": 0.12477954029577014,
+  "not_told": 0.15265205309642163,
+  "price_of_ignoring": 2.2031759133116988e-16,
+  "price_of_not_being_told": 0.02787251280065167,
+  "told_and_ignores_minus_not_told": -0.02787251280065149
+ },
+ "shifted": {
+  "told_uses_all": 0.0660983057735711,
+  "told_ignores": 0.12477954029577004,
+  "not_told": 0.11797645598601625,
+  "price_of_ignoring": 0.058681234522198915,
+  "price_of_not_being_told": 0.05187815021244502,
+  "told_and_ignores_minus_not_told": 0.006803084309753793
+ }
+}

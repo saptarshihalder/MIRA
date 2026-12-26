@@ -62,6 +62,13 @@ $\mathbb{E}\log\{p(Y\mid Z,F)/p(Y\mid Z)\}=I(Y;F\mid Z)$. A mutual information w
 
 \paragraph{What the theorem says.} The number $J$ of Theorem~\ref{thm:s-one} bounds the excess loss once more, now without any knowledge about the failures. The reference is the best answer that is possible without this knowledge. Part (c) says how far this reference can lie behind the best answer of someone who is told. No method can avoid this distance. Together, the excess loss over the best answer that is told is at most $J(Q)+\Delta+H(F\mid Z)$. The assumptions about the false readings enter through $\Delta$ only. If they are wrong, the loss grows by at most the surprise about the true chances and readings. Part (b) needs no assumption about the failures at all. It also covers a sensor that repeats one value exactly, for which $\Delta$ is infinite.
 
+\paragraph{Two prices.} To be told which readings are false and then to ignore them is not always the best that can be done. Let $D$ be the calibration rows, $F$ the set of the false readings of a report, $S$ its complement and $Z=(Z_S,Z_F)$ the report. Three predictors are compared, each the best of its kind: (a) one knows $F$ and uses all readings, (b) one knows $F$ and ignores $Z_F$, and (c) one does not know $F$ and uses all readings. Their smallest expected log losses are the conditional entropies $L_a=H(Y\mid Z,F,D)$, $L_b=H(Y\mid Z_S,F,D)$ and $L_c=H(Y\mid Z,D)$. Their differences are
+\begin{equation}
+L_b-L_a=I(Y;Z_F\mid Z_S,F,D) ,\qquad L_c-L_a=I(Y;F\mid Z,D) .
+\label{eq:s-two-prices}
+\end{equation}
+The first number is the price of ignoring false readings, the second one the price of not being told. If a false reading has nothing to do with the target, ignoring it is free, and nobody can do better than someone who is told. If a faulty sensor still follows the target in a new way, for example with an offset, and labelled rows after the fault show this way, ignoring has a price, and it can be the larger one. An exact example has a target with four equally likely values and three sensors that each show it with probability $@@th_copy@@$. The third sensor fails with probability $@@th_fail@@$ and then shows the next value of the target in the same way. Ignoring costs $@@th_ignore@@$ nats, not being told $@@th_untold@@$ nats. If the failed sensor shows random values instead, the two prices are $0$ and $@@th_untold_noise@@$ nats. The first case arises when labelled rows keep arriving between the reports, the second one when the calibration is over before a sensor fails.
+
 \paragraph{Any predictor.} By Theorem~\ref{thm:s-imagine}, the answers of a predictor $r$ to imagined rows are the conditionals of the density $Q(x)\,r(y\mid x)$, and Theorem~\ref{thm:s-silent} applies to this density. The weights in equation~\eqref{eq:s-weight} contain the density of the readings only, so they are the same for every predictor, and $J(Q)$ is replaced by $R_{\{1,\dots,P\}}(r)+\mathrm{KL}(p(x)\,\|\,Q(x))$. In practice, a set $F$ is drawn with probability $w_F(z)$, the readings of its sensors are dropped and imagined again, and the reader answers the completed row. The reader is not told anything. UPT is the average of the writer's answer, equation~\eqref{eq:s-untold}, and the mean of $16$ such answers of the reader.
 
 \paragraph{Absurd readings are ignored.} Let $u_F$ be a product of one density per sensor with heavier tails than the worlds of $Q$. UPT uses a Cauchy density with a width of two calibration standard deviations, while the tails of $Q$ are Gaussian. Let the reading $z_j$ grow beyond all bounds while the others stay fixed. For every set $F$ that does not contain $j$,
@@ -77,6 +84,58 @@ w_F(z_1,\dots,z_t)\ \propto\ u_F(z_{t,F})\,Q(z_{t,F^c})\sum_GK(G\to F)\,w_G(z_1,
 \label{eq:s-filter}
 \end{equation}
 The transition matrix $K$ is a product of one $2\times2$ matrix per sensor, so the sum over all states takes $P\,2^P$ steps instead of $4^P$ and is exact. Theorem~\ref{thm:s-silent} applies to the whole series as one report. If the rows of a window are independent, the divergence in equation~\eqref{eq:s-silent-2} becomes at most $J(Q)+(t-1)\,\mathrm{KL}(p(x)\,\|\,Q(x))$ plus the value of $\Delta$ for the series. Over time the information about the sensors adds up, but the errors of the density add up as well. This is a possible reason why the memory helps on most networks and costs a little on others.
+
+\paragraph{Calibration rows with false readings.} So far, all readings of the calibration rows were true. In operation, a sensor can fail before the calibration is complete. A calibration row is a report whose target is known, so the whole series of rows can be treated in the same way. Let row $t=1,\dots,T$ bring the readings $Z_t$, let $F_t$ be the set of the false ones, and let $H=(F_1,\dots,F_T)$ be the history of the failures. The predictor assumes a law $\pi$ of the histories, for example that of the chain above, and a density $u_F$ of the false readings. For row $t$ it uses a joint density $Q_t$ that may depend on everything that arrived before, also on false readings. Its law for the series is the mixture over all histories $h=(F_1,\dots,F_T)$,
+\begin{equation}
+q(y_{1:T},z_{1:T})=\sum_h\pi(h)\prod_{t=1}^TQ_t(y_t,z_{t,F_t^c})\,u_{F_t}(z_{t,F_t}) .
+\label{eq:s-stream}
+\end{equation}
+
+\begin{corollary}[The price is paid once]\label{cor:s-stream}
+For every series of rows and every history $h=(F_1,\dots,F_T)$,
+\begin{equation}
+-\log q(y_{1:T},z_{1:T})\ \le\ -\sum_{t=1}^T\log\bigl\{Q_t(y_t,z_{t,F_t^c})\,u_{F_t}(z_{t,F_t})\bigr\}+\log\frac1{\pi(h)} .
+\label{eq:s-stream-bound}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The sum in equation~\eqref{eq:s-stream} has no negative term, so it is at least the term of $h$.
+\end{proof}
+
+The first term on the right is the loss of someone who knows the whole history and uses the same densities. Not knowing which readings were false costs at most $\log\{1/\pi(h)\}$ in total, for the whole series and not for every report. This was measured on @@th_windows@@ development windows in which three sensors fail at a random instant, over the last $@@th_rows@@$ calibration rows. The corollary allows a price of $@@th_allowed@@$ nats (median over the windows), and $@@th_paid@@$ nats were paid. Taking all readings as true costs $@@th_trust@@$ nats.
+
+\begin{proposition}[No predictor pays less for all histories]\label{prop:s-kraft}
+For every $h$ of a finite set of histories, let $p_h$ be the law of the series that is used by someone who knows $h$. Suppose that the series shows its history afterwards: there are disjoint sets $A_h$ with $p_h(A_h)=1$. Let $q$ be any law of the series, and let $c_h=\mathrm{KL}(p_h\,\|\,q)$ be its mean excess loss under the history $h$. Then
+\begin{equation}
+\sum_h\mathrm{e}^{-c_h}\ \le\ 1 .
+\label{eq:s-kraft}
+\end{equation}
+For the mixture $q=\sum_h\pi(h)\,p_h$, the excess loss is $c_h=\log\{1/\pi(h)\}$ for every series of the history $h$, and the sum is equal to one.
+\end{proposition}
+
+\begin{proof}
+By Jensen's inequality, $-c_h=\int_{A_h}p_h\log(q/p_h)\le\log\int_{A_h}q=\log q(A_h)$. The sets $A_h$ are disjoint, so $\sum_h\mathrm{e}^{-c_h}\le\sum_hq(A_h)\le1$. In $A_h$, every other law $p_{h'}$ is zero, so the mixture is $\pi(h)\,p_h$ there.
+\end{proof}
+
+This is the inequality of Kraft for codes\cite{cover2006elements}. A predictor that pays less than $\log\{1/\pi(h)\}$ for one history has to pay more for another one. The chances $\pi$ only say for which histories the price is low. If the histories cannot be told apart from the series, the price is lower. Its mean under $\pi$ is at least the mutual information of history and series, and the mixture reaches this value\cite{merhav1995strong}. The proposition also applies to a single report, with the answers under the sets $F$ in place of the laws $p_h$ and the weights $w_F$ of equation~\eqref{eq:s-weight} in place of $\pi$. In general, the price $\log(1/w_F)$ in part (b) of Theorem~\ref{thm:s-silent} can therefore not be lowered for all sets at once.
+
+\paragraph{Conditions that change.} In operation, a flood or a cold front can bring conditions that the calibration does not contain. True readings then look false. That events are taken for faults is a known danger\cite{gupchup2019perils}, and the usual way out is that neighbouring sensors share an event but not a fault\cite{krishnamachari2004distributed,alippi2013cognitive}. The hidden state is therefore extended. The conditions are those of the calibration, or they have changed. Every sensor moves with the main group ($A$), has parted from it although its reading is true ($B$), or is false ($F$). Under the conditions of the calibration, a report has the density $Q(z_A)\,Q(z_B)\,u_F(z_F)$. When the conditions have changed, $Q$ is replaced by a looser density, in which every reading and the target have an additional independent noise, and a true reading that has parted follows a broad normal density. These are $2\cdot3^P$ states, $354{,}294$ for $P=11$. They form a chain from row to row, and the sum over all of them is exact. Corollary~\ref{cor:s-stream} covers this chain as well, with the chances of the conditions as a part of $\pi(h)$. The next statement says what separates true readings that have parted from false ones.
+
+\begin{proposition}[A common cause leaves a trace]\label{prop:s-common}
+Let the readings of the sensors in a set $B$ be true, with joint density $Q_B$ and single densities $Q_j$. Let $u_j$ be the density of a false reading of sensor $j$, independent of all others. The expected evidence of a report for \emph{true} against \emph{false} is
+\begin{equation}
+\mathbb{E}\log\frac{Q_B(X_B)}{\prod_{j\in B}u_j(X_j)}=\mathrm{KL}\Bigl(Q_B\,\Big\|\,\prod_{j\in B}Q_j\Bigr)+\sum_{j\in B}\mathrm{KL}(Q_j\,\|\,u_j) .
+\label{eq:s-common}
+\end{equation}
+The first term is zero for a single sensor. If $u_j=Q_j$, a single true reading and a single false one cannot be told apart: for every rule, the two error probabilities sum to one.
+\end{proposition}
+
+\begin{proof}
+The logarithm on the left is $\log(Q_B/\prod_jQ_j)+\sum_j\log(Q_j/u_j)$, and the expectations of its terms are the divergences on the right. For $B=\{j\}$ and $u_j=Q_j$, both cases have the same law, so a rule calls the reading false with the same probability in both.
+\end{proof}
+
+The evidence thus grows with the number of sensors that have left the usual range for the same reason, while a sensor that has left it alone stays ambiguous. On @@gc_windows@@ development windows, true readings of one, two, three and five sensors give $@@gc_true_1@@$, $@@gc_true_2@@$, $@@gc_true_3@@$ and $@@gc_true_5@@$ nats per report. If every sensor shows its reading of another row, so that each reading is plausible by itself but the common cause is missing, the numbers are $@@gc_false_1@@$, $@@gc_false_2@@$, $@@gc_false_3@@$ and $@@gc_false_5@@$ nats. For two sensors and four rows, the weights of the chain were compared with a sum over all $18^4$ histories, one by one. The largest difference is @@gc_exact@@.
 
 \paragraph{All sets at once.} The weights need the density of the readings for all $2{,}048$ sets. The sensors are added one after the other, and each set needs one rank-one update of the posterior of the hidden factors of every world. For $48$ reports this takes about half a second on one processor core. The $16$ most probable sets of every report are answered.
 
@@ -115,6 +174,7 @@ C(z)=\bigcup_{S\in\mathcal S}C_S(z_S)
 \end{equation}
 contains the target with probability at least $1-2\alpha$.
 \item \emph{Naming the false sensors.} Let $\mathcal S$ and the report $z$ be as in (b). With probability at least $1-2\alpha$, every sensor that belongs to no set $S\in\mathcal S$ with a non-empty $C_S(z_S)$ has reported a false value.
+\item \emph{No healthy calibration.} A fixed set of at most $k$ sensors reports any values, in the calibration rows and in the new report. The values are chosen by any rule, also by one that knows everything. Let $\mathcal S$ be the family of all sets of $P-k$ sensors, let $s_S$ use only the columns of $S$ and the target, also in $D$, and let every set have its own thresholds $t_i^S=s_S(Z_{i,S},Y_i;D_{-i})$. Then the union of the sets $C_S(z_S)$ contains the target with probability at least $1-2\alpha$.
 \end{enumerate}
 \end{theorem}
 
@@ -131,8 +191,23 @@ Suppose now that $Y_{n+1}\notin C_S(X_{n+1,S})$ for some $S\in\mathcal S$. Then 
 T_{n+1,i}\ \ge\ s_S(X_{n+1,S},Y_{n+1};D_{-i})\ >\ t_i=T_{i,n+1} ,
 \label{eq:s-lose}
 \end{equation}
-because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses at least $(1-\alpha)(n+1)$ duels and belongs to $\mathcal L$. This proves equation~\eqref{eq:s-simultaneous}. Part (a) follows, because on this event the target lies in $C_S(X_{n+1,S})$ for every $S\in\mathcal S$, however $S$ was chosen. For part (b), at least one set $S$ of $P-k$ sensors contains no false reading. For this set $C_S(z_S)=C_S(X_{n+1,S})$, which is a part of the union. For part (c), let sensor $j$ have reported a true value. At least $P-k$ readings are true and this one is among them, so some set $S\in\mathcal S$ contains $j$ and only true readings. On the event of equation~\eqref{eq:s-simultaneous}, $C_S(z_S)=C_S(X_{n+1,S})$ contains the target and is not empty. On this event, no sensor with a true reading is named.
+because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses at least $(1-\alpha)(n+1)$ duels and belongs to $\mathcal L$. This proves equation~\eqref{eq:s-simultaneous}. Part (a) follows, because on this event the target lies in $C_S(X_{n+1,S})$ for every $S\in\mathcal S$, however $S$ was chosen. For part (b), at least one set $S$ of $P-k$ sensors contains no false reading. For this set $C_S(z_S)=C_S(X_{n+1,S})$, which is a part of the union. For part (c), let sensor $j$ have reported a true value. At least $P-k$ readings are true and this one is among them, so some set $S\in\mathcal S$ contains $j$ and only true readings. On the event of equation~\eqref{eq:s-simultaneous}, $C_S(z_S)=C_S(X_{n+1,S})$ contains the target and is not empty. On this event, no sensor with a true reading is named. For part (d), one set $S$ of $P-k$ sensors contains none of the false ones. Everything that belongs to this set depends on the rows $(X_{i,S},Y_i)$ only. These rows are true and exchangeable, so equation~\eqref{eq:s-simultaneous}, applied to the family that consists of $S$ alone, gives the claim.
 \end{proof}
+
+\begin{corollary}[Every group of surviving sensors has a say]\label{cor:s-lattice}
+Let $\mathcal S$ contain all subsets of each of its sets, for example all $2^P$ sets of sensors. For $S\in\mathcal S$, let
+\begin{equation}
+C^\cap_S(x_S)=\bigcap_{R\subseteq S}C_R(x_R) .
+\label{eq:s-lattice}
+\end{equation}
+If the $n+1$ rows are exchangeable, then $Y_{n+1}\in C^\cap_S(X_{n+1,S})$ holds for all $S\in\mathcal S$ at once with probability at least $1-2\alpha$. This set is never larger than $C_S(x_S)$, and it never grows if a sensor is added to $S$.
+\end{corollary}
+
+\begin{proof}
+If the target lies in $C_R$ for all $R\in\mathcal S$, it lies in all these intersections. Since $C_S$ is one of the sets that are intersected for $S$, the converse is true as well. Both statements describe the same event, and equation~\eqref{eq:s-simultaneous} bounds its probability. For $S\subseteq S'$, the intersection for $S'$ contains all sets of the intersection for $S$.
+\end{proof}
+
+The corollary needs no new assumption and no new density. All $2^P$ intersections follow from the $2^P$ sets with $P\,2^{P-1}$ comparisons: one sensor after the other, a set that contains this sensor also takes the ends of the set without it. If an intersection is empty, the event of equation~\eqref{eq:s-simultaneous} has failed, which happens with probability at most $2\alpha$. The set $C_S$ can then be given instead, because this can only add coverage. Section~\ref{sn:third} shows how much shorter the intervals become.
 
 \paragraph{The counterpart of Theorem~\ref{thm:s-one}.} There, one number bounds the loss under all $2^P$ patterns. Here, one number per calibration row makes the intervals of all $2^P$ patterns hold at once. The family of all sets is within reach because one density answers all of them: $n$ densities are written, each from $n-1$ rows, and every one of them is conditioned on all $2{,}048$ sets. An ordinary interval has its own threshold for every pattern. It is valid for a pattern that is chosen without looking at the data, but not for failures that depend on the readings or on the target, such as a gauge that is destroyed by the flood that it should measure.
 
@@ -146,7 +221,7 @@ because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses 
 
 \paragraph{Computation.} The set $C_S(x_S)$ is contained in the interval from the $m$-th smallest lower end to the $m$-th largest upper end of the $n$ single intervals $\{y:s_S(x_S,y;D_{-i})\le t_i\}$, where $m$ is the integer part of $\alpha(n+1)$. This interval is reported, and for part (b) the smallest interval that contains all of them. Both can only contain more. With $\alpha=0.05$ at least $39$ calibration rows are needed for $m=2$. In the experiments, all calibration rows are complete, and the ends are computed from the $96$ heaviest components of every density. In a check, another order of the calibration rows changed the logarithm of a tail probability by at most $0.02$, which is an effect of rounding.
 
-\paragraph{What the guarantee does not say.} (i) It is an average over windows and instants. It does not hold for every single window. (ii) It needs true calibration rows and a new instant that is exchangeable with them. In the experiments with the third test this holds by design, because calibration rows and reports are drawn at random from the instants of one window. In operation, the reports come later, and the guarantee weakens as the conditions change. (iii) The intervals grow with the number $k$ of false readings that are allowed for.
+\paragraph{What the guarantee does not say.} (i) It is an average over windows and instants. It does not hold for every single window. (ii) Except for part (d), it needs true calibration rows, and it always needs a new instant that is exchangeable with them. In the experiments with the third test this holds by design, because calibration rows and reports are drawn at random from the instants of one window. In operation, the reports come later, and the guarantee weakens as the conditions change. (iii) The intervals grow with the number $k$ of false readings that are allowed for.
 
 \paragraph{Conditions that change.} The loss of coverage can be bounded. Let $\mathbf Z$ be the list of all $n+1$ rows, and let $\mathbf Z^{(i)}$ be the same list after row $i$ and the new row have changed places. Without any assumption on the rows, the probability in equation~\eqref{eq:s-simultaneous}, and with it all three parts of the theorem, is at least
 \begin{equation}
@@ -156,3 +231,70 @@ because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses 
 where $d_{\mathrm{TV}}$ is the total variation distance between the laws of the two lists. The argument is that for the ordinary jackknife+\cite{barber2023beyond}. Let $g_i(\mathbf Z)$ be the probability, over the random numbers of the strangeness, that row $i$ belongs to $\mathcal L$. The rule that defines $\mathcal L$ treats all rows alike. For every $i\le n$, the new row therefore belongs to $\mathcal L$ with probability $\mathbb{E}\,g_i(\mathbf Z^{(i)})\le\mathbb{E}\,g_i(\mathbf Z)+d_{\mathrm{TV}}(\mathbf Z,\mathbf Z^{(i)})$, because $g_i$ lies between zero and one. For $i=n+1$, nothing changes places. The mean of these $n+1$ inequalities is at most $\mathbb{E}\,\ell/(n+1)$ plus the last term of equation~\eqref{eq:s-drift}, and $\mathbb{E}\,\ell/(n+1)<2\alpha$ holds without exchangeability. If the rows are independent of each other, $d_{\mathrm{TV}}(\mathbf Z,\mathbf Z^{(i)})$ is at most twice the distance between the law of row $i$ and that of the new row. The guarantee thus fades with the distance between the old conditions and the new ones. It does not break at once.
 
 \paragraph{Relation to earlier work.} Sets around a prediction with a guaranteed coverage come from conformal prediction\cite{barber2021jackknife,gupta2022nested}. With missing inputs, the average coverage is kept whatever the cause of the failures, if the calibration rows fail in the same way as the reports\cite{zaffran2023missing}. A coverage for every single pattern has been reached under the assumption that the failures do not depend on the values\cite{zaffran2023missing}, and for any cause if a likelihood ratio between imputed and true rows is known\cite{fan2025mask}. In Theorem~\ref{thm:s-certificate}, the calibration rows are complete, the failures come later, and the coverage is an average over the patterns that occur. For false readings, the outlying cells can be detected first and then imputed\cite{peng2025cellwise}. That several sensors can vouch for each other although up to $k$ of them are faulty is a classical idea. For sensors that each deliver an interval for the same quantity, Marzullo\cite{marzullo1990tolerating} keeps all values that lie in at least $P-k$ of the intervals. For linear systems with a known model and bounded noise, Niazi et al.\cite{niazi2026secure} form the union over all sets of $P-k$ sensors of the states that fit to every sensor of the set, and sets that contradict each other drop out. For classification, votes of models on disjoint groups of inputs tolerate a limited number of arbitrary inputs\cite{hammoudeh2024provable}. With a model of the system, attacked sensors can also be found by comparing the estimates from sets of $P-k$ sensors with a threshold\cite{yang2020multiobserver}. Without a model, a confidence set for the data stream that changes first can be formed from a series of observations\cite{hore2026rootcause}. New here are one threshold for all patterns, which removes every assumption on the cause of the failures, a probability for the union and for the list of false sensors that needs neither a model of the system nor a bound on the noise, and a learned density that serves all sets at once and discards those that do not fit.
+
+\section{Theorem 7: one silent failure costs as much as two announced ones}\label{sn:double}
+
+Theorem~\ref{thm:s-certificate} answers $k$ silent failures with a union of intervals. This section asks how short such an answer can be, for any rule. It compares silent failures with announced ones, for which it is known which readings to ignore.
+
+\begin{theorem}[One silent failure costs as much as two announced ones]\label{thm:s-double}
+Let $1\le k\le P/2$, and let the calibration rows $D$ and the new row $(X,Y)$ be exchangeable.
+\begin{enumerate}[(a)]
+\item \emph{A rule that pays this price.} Let $\mathcal S$ be the family of all sets of at least $P-2k$ sensors, and let $C_S$ be the sets of equation~\eqref{eq:s-set} for this family. For a report $z$, let
+\begin{equation}
+C^\circ(z)=\bigcup_{|S|=P-k}\ \bigcap_{\substack{R\subseteq S\\|R|\ge P-2k}}C_R(z_R) .
+\label{eq:s-double-rule}
+\end{equation}
+If at most $k$ readings of $z$ are false, however the sensors and the values are chosen, then $C^\circ(z)$ contains the target with probability at least $1-2\alpha$. Whatever the false sensors report,
+\begin{equation}
+C^\circ(z)\ \subseteq\ \bigcup_{T}C_T(X_T) ,
+\label{eq:s-double-upper}
+\end{equation}
+where the union goes over the sets $T$ of $P-2k$ sensors with true readings. These are the intervals for $2k$ announced failures.
+\item \emph{No rule pays less.} Let $\mathcal C$ be any rule that answers $D$ and a report with a set of target values, and that contains the target with probability at least $1-\beta$ whenever at most $k$ readings of the report are false, however they are chosen. Let $T$ be any set of $P-2k$ sensors. Let $L(D,x_T)$ be the largest length of the set, from its smallest to its largest value, over all reports in which the sensors of $T$ read $x_T$. Consider the true law of the target when only $D$ and the readings $x_T$ are known, and let $c(\ell;D,x_T)$ be the highest level of a central interval of this law that is not longer than $\ell$. Then
+\begin{equation}
+\mathbb{E}\;c\bigl(L(D,X_T);D,X_T\bigr)\ \ge\ 1-2\beta .
+\label{eq:s-double-lower}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By Theorem~\ref{thm:s-certificate}, $Y\in C_R(X_R)$ holds for all $R\in\mathcal S$ at once with probability at least $1-2\alpha$. On this event, take a set $S$ of $P-k$ sensors with true readings. All its subsets $R$ have true readings as well, so the target belongs to the intersection for $S$. For the second claim, let $S$ be any set of $P-k$ sensors. At most $k$ of them are false, so $S$ contains a set $T$ of $P-2k$ sensors with true readings. $T$ is one of the sets $R$ of the intersection, which is therefore a part of $C_T(z_T)=C_T(X_T)$.
+
+(b) Let $A$ and $B$ be two sets of $k$ sensors each that together contain all sensors outside $T$. Let $G$ be the distribution function of the target given $D$ and $X_T$. Draw $U$ uniformly from $(0,1)$, and let $Y=G^{-1}(U)$ and $Y'=G^{-1}(1-U)$. Both have the law of the target given $D$ and $X_T$. Draw $(X_A,X_B)$ from the law of these readings given $D$, $X_T$ and the target $Y$, and $(X'_A,X'_B)$ from the same law with the target $Y'$. Then $(X_T,X_A,X_B,Y)$ and $(X_T,X'_A,X'_B,Y')$ are two rows, and each of them has the law of the new row given $D$. The report
+\begin{equation}
+z=(X_T,\,X_A,\,X'_B)
+\label{eq:s-double-report}
+\end{equation}
+differs from the first row in the readings of $B$ only and from the second row in the readings of $A$ only. In both cases, at most $k$ readings are false. Hence each of the targets $Y$ and $Y'$ is missing in $\mathcal C(z;D)$ with probability at most $\beta$, and both are contained with probability at least $1-2\beta$. In this case, $L(D,X_T)$ is at least $|Y-Y'|$, the length of the central interval of the level $V=|1-2U|$, so $c(L(D,X_T);D,X_T)\ge V$. The number $V$ is uniform on $(0,1)$ and independent of $D$ and $X_T$. The probability of $V\le c(L(D,X_T);D,X_T)$ is thus the left side of equation~\eqref{eq:s-double-lower}.
+\end{proof}
+
+\paragraph{What the theorem says.} Nobody can tell the report of equation~\eqref{eq:s-double-report} from a true one. One half of the doubtful sensors speaks for one target, the other half for another, and each half may be the false one. A set that has to be right in both cases must reach from one target to the other. For some false readings, its length is therefore that of the interval of the level $1-2\beta$ that could be given with all $2k$ sensors of $A$ and $B$ switched off, even by someone who knows the true law. The rule of part (a) comes close to this. Its set lies in the union of the intervals for $2k$ announced failures. If all of them contain the target, this union is at most twice as long as the longest of them. For a normal law with standard deviation $s$ and $\beta=0.1$, part (b) requires a length of $2.56\,s$, and the central interval of the level $1-\beta$ has the length $3.29\,s$. The ratio of the two tends to one as $\beta$ goes to zero. For $k\ge P/2$, the proof holds with $T=\emptyset$: if half of the sensors may be false, no rule is better than one without sensors. Announced failures leave a guarantee as long as one sensor is left. Silent ones do so only while they are fewer than half of all sensors, which is five of eleven.
+
+\paragraph{Errors and erasures.} The theorem is the counterpart of a law of coding theory: a code that corrects $k$ errors is needed where $2k$ erasures could be repaired\cite{hamming1950error}. For exact linear systems it is known as well. A state can be computed from sensors of which $s$ are attacked exactly if it can be computed after any $2s$ sensors have been removed\cite{fawzi2014secure,shoukry2016event}. Errors and erasures also add up as in a code\cite{reed1960polynomial}. If $a$ failures are announced and $k$ others are silent, the theorem applies to the $P-a$ sensors that are left, and the price is that of $a+2k$ announced failures. Two classes that an attacker can make look alike limit the accuracy of every classifier in the same way\cite{dai2023characterizing}. Here the law of the data is unknown, the predictor is learned, and the statement is one about sets with a known probability. Theorem~\ref{thm:s-silent} does not contradict it. For the mean loss, not being told costs at most $\log(1/w_F)$. For a guarantee against the worst case, it costs $k$ further sensors.
+
+\begin{proposition}[Silent failures cost length, not certainty]\label{prop:s-converse}
+Let every reading take one of finitely many values, as all digital readings do. Let $\mathcal C$ be a rule that answers the calibration rows $D$ and a report $z$ with a set of target values. If the rule uses random numbers, they are part of $D$. Let $0\le k<P$ and $0<\beta<1$. The following two statements are equivalent.
+\begin{enumerate}[(i)]
+\item \emph{Silent failures.} $\mathcal C(z;D)$ contains the target with probability at least $1-\beta$ whenever at most $k$ readings of the report $z$ are false, however the sensors and the false values are chosen, also by someone who knows everything.
+\item \emph{Announced failures.} There are sets $C_S(z_S;D)$, one for every set $S$ of $P-k$ sensors, that do not look at the other readings of the report, with
+\begin{equation}
+\bigcup_{|S|=P-k}C_S(z_S;D)\ \subseteq\ \mathcal C(z;D)\quad\text{for all }D\text{ and }z ,
+\label{eq:s-converse-1}
+\end{equation}
+\begin{equation}
+\Pr\bigl(Y\in C_S(X_S;D)\ \text{for all}\ S\ \text{at once}\bigr)\ \ge\ 1-\beta .
+\label{eq:s-converse-2}
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+From (ii) to (i): at least one set $S$ of $P-k$ sensors contains no false reading, so $C_S(z_S;D)=C_S(X_S;D)$ is a part of $\mathcal C(z;D)$, and with probability at least $1-\beta$ all sets $C_S(X_S;D)$ contain the target.
+
+From (i) to (ii): let $C_S(v;D)$ be the intersection of $\mathcal C(z;D)$ over all reports $z$ with $z_S=v$. The report $z$ itself is one of those with the readings $z_S$, which gives equation~\eqref{eq:s-converse-1}. For equation~\eqref{eq:s-converse-2}, let someone know the readings $x$, the target $y$, the rows $D$ and the rule. If $y$ is missing in $C_S(x_S;D)$ for some $S$, then there is a report $z$ with $z_S=x_S$ and $y\notin\mathcal C(z;D)$. It differs from $x$ in at most $k$ readings, and this report is sent. Otherwise the true report $x$ is sent, and $\mathcal C(x;D)$ contains $y$ by equation~\eqref{eq:s-converse-1}. With this choice, $\mathcal C$ contains the target exactly if all sets $C_S(x_S;D)$ contain it. By (i), this happens with probability at least $1-\beta$.
+\end{proof}
+
+\paragraph{No other form is possible.} Equation~\eqref{eq:s-converse-2} is the guarantee for $k$ announced failures that are chosen by someone who knows everything. A rule against $k$ silent failures thus exists at the level $1-\beta$ exactly if such a rule against $k$ announced failures exists, and the shortest one is the union of its sets. An improvement can only come from the single sets, that is, from a better density.
+
+\paragraph{Checks.} For random laws with three to five sensors that show one of two values, both sides of equation~\eqref{eq:s-double-lower} were computed exactly for $@@db_pairs@@$ pairs of a rule and a set $T$. The left side was never smaller than the right one, up to rounding errors below $10^{-14}$. For three sensors of which one may be false, all $@@nc_rules@@$ rules were examined, and for two cases with four sensors $@@nc_random@@$ random rules each. In all of them, the guarantee of the rule was equal to the probability that all sets of its union contain the target at once, as Proposition~\ref{prop:s-converse} says.
