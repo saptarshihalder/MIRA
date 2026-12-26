@@ -71,6 +71,9 @@ dated amendments; the sections on the second and the third test were pushed befo
 The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`). With the same random numbers it gives exactly the answers of `score_third.py`; the example takes
 about half a minute.
 
+`python selftest.py` is the quickest check: about two minutes, no download, no trained network. A small network with random weights writes a density for a made-up table, and the answers for all 2,048 sets of sensors, the
+filters over the sets of failed sensors, the hidden states and the certified intervals are compared with a second way of computing them (covariance matrices, integrals, sums over all histories). It also runs the checks of the proofs.
+
 `theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration, `necessity.py`: every rule with the guarantee of Theorem 6 contains such a union, `groups.py`: the hidden states for changing conditions) and the two experiments with a
 known law.
 

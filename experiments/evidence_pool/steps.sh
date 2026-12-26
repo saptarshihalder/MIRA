@@ -7,6 +7,7 @@ J=runs/f_joint_s1,runs/f_joint_s2,runs/f_joint_s3
 train() { if [ $D = cuda ]; then $P colab/remote_final.py --workers ${WORKERS:-6} --only $1; else $P cpu_final.py --only $1; fi; }
 once() { local n=$1; shift; [ -f runs/$n.ok ] && return; echo "$(date -u +%H:%M:%S) $n"; "$@" > runs/$n.log 2>&1 && ! grep -q Traceback runs/$n.log && date > runs/$n.ok || { echo "$n FAILED"; tail -5 runs/$n.log; exit 1; }; }
 have() { for r in "$@"; do [ -f runs/$r/model.pt ] || { echo "$r is missing, stopped"; exit 1; }; done; }
+once selftest $P selftest.py                                                  # exact computations against a second way, without trained networks
 once final train f_
 have f_{joint,plain}_s{1,2,3}
 once score $P colab/remote_score.py --part main,atlas --device $D
