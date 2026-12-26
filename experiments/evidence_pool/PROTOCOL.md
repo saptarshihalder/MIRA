@@ -866,3 +866,61 @@ Recognized false readings and false alarms in percent for 1, 3 and 5 faulty sens
 
 * UPT has learned neither these six nor the five other kinds. The transformers trained on the five other kinds are 1.0, 0.1 and 4.9% more accurate than those with the classical detector.
 * Told which readings are false, the matched transformers are 1.1, 2.7 and 7.2% more accurate than UPT that is not told. Delayed and exchanged readings are true readings of another time or place; they are the hardest to recognize.
+
+### Planned after the results of parts A to D and of item 3 had been read, 26 December 2026, 17:13 (IST): sensors that fail while the calibration is still running
+
+*Why.* The stress check above shows a condition under which UPT's lead over the transformers trained on faults is lost: sensors that fail already during the calibration. The silent mode takes the readings of the calibration rows as true.
+A density that was written from a table with false readings finds its own false readings normal.
+
+6. *The silent mode over the whole window* (`stream.py`, scored by `stream_third.py`). A calibration row is a report whose target is known, so the same rule of Bayes can judge its readings. No network is trained again.
+   * *Forward.* The calibration rows are read in the order of time. The density is written from the trusted readings of the rows before; it gives the probability density of every reading given the other trusted readings of its row and the target. This is compared with the
+     density of false readings (Cauchy, scale 2), and the two are weighed with a two-state Markov chain per sensor. A reading that is more probably false is not used later. The first eight rows are taken as true.
+   * *Smoothing.* The density is written twelve times, each time without every twelfth row, and judges the rows left out. The chain of every sensor uses the rows before and after. This is repeated until no reading changes sides, five times at most.
+   * *Reports.* The density is written from the trusted readings of all calibration rows. The exact filter over the 2,048 sets of failed sensors runs through calibration rows and reports in the order of time. The reports are then answered as in the silent mode.
+   * *Chosen numbers:* chance of a failure .02 and of a recovery .05 from one calibration row to the next (half of it from one row or report to the next), .05 for a failure before the first row; a sensor with fewer than six trusted readings is not used.
+
+   *A stronger rival.* The transformers of part B have learned false reports, but no false calibration readings. Two further matched transformers therefore learn exactly the situation of this test (`train.py --failing`; `runs/w_plain_s1`, `runs/w_plain_s2`): 3,000 further steps from the final
+   networks with failures of the five known kinds in 0 to 5 sensors that begin at any instant of the window, in calibration rows and reports. Number of steps, batch size and learning rate are those of the transformers of part B.
+
+   *What was seen before this plan was written.* The method was developed on 48 windows of the four development networks (12 each). There, UPT's CRPS relative to that of the transformers of part B was 1.012 [0.989, 1.035] without a fault and 0.985 [0.954, 1.017], 0.959 [0.924, 0.996] and 0.950 [0.913, 0.989] with 1, 3 and 5 faulty sensors, that of the earlier silent mode 1.010, 1.006, 1.005 and 1.021 (first version of the program, in which
+   the calibration could only lower the trust in a sensor). It was then frozen and checked
+   on the 96 windows of the stress check, which had not been used for any choice (24 per network; mean of the log ratios, cut at .4, with two standard errors). The stronger rival was trained after that and scored once on these windows:
+
+   | | no fault | 1 of 11 | 3 of 11 | 5 of 11 | 3 of 11, unseen kinds | 5 of 11, unseen kinds |
+   |---|---|---|---|---|---|---|
+   | UPT, new mode / transformers trained on this situation | 1.008 [0.992, 1.023] | 0.996 [0.975, 1.018] | 0.977 [0.954, 1.000] | 0.971 [0.946, 0.997] | 0.975 [0.951, 1.000] | 0.966 [0.936, 0.996] |
+   | UPT, new mode / transformers of part B, trained on faults in the reports | 0.996 [0.981, 1.011] | 0.986 [0.964, 1.009] | 0.957 [0.932, 0.982] | 0.956 [0.930, 0.983] | 0.959 [0.936, 0.983] | 0.953 [0.925, 0.982] |
+   | transformers trained on this situation / those of part B | 0.988 [0.975, 1.002] | 0.990 [0.976, 1.004] | 0.978 [0.964, 0.993] | 0.984 [0.968, 1.001] | 0.980 [0.965, 0.994] | 0.986 [0.970, 1.003] |
+   | UPT, earlier silent mode / transformers trained on this situation | 1.015 [0.998, 1.033] | 1.008 [0.990, 1.026] | 1.031 [1.010, 1.053] | 1.036 [1.011, 1.061] | 1.027 [1.006, 1.047] | 1.016 [0.997, 1.035] |
+   | UPT, earlier silent mode / transformers of part B | 1.004 [0.987, 1.020] | 0.998 [0.980, 1.016] | 1.009 [0.987, 1.031] | 1.020 [0.998, 1.044] | 1.006 [0.987, 1.025] | 1.002 [0.986, 1.019] |
+   | UPT, new mode / earlier silent mode | 0.992 [0.984, 1.001] | 0.989 [0.973, 1.005] | 0.949 [0.929, 0.971] | 0.937 [0.913, 0.962] | 0.956 [0.933, 0.979] | 0.951 [0.924, 0.980] |
+   | UPT, new mode / UPT that is told | 0.999 [0.993, 1.005] | 1.006 [0.996, 1.016] | 1.013 [0.998, 1.028] | 1.033 [1.012, 1.054] | 0.994 [0.977, 1.011] | 1.017 [0.987, 1.047] |
+   | UPT, new mode / matched transformers that take all readings as true | 0.989 [0.974, 1.003] | 0.972 [0.950, 0.993] | 0.944 [0.919, 0.970] | 0.938 [0.911, 0.966] | 0.955 [0.930, 0.980] | 0.942 [0.914, 0.970] |
+   | UPT, new mode / matched transformers that are told | 0.989 [0.974, 1.003] | 0.996 [0.978, 1.015] | 0.999 [0.978, 1.020] | 1.036 [1.013, 1.059] | 0.992 [0.969, 1.015] | 1.016 [0.988, 1.045] |
+   | UPT, new mode / matched transformers with the classical detector | 0.960 [0.936, 0.984] | 0.952 [0.925, 0.980] | 0.937 [0.908, 0.967] | 0.921 [0.891, 0.951] | 0.933 [0.906, 0.960] | 0.919 [0.888, 0.951] |
+   | transformers of part B with the calibration that UPT trusts / without | 0.998 [0.993, 1.004] | 1.002 [0.989, 1.016] | 0.984 [0.965, 1.004] | 0.988 [0.969, 1.008] | 0.990 [0.966, 1.014] | 0.979 [0.951, 1.008] |
+   | matched transformers protected by UPT / not protected | 0.996 [0.991, 1.002] | 0.983 [0.968, 0.998] | 0.954 [0.933, 0.975] | 0.955 [0.930, 0.982] | 0.957 [0.933, 0.981] | 0.958 [0.930, 0.988] |
+
+   Everything here was planned after parts A to D had been read, and the windows of the twelve networks have been used for those parts. This is therefore not an independent fourth test. No window of the twelve networks has been scored under this condition before this plan was
+   pushed; the scoring program was tried on development windows only.
+
+   *Test.* Every second window of the twelve networks, such that all targets take their turn (all 60 groups). Calibration rows and reports lie between each other in time, as they were drawn. Every faulty sensor fails at an instant drawn uniformly from the 96 instants of the window and is
+   false from then on, in calibration rows and reports. Conditions: no fault; 1, 3 and 5 of the eleven sensors with the five kinds of part B (a drift is halved per step, because there are twice as many steps); 3 and 5 sensors with the six kinds of `unseen.py`, which no network has learned.
+   Systems: UPT with the new mode; UPT with the silent mode of the third test; UPT and the matched transformers that are told which readings are false, also in the calibration rows; the transformers trained on this situation; the matched transformers that take all readings as true, that were
+   trained on faults in the reports, or that use the classical detector; and both kinds of transformers with the calibration that UPT trusts.
+
+   *Primary comparisons:* UPT with the new mode against the transformers trained on this situation, for 1, 3 and 5 faulty sensors of the known kinds and for 3 and 5 of the unseen kinds. Ratio of the CRPS, geometric mean over the 60 groups, t intervals at the level 1 - .05/5. "More accurate" is said only
+   if the whole interval lies below one.
+
+   *Hypotheses:* (a) UPT is more accurate with three and five faulty sensors, of the known and of the unseen kinds. With one faulty sensor the expected lead is below 1%, and the interval may contain one. (b) Without a fault, the new mode costs nothing: the upper end of the 95% interval of its CRPS
+   relative to the earlier silent mode is at most 1.01. (c) The new mode is more accurate than the earlier one with three and five faulty sensors (95% intervals). If (a) fails, the paper says so.
+
+   *A statement that goes with it.* Let Q_t be joint densities that may depend on everything that arrived before row t, and let pi be a prior on the histories of false readings. The mixture over all histories loses at most log 1 / pi(h) nats more than the one who knows the history h and uses the same densities. The price of
+   not knowing which readings are false is thus paid once per stream and not once per report. It covers the forward pass with the exact filter, not the smoothing, which uses later rows. `theory/stream.py` checks it against the sum over all histories and measures the price on development windows.
+
+7. *Certified intervals although a sensor fails during the calibration* (`certify_failing.py`). The certificate of part D needs a calibration without false readings, because its densities are written from all columns. Here every set S of ten of the eleven sensors has densities of its own, written from its columns and the
+   target only. If all false readings come from one sensor, one of these sets holds none of them. Its leave-one-out interval depends on exchangeable rows only and covers the target with probability at least 1 - 2 alpha. So does the union of the eleven intervals, whatever this sensor reports in calibration rows and
+   reports, and nobody has to know which one it is (for up to k sensors: all sets of P - k). *Test:* every fourth window of the twelve networks with at least 39 complete calibration rows, six reports each, k = 1, alpha = .05 and .1. Conditions: no fault; one sensor that fails at a random instant of the window (the
+   five known kinds); an impostor, which repeats the target in all calibration rows and is wrong by .1 to 3 standard deviations in the reports. *Primary:* the share of covered targets, which has to be at least 90% (alpha = .05) and 80% (alpha = .1) in all three conditions; the statement would be contradicted if a 95%
+   interval lay below. Reported next to it: the ordinary leave-one-out interval, the certificate of part D (without a guarantee here), the central 90% intervals of the systems of item 6, and the length relative to the ordinary interval without a fault. *Seen before:* 19 development windows (114 reports). The union of the eleven intervals covered 98, 99 and 98% of the targets without a fault, with a fault and with an impostor (alpha = .05; 95% each for alpha = .1), at 1.6, 1.7 and 1.4 times the ordinary length. With an impostor the ordinary interval covered 52%, the central 90%
+   intervals of the transformers that take all readings as true 29%, of those of part B 53%, of UPT with the new mode 67%.
