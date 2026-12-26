@@ -147,6 +147,18 @@ once lab_summary $P lab.py --summary results/lab --out results/lab.json
 once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json
 four lab_stream $P lab_stream.py --out results/lab_stream                                                        # the laboratory, calibrated anew every day while its batteries run down
 once lab_stream_summary $P lab_stream.py --summary results/lab_stream --out results/lab_stream.json
+once groups_theory $P theory/groups.py --panels dev_third_panels --out results/theory/groups.json                 # the chain of the hidden states against the sum over all histories
+once later_failing_training train x_                                                                            # the opponent in operation: trained on failures with the calibration first
+once later_final_training train p_                                                                              # the two networks of UPT, trained on windows with the calibration first, never on a failure
+have x_plain_s1 x_plain_s2 p_joint_s1 p_plain_s1
+once average_u_joint $P average.py runs/g_joint_s1 runs/p_joint_s1 runs/u_joint                                   # 30% of the weights before and 70% of those after the last training
+once average_u_plain $P average.py runs/f_plain_s1 runs/p_plain_s1 runs/u_plain
+for s in 1 2; do once average_y_plain_s$s $P average.py runs/w_plain_s$s runs/x_plain_s$s runs/y_plain_s$s; done
+four third_groups $P groups_third.py --panels third_panels --out results/third_groups                            # calibration first, changing conditions, failures at any time
+once third_groups_analysis $P groups_third.py --out results/third_groups --summary results/third_groups/analysis.json
+if [ -f data.txt.gz ]; then once humidity $P lab.py --table data.txt.gz --quantity humidity --data ../../data_snapshots/lab/humidity.npz; fi
+four lab_groups $P groups_third.py --lab ../../data_snapshots/lab/humidity.npz --out results/lab_groups           # the same with the relative humidity of the laboratory
+once lab_groups_summary $P groups_third.py --lab x --out results/lab_groups --summary results/lab_groups.json
 once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
 once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json
 echo "all steps finished"

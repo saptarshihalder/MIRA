@@ -2,10 +2,11 @@
 
 54 small wireless sensors of the Intel Berkeley Research Lab sent their temperature and the voltage of their battery every 31 seconds (https://db.csail.mit.edu/labdata/labdata.html).
 A sensor whose battery falls below about 2.3 volts keeps sending, but its temperatures climb to 122 degrees within hours. The reports themselves do not announce this. The
-voltage is an independent witness: readings sent with at least 2.4 volts are called healthy here (0.3% of them differ by more than five degrees from the median of all healthy
-sensors), and only the systems *_told may use it.
+voltage is an independent witness: readings sent with at least 2.4 volts are called healthy here (1.1% of the healthy readings of the inputs in the reports differ by more than five degrees from the
+median of all healthy sensors), and only the systems *_told may use it.
 
     python lab.py --table data.txt.gz --data ../../data_snapshots/lab/readings.npz       last reading and voltage of every sensor in every half hour
+    python lab.py --table data.txt.gz --quantity humidity --data ../../data_snapshots/lab/humidity.npz        the same for the relative humidity, which the same devices measured (groups_third.py)
     python lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab --part 0/4
     python lab.py --summary results/lab --out results/lab.json
 
@@ -30,17 +31,23 @@ from score_third import RUNS, SILENT, score, top, untold
 from train import take
 
 VOLT, CALIBRATE, RUN, P, NS, K, EVERY, ALPHA = 2.4, ('2004-03-05', '2004-03-10'), ('2004-03-10', '2004-03-22'), 11, 48, (1, 2), 8, (.05, .1); SHOW = ('upt', 'pair_trust', 'pair_trained', 'pair_detector', 'upt_told')
+COLUMN = dict(temperature='temp', humidity='hum')
 
 
-def table(source, out):
+def table(source, out, quantity='temperature'):
     d = pd.read_csv(source, sep=r'\s+', names='date time epoch mote temp hum light volt'.split(), header=None, on_bad_lines='skip'); d['t'] = pd.to_datetime(d.date + ' ' + d.time, errors='coerce', format='mixed'); d = d.dropna(subset=['t', 'mote']); d = d[d.mote.between(1, 54)].sort_values('t', kind='stable'); d['b'] = d.t.dt.floor('30min')
-    g = d.groupby(['b', 'mote']); full = pd.date_range('2004-02-28', '2004-04-03 23:30', freq='30min'); T, V = (g[k].last().unstack().reindex(index=full, columns=range(1, 55)) for k in ('temp', 'volt')); Path(out).parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out, ts=full.to_numpy('datetime64[s]'), sensor=np.arange(1, 55), temperature=T.to_numpy('float32'), voltage=V.to_numpy('float32')); print(len(d), 'readings,', int(T.notna().sum().sum()), 'half hours with a reading')
+    g = d.groupby(['b', 'mote']); full = pd.date_range('2004-02-28', '2004-04-03 23:30', freq='30min'); T, V = (g[k].last().unstack().reindex(index=full, columns=range(1, 55)) for k in (COLUMN[quantity], 'volt')); Path(out).parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, ts=full.to_numpy('datetime64[s]'), sensor=np.arange(1, 55), voltage=V.to_numpy('float32'), **{quantity: T.to_numpy('float32')}); print(len(d), 'readings,', int(T.notna().sum().sum()), 'half hours with a reading')
+
+
+def readings(file):
+    """times, readings and voltages (half hours, sensors), numbers of the sensors, measured quantity"""
+    d = np.load(file); k = next(k for k in COLUMN if k in d.files); return d['ts'], d[k].astype(float), d['voltage'].astype(float), d['sensor'], k
 
 
 def windows(file):
     """One window per target: X (48 + reports, 11), Y, voltage of the inputs, whether the target is known, deviation of every reading from the median of the healthy sensors."""
-    d = np.load(file); ts, T, V, ids = d['ts'], d['temperature'].astype(float), d['voltage'].astype(float), d['sensor']; at = lambda a: (ts >= np.datetime64(a[0])) & (ts < np.datetime64(a[1])); cal, run = np.flatnonzero(at(CALIBRATE)), np.flatnonzero(at(RUN)); well = V >= VOLT; out = []
+    ts, T, V, ids, _ = readings(file); at = lambda a: (ts >= np.datetime64(a[0])) & (ts < np.datetime64(a[1])); cal, run = np.flatnonzero(at(CALIBRATE)), np.flatnonzero(at(RUN)); well = V >= VOLT; out = []
     use = [j for j in range(len(ids)) if (well[cal, j] | np.isnan(V[cal, j])).all() and np.isfinite(T[cal, j]).mean() >= .6]; R = pd.DataFrame(T[cal][:, use]).corr().abs().to_numpy(copy=True); np.fill_diagonal(R, -1); far = np.abs(T - np.nanmedian(np.where(well, T, np.nan), 1, keepdims=True))
     for a, t in enumerate(use):
         i = np.array(use)[np.argsort(-R[a], kind='stable')[:P]]; ok = cal[np.isfinite(T[cal][:, [t, *i]]).all(1)]; r = np.sort(np.random.default_rng(third.seed('lab', int(ids[t]))).choice(ok, NS, replace=False)); q = run[np.isfinite(T[run][:, i]).any(1)]; rows = np.r_[r, q]; known = np.isfinite(T[q, t]) & well[q, t]
@@ -97,9 +104,9 @@ def summary(folder, file, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--table'); ap.add_argument('--data', default='../../data_snapshots/lab/readings.npz'); ap.add_argument('--out'); ap.add_argument('--part', default='0/1'); ap.add_argument('--summary'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--table'); ap.add_argument('--quantity', default='temperature', choices=COLUMN); ap.add_argument('--data', default='../../data_snapshots/lab/readings.npz'); ap.add_argument('--out'); ap.add_argument('--part', default='0/1'); ap.add_argument('--summary'); a = ap.parse_args()
     if a.table:
-        return table(a.table, a.data)
+        return table(a.table, a.data, a.quantity)
     if a.summary:
         return summary(a.summary, a.data, a.out)
     torch.set_num_threads(1); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); part, parts = map(int, a.part.split('/')); N = {k: load(r)[0].eval() for k, r in RUNS.items()}; t0 = time.time()

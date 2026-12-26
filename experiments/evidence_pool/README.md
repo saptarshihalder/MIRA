@@ -45,9 +45,13 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `stream_third.py` | the test of `stream.py` on the twelve networks, with calibration rows and reports in their true order of time, against transformers that were trained on exactly this situation |
 | `lab_stream.py` | the same with real failures: the laboratory, calibrated anew every day while its batteries run down |
 | `certify_failing.py` | certified intervals although a sensor reports false readings during the calibration as well (Theorem 6, last part) |
+| `groups.py` | the silent mode for changing conditions: the hidden state also says whether the conditions are still those of the calibration, and a true reading that has parted from the others is kept apart from a false one; designed on development windows after `lab_stream.py` had shown that UPT called true readings false on unusual days |
+| `groups_third.py` | the test of `groups.py` in operation: the calibration first, reports later, failures at any time, on the twelve networks and on the relative humidity of the laboratory (`lab.py --quantity humidity`) |
 | `timing_third.py` | times of the silent mode, the certified intervals and the diagnosis on one processor core |
 | `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |
 | `train.py --failing --start` | the same with failures that may begin during the calibration (`runs/w_plain_s1`, `runs/w_plain_s2`), the rivals of `stream.py` |
+| `train.py --later --start` | further training on windows whose calibration comes first: UPT's writer and reader without any failure (`runs/p_joint_s1`, `runs/p_plain_s1`), and with `--failing` the opponent of `groups_third.py` (`runs/x_plain_s1`, `runs/x_plain_s2`) |
+| `average.py` | one network from two: the weights before and after this further training averaged, for UPT (`runs/u_joint`, `runs/u_plain`) and its opponent (`runs/y_plain_s1`, `runs/y_plain_s2`) |
 
 | First test | Purpose |
 |---|---|

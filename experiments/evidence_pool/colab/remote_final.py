@@ -31,6 +31,8 @@ JOBS += [('l_joint', 'joint', f'{L} runs/n_any', MOSAIC), ('l_plain', 'plain', f
 JOBS += [('b_plain', 'plain', '--steps 3000 --val-every 1000 --dev --seed 1', dict(layers=8))]                       # one matched transformer with about as many weights as UPT
 JOBS += [(f'q_plain_s{s}', 'plain', f'--steps 3000 --val-every 1000 --lr 5e-4 --drop none --seed {s} --silent --start runs/f_plain_s{s}', {}) for s in (1, 2)]            # the rivals of the third test: further training on silent faults
 JOBS += [(f'w_plain_s{s}', 'plain', f'--steps 3000 --val-every 1000 --lr 5e-4 --drop none --seed {s} --failing --start runs/f_plain_s{s}', {}) for s in (1, 2)]           # item 6 of the third test: the same, with failures that may begin during the calibration
+P = '--steps 1000 --val-every 100 --lr 5e-4 --later --seed'                                      # item 9 of the third test: the calibration first. The networks of the paper ran on a processor (--device cpu --threads 1 --micro 8, four at a time)
+JOBS += [(f'x_plain_s{s}', 'plain', f'{P} {s} --drop none --failing --start runs/w_plain_s{s}', {}) for s in (1, 2)] + [('p_joint_s1', 'joint', f'{P} 1 --start runs/g_joint_s1', MOSAIC), ('p_plain_s1', 'plain', f'{P} 1 --start runs/f_plain_s1', {})]          # x_: the opponent, trained on failures; p_: UPT, never trained on one
 
 
 def go(j):

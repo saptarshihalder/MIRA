@@ -21,11 +21,11 @@ from lab import NS, VOLT
 from score_third import RUNS, score
 from stream_third import MORE, SYSTEMS, answers
 
-DAYS, CONTROL, BACK, FEW, FAR = [f'2004-03-{d}' for d in range(12, 22)], ['2004-03-08', '2004-03-09'], 3, 12, 5.
+DAYS, CONTROL, BACK, FEW, FAR = [f'2004-03-{d}' for d in range(12, 22)], ['2004-03-08', '2004-03-09'], 3, 12, dict(temperature=5., humidity=10.)                   # from the median of the healthy sensors, in degrees or percentage points
 
 
 def windows(file, days):
-    d = np.load(file); ts, T, V, ids = d['ts'], d['temperature'].astype(float), d['voltage'].astype(float), list(d['sensor']); well = V >= VOLT; far = np.abs(T - np.nanmedian(np.where(well, T, np.nan), 1, keepdims=True)) > FAR
+    ts, T, V, ids, quantity = lab.readings(file); ids = list(ids); well = V >= VOLT; far = np.abs(T - np.nanmedian(np.where(well, T, np.nan), 1, keepdims=True)) > FAR[quantity]
     for w in lab.windows(file):
         t, i = ids.index(w['sensor']), [ids.index(j) for j in w['inputs']]; good = np.isfinite(T[:, t]) & well[:, t] & np.isfinite(T[:, i]).any(1)
         for day in days:
@@ -39,7 +39,7 @@ def battery(w, k):
     rng = np.random.default_rng((*w['seed'], k)); X, t = w['X'].copy(), w['when']; told = w['told'].copy()
     for j in rng.permutation(X.shape[1])[:k]:
         a = rng.uniform(t[0], t[-1]); X[:, j] += (122 - X[:, j]) * np.clip((t - a) / (3600 * rng.uniform(6, 36)), 0, 1); told[:, j] &= t < a
-    return w | dict(X=X, told=told, false=~told & np.isfinite(X) & (np.abs(X - w['X']) > FAR))
+    return w | dict(X=X, told=told, false=~told & np.isfinite(X) & (np.abs(X - w['X']) > FAR['temperature']))
 
 
 def summary(folder, out):
