@@ -1,0 +1,50 @@
+{
+ "runs": {
+  "writer": "runs/g_joint_s1",
+  "one": "runs/f_plain_s1",
+  "two": "runs/f_plain_s2",
+  "trained_one": "runs/q_plain_s1",
+  "trained_two": "runs/q_plain_s2",
+  "gauss": "closed"
+ },
+ "announced": [
+  "upt",
+  "pair",
+  "single",
+  "writer",
+  "gauss"
+ ],
+ "silent": [
+  "upt",
+  "upt_alone",
+  "upt_told",
+  "upt_trust",
+  "pair_trust",
+  "pair_told",
+  "pair_trained",
+  "pair_detector",
+  "pair_upt",
+  "pair_gauss"
+ ],
+ "lost": [
+  0,
+  3,
+  6,
+  9
+ ],
+ "kinds": [
+  "stuck",
+  "offset",
+  "drift",
+  "noise",
+  "spikes"
+ ],
+ "health": {
+  "start": 0.05,
+  "fail": 0.01,
+  "mend": 0.1,
+  "width": 2.0
+ },
+ "sets": 16,
+ "rows": 16
+}

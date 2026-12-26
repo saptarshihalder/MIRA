@@ -1,10 +1,34 @@
-\section{Third test: new networks, silent failures and certified intervals}\label{sn:third}
+\section{Third test: new networks, silent failures, certified intervals and remembered readings}\label{sn:third}
 
 This section reports the third test. Its protocol, its programs and the data of the days on which stations and inputs were chosen were published in the code repository on 26 December 2026, before any value of the test days had been downloaded. UPT is the final version of the second test with its first random seed, unchanged. The only networks that were trained for this test are two rivals that learn from artificial faults. Their training was finished before the download as well.
 
-\paragraph{Networks.} Supplementary Table~\ref{tab:s-third-nets} lists the twelve networks. They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was dropped because its service has no data after June 2026, and New York took its place. The days from 26 November to 2 December 2026 (for the wind farms, 27 October to 2 November) decided on the sensors. A network consists of the stations with readings on at least $80\%$ of the time grid, at most $240$ of them, drawn at random. From these, $24$ targets were drawn at random among the stations with at least ten different values. The inputs of a target are the eleven other sensors with the largest absolute correlation with it on these days. A sensor that repeats more than half of the target's readings is the same instrument under another name and was left out. River flow and fine particles are used as $\log(1+x)$, the other quantities in their physical units.
+\paragraph{Networks.} Supplementary Table~\ref{tab:s-third-nets} lists the twelve networks and Supplementary Table~\ref{tab:s-third-sources} their sources. They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was dropped because its service has no data after June 2026, and New York took its place. The days from 26 November to 2 December 2026 (for the wind farms, 27 October to 2 November) decided on the sensors. A network consists of the stations with readings on at least $80\%$ of the time grid, at most $240$ of them, drawn at random. From these, $24$ targets were drawn at random among the stations with at least ten different values. The inputs of a target are the eleven other sensors with the largest absolute correlation with it on these days. A sensor that repeats more than half of the target's readings is the same instrument under another name and was left out. River flow and fine particles are used as $\log(1+x)$, the other quantities in their physical units.
 
 @@table_third_nets@@
+
+\begin{table}[ht]
+\caption{\label{tab:s-third-sources}Sources of the third test and their terms of use.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{30mm}p{54mm}p{42mm}@{}}
+\toprule
+Network & Service & Terms of use \\
+\midrule
+\raggedright River flow, Canada & \raggedright \url{https://wateroffice.ec.gc.ca/} & \raggedright Data Servers End-use Licence of Environment and Climate Change Canada \tabularnewline
+\raggedright River level, England & \raggedright \url{https://environment.data.gov.uk/flood-monitoring/} & \raggedright Open Government Licence 3.0; uses Environment Agency flood and river level data from the real-time data API (Beta) \tabularnewline
+\raggedright Waterway level, Germany & \raggedright \url{https://www.pegelonline.wsv.de/} & \raggedright Data licence Germany, Zero, 2.0 \tabularnewline
+\raggedright Sea level, USA & \raggedright \url{https://tidesandcurrents.noaa.gov/} & \raggedright Public domain \tabularnewline
+\raggedright Output of wind farms, Great Britain & \raggedright \url{https://bmrs.elexon.co.uk/} & \raggedright Contains BMRS data \copyright{} Elexon Limited copyright and database right 2026 \tabularnewline
+\raggedright Relative humidity, Austria & \raggedright \url{https://data.hub.geosphere.at/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Speed of road traffic, New York & \raggedright \url{https://data.cityofnewyork.us/d/i4gi-tjb9} & \raggedright NYC Open Data terms of use \tabularnewline
+\raggedright PM$_{2.5}$, India & \raggedright \url{https://openaq.org/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Ozone, North America & \raggedright \url{https://www.airnow.gov/} & \raggedright Public; preliminary data that are not fully verified \tabularnewline
+\raggedright Wind speed, Sweden & \raggedright \url{https://opendata.smhi.se/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Dew point, US Midwest & \raggedright \url{https://mesonet.agron.iastate.edu/} & \raggedright Public domain \tabularnewline
+\raggedright Wave height, USA & \raggedright \url{https://www.ndbc.noaa.gov/} & \raggedright Public domain \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Windows.} The test days are 3 to 23 December 2026, and 3 to 23 November for the wind farms, whose metered output is published three to four weeks later. The first seven networks of the table have readings every $30$ minutes and windows of three days, the other five hourly readings and windows of seven days. A window has $48$ calibration rows and $48$ reports at random instants at which the target was measured, and the reports are put in the order of time. Readings that are missing in the record stay missing. Unlike in the first two tests, no further calibration readings are removed. A window is left out if the target was measured at fewer than $96$ instants or shows fewer than five different values in the calibration rows. Of $1{,}536$ planned windows, $@@windows3@@$ remain, in $@@groups3@@$ groups of network and period. Most of the others belong to New York, whose record ends on 11 December.
 
@@ -46,9 +70,38 @@ Three variants of UPT show what its parts contribute: it judges every report alo
 
 @@table_third_diagnosis@@
 
+\paragraph{Faults of kinds that no network has seen.} The transformers that were trained on faults have learned the five kinds above, and the test shows them the same kinds again. Faults in practice are often of another kind. In every second window, one, three or five of the eleven sensors therefore fail in one of six further ways, drawn with equal probability. Sizes are again in calibration standard deviations.
+\begin{enumerate}[(a)]
+\item The readings arrive three to twelve reports late.
+\item The faulty sensors report under each other's names. If the number of faulty sensors is one, two sensors are exchanged.
+\item The gain is wrong. The difference from the calibration mean is multiplied by $0$, $0.3$, $2$ or $3$.
+\item A shift grows faster and faster. At the $n$-th faulty report it is $0.3\,(\mathrm{e}^{n/r}-1)$, with $r$ between $4$ and $12$ and the same sign for all faulty sensors.
+\item All faulty sensors are shifted by the same amount between one and three, from the same report on.
+\item A constant error code arrives that lies two to eight from the calibration mean.
+\end{enumerate}
+In all other respects, the test is that of the silent faults above, with the same systems and settings. @@third_unseen@@
+
+@@table_newkinds@@
+
+@@table_newkinds_each@@
+
 \paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has @@cert_mean@@ on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. @@third_certificate@@
 
 @@table_certificate@@
+
+\paragraph{Named sensors.} Part (c) of Theorem~\ref{thm:s-certificate} was tested on every second window with at least $39$ complete calibration rows. All complete reports were judged, with the five kinds of faults above in zero to three sensors. The family contains all sets of at least $11-K$ sensors, with $K=1$ or $K=2$. By the paragraph on all numbers $k$ at once in Section~\ref{sn:silent}, the theorem then covers three statements at once: which sensors are false, that more than $K$ readings are false (an alarm), and that at least a certain number of them are. A report counts as an error if any of them is wrong. @@third_named@@
+
+@@table_diagnosis@@
+
+\paragraph{Remembered readings.} UPT and its rivals answer every report by itself. The series of a sensor contains more, because what it showed an hour ago says something about its value now. With calibration rows on both sides of a report, this holds for the target, too. The networks accept any number of columns, so every sensor and the target were given one further column, the value that its own readings at other instants predict (Methods). The prediction for a report at the time $u$ uses all calibration values of the series and all readings of earlier reports that have arrived. A calibration row needs a column of the same quality. Let $a_m$ and $b_m$ be the distances in time from the $m$-th report of a block of eight to the last known value before it and to the first one after it. The calibration row $i$ takes the distances with $m=i\bmod8$, and it is predicted from the calibration values that are at least $a_m$ older or at least $b_m$ younger than itself. If a report has known values on one side only, the row uses the side on which it has more of them. The writer writes one density per block of eight reports, over $11+11+1$ columns and the target. Theorem~\ref{thm:s-one} holds for any number of columns, so for this density one number bounds the excess loss under every pattern of present and remembered readings. The answers with and without the further columns are averaged. The logarithm is concave, so the logarithmic loss of the average is at most the average of the two losses. The matched transformers were given the same columns in the same way. The prediction of the target from its own calibration values alone, without any sensor, serves as a simple rival. All choices were made on development windows, and no network was trained for this use.
+
+The test used every fourth window, once as in the third test, with calibration rows between the reports, and once with the same instants in the order of time, such that all reports follow the calibration. @@third_memory@@
+
+@@table_memory@@
+
+\paragraph{The calibration first.} In the tests above, calibration rows and reports are random instants of one window. In operation, the calibration comes first. The $96$ instants of every fourth window were therefore put in the order of time. The first $48$ became the calibration rows and the last $48$ the reports, and systems, faults and scores stayed the same. @@third_later@@
+
+@@table_later3@@
 
 \paragraph{The laboratory.} The Intel Berkeley Research Lab published the readings of $54$ sensors from February to April 2004\cite{bodik2004lab}. For every sensor and half hour, the last reading and the voltage of its battery were kept. The voltage is an independent witness of the failures. From 5 to 9 March, $51$ sensors were read in at least $60\%$ of the half hours and never sent with less than $2.4$ volts. Each of them served as a target once. Its inputs are the eleven other sensors with the largest absolute correlation on these days. The $48$ calibration rows were drawn at random from the half hours of these days in which the target and all inputs were read. All systems were calibrated once and then ran through all half hours of 10 to 21 March in the order of time. A report is scored if the target was read and sent with at least $2.4$ volts. A reading is called false if its voltage was lower and it differs by more than five degrees from the median of the healthy sensors. The systems that are told drop every reading that was not sent with at least $2.4$ volts. An earlier method of this project was developed on these data with the faulty readings removed. The networks of UPT never saw them.
 
@@ -56,4 +109,8 @@ Supplementary Table~\ref{tab:s-lab} gives the results. @@third_lab@@
 
 @@table_lab@@
 
-@@third_remarks@@
+\paragraph{Settings.} The five numbers of the silent case were chosen on development windows (Methods). To see how much they matter, each of them was halved and doubled on @@set_windows@@ development windows with zero, one and three faulty sensors. @@third_settings@@
+
+\paragraph{Computing time.} Everything in this section can run on one core of an ordinary processor. @@third_time@@
+
+\paragraph{Checks.} @@third_remarks@@

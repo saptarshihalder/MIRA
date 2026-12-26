@@ -149,7 +149,7 @@ One sensor alone gives the precision
 \end{equation}
 Two votes that are correct on their own can only add up to $\Lambda_1+\Lambda_2-1=1+2/(d^2+\sigma^2)$. For $d=1$ this is $2.8$ instead of $23.2$. A network that is exactly right when one sensor works must therefore be far too uncertain when both work, and a network that is right with both must be overconfident with one.
 
-\paragraph{The repair.} The floor disappears when the votes are about the pair $(y,u)$ instead of $y$ alone. Given $(y,u)$ the two readings are independent, so the exact posterior of $(y,u)$ is a product of one Gaussian vote per sensor, and the prediction of $y$ is its first marginal. This is the shared-factor structure that the network of the main text writes into every world.
+\paragraph{The repair.} The floor disappears when the votes are about the pair $(y,u)$ instead of $y$ alone. Given $(y,u)$ the two readings are independent, so the exact posterior of $(y,u)$ is a product of one Gaussian vote per sensor, and the prediction of $y$ is its first marginal. This is the shared-factor structure that the network of the main text writes into every world. A limit of a different kind is known for multimodal variational autoencoders. When they are trained on random subsets of their inputs, the likelihood that they can reach is bounded from above\cite{daunhawer2022limitations}.
 
 \section{Theorem 2: one number bounds every failure}\label{sn:one}
 
@@ -541,6 +541,7 @@ C(z)=\bigcup_{S\in\mathcal S}C_S(z_S)
 \label{eq:s-union}
 \end{equation}
 contains the target with probability at least $1-2\alpha$.
+\item \emph{Naming the false sensors.} Let $\mathcal S$ and the report $z$ be as in (b). With probability at least $1-2\alpha$, every sensor that belongs to no set $S\in\mathcal S$ with a non-empty $C_S(z_S)$ has reported a false value.
 \end{enumerate}
 \end{theorem}
 
@@ -557,7 +558,7 @@ Suppose now that $Y_{n+1}\notin C_S(X_{n+1,S})$ for some $S\in\mathcal S$. Then 
 T_{n+1,i}\ \ge\ s_S(X_{n+1,S},Y_{n+1};D_{-i})\ >\ t_i=T_{i,n+1} ,
 \label{eq:s-lose}
 \end{equation}
-because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses at least $(1-\alpha)(n+1)$ duels and belongs to $\mathcal L$. This proves equation~\eqref{eq:s-simultaneous}. Part (a) follows, because on this event the target lies in $C_S(X_{n+1,S})$ for every $S\in\mathcal S$, however $S$ was chosen. For part (b), at least one set $S$ of $P-k$ sensors contains no false reading. For this set $C_S(z_S)=C_S(X_{n+1,S})$, which is a part of the union.
+because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses at least $(1-\alpha)(n+1)$ duels and belongs to $\mathcal L$. This proves equation~\eqref{eq:s-simultaneous}. Part (a) follows, because on this event the target lies in $C_S(X_{n+1,S})$ for every $S\in\mathcal S$, however $S$ was chosen. For part (b), at least one set $S$ of $P-k$ sensors contains no false reading. For this set $C_S(z_S)=C_S(X_{n+1,S})$, which is a part of the union. For part (c), let sensor $j$ have reported a true value. At least $P-k$ readings are true and this one is among them, so some set $S\in\mathcal S$ contains $j$ and only true readings. On the event of equation~\eqref{eq:s-simultaneous}, $C_S(z_S)=C_S(X_{n+1,S})$ contains the target and is not empty. On this event, no sensor with a true reading is named.
 \end{proof}
 
 \paragraph{The counterpart of Theorem~\ref{thm:s-one}.} There, one number bounds the loss under all $2^P$ patterns. Here, one number per calibration row makes the intervals of all $2^P$ patterns hold at once. The family of all sets is within reach because one density answers all of them: $n$ densities are written, each from $n-1$ rows, and every one of them is conditioned on all $2{,}048$ sets. An ordinary interval has its own threshold for every pattern. It is valid for a pattern that is chosen without looking at the data, but not for failures that depend on the readings or on the target, such as a gauge that is destroyed by the flood that it should measure.
@@ -566,11 +567,22 @@ because $D_{-i}$ contains all rows except $i$ and $n+1$. The new row thus loses 
 
 \paragraph{Alarm.} If the whole union is empty, then more than $k$ readings are false, or the conditions differ from those of the calibration, or an event of probability at most $2\alpha$ has occurred. An empty union is therefore reported as an alarm.
 
+\paragraph{All numbers $k$ at once.} Let $\mathcal S$ be the family of all sets of at least $P-K$ sensors. The event of equation~\eqref{eq:s-simultaneous} covers all of them, so parts (b) and (c) hold for every $k\le K$ at once, with probability at least $1-2\alpha$ in total. The number $k$ can then be chosen after the report has been seen. If the union over all sets of $P-k$ sensors is empty, more than $k$ readings are false, and this statement, too, holds for all $k\le K$ at once.
+
+\paragraph{Certified diagnosis.} Part (c) needs no target. In the experiments its strangeness looks at the readings alone, so $C_S(z_S)$ is either the whole line or empty. In the first case the set $S$ is called \emph{consistent}. Every reading of the set is compared with the others. The strangeness is the largest misfit of $\log Q_D(x_j\mid x_{S\setminus\{j\}})$ over the sensors $j$ of $S$, where the misfit is computed as in the silent case above. A state that moves all sensors together, such as a flood, is not strange in this sense, because every reading still fits to the others. On the development windows, this strangeness named up to twice as many false readings as the misfit of all readings together, with a similar rate of errors. The family contains all sets of at least $P-2$ sensors. The result is a list of sensors that are false, with a known probability that the list contains an error. A sensor that is only slightly wrong is usually not on the list, because its reading still fits to those of the others.
+
 \paragraph{Computation.} The set $C_S(x_S)$ is contained in the interval from the $m$-th smallest lower end to the $m$-th largest upper end of the $n$ single intervals $\{y:s_S(x_S,y;D_{-i})\le t_i\}$, where $m$ is the integer part of $\alpha(n+1)$. This interval is reported, and for part (b) the smallest interval that contains all of them. Both can only contain more. With $\alpha=0.05$ at least $39$ calibration rows are needed for $m=2$. In the experiments, all calibration rows are complete, and the ends are computed from the $96$ heaviest components of every density. In a check, another order of the calibration rows changed the logarithm of a tail probability by at most $0.02$, which is an effect of rounding.
 
-\paragraph{What the guarantee does not say.} (i) It is an average over windows and instants. It does not hold for every single window. (ii) It needs true calibration rows and a new instant that is exchangeable with them. In the experiments with the third test this holds by design, because calibration rows and reports are drawn at random from the instants of one window. In operation, the reports come later, and the guarantee holds only as far as the conditions stay the same. (iii) The number $k$ is chosen in advance, and the intervals grow with it.
+\paragraph{What the guarantee does not say.} (i) It is an average over windows and instants. It does not hold for every single window. (ii) It needs true calibration rows and a new instant that is exchangeable with them. In the experiments with the third test this holds by design, because calibration rows and reports are drawn at random from the instants of one window. In operation, the reports come later, and the guarantee weakens as the conditions change. (iii) The intervals grow with the number $k$ of false readings that are allowed for.
 
-\paragraph{Relation to earlier work.} Sets around a prediction with a guaranteed coverage come from conformal prediction\cite{barber2021jackknife,gupta2022nested}. With missing inputs, the average coverage is kept whatever the cause of the failures, if the calibration rows fail in the same way as the reports\cite{zaffran2023missing}. A coverage for every single pattern has been reached under the assumption that the failures do not depend on the values\cite{zaffran2023missing}, and for any cause if a likelihood ratio between imputed and true rows is known\cite{fan2025mask}. In Theorem~\ref{thm:certificate}, the calibration rows are complete, the failures come later, and the coverage is an average over the patterns that occur. For false readings, the outlying cells can be detected first and then imputed\cite{peng2025cellwise}. That several sensors can vouch for each other although up to $k$ of them are faulty is a classical idea. For sensors that each deliver an interval for the same quantity, Marzullo\cite{marzullo1990tolerating} keeps all values that lie in at least $P-k$ of the intervals. For linear systems with a known model and bounded noise, Niazi et al.\cite{niazi2026secure} form the union over all sets of $P-k$ sensors of the states that fit to every sensor of the set, and sets that contradict each other drop out. For classification, votes of models on disjoint groups of inputs tolerate a limited number of arbitrary inputs\cite{hammoudeh2024provable}. New here are one threshold for all patterns, which removes every assumption on the cause of the failures, a probability for the union that needs neither a model of the system nor a bound on the noise, and a learned density that serves all sets at once and discards those that do not fit.
+\paragraph{Conditions that change.} The loss of coverage can be bounded. Let $\mathbf Z$ be the list of all $n+1$ rows, and let $\mathbf Z^{(i)}$ be the same list after row $i$ and the new row have changed places. Without any assumption on the rows, the probability in equation~\eqref{eq:s-simultaneous}, and with it all three parts of the theorem, is at least
+\begin{equation}
+1-2\alpha-\frac1{n+1}\sum_{i=1}^{n}d_{\mathrm{TV}}\bigl(\mathbf Z,\mathbf Z^{(i)}\bigr) ,
+\label{eq:s-drift}
+\end{equation}
+where $d_{\mathrm{TV}}$ is the total variation distance between the laws of the two lists. The argument is that for the ordinary jackknife+\cite{barber2023beyond}. Let $g_i(\mathbf Z)$ be the probability, over the random numbers of the strangeness, that row $i$ belongs to $\mathcal L$. The rule that defines $\mathcal L$ treats all rows alike. For every $i\le n$, the new row therefore belongs to $\mathcal L$ with probability $\mathbb{E}\,g_i(\mathbf Z^{(i)})\le\mathbb{E}\,g_i(\mathbf Z)+d_{\mathrm{TV}}(\mathbf Z,\mathbf Z^{(i)})$, because $g_i$ lies between zero and one. For $i=n+1$, nothing changes places. The mean of these $n+1$ inequalities is at most $\mathbb{E}\,\ell/(n+1)$ plus the last term of equation~\eqref{eq:s-drift}, and $\mathbb{E}\,\ell/(n+1)<2\alpha$ holds without exchangeability. If the rows are independent of each other, $d_{\mathrm{TV}}(\mathbf Z,\mathbf Z^{(i)})$ is at most twice the distance between the law of row $i$ and that of the new row. The guarantee thus fades with the distance between the old conditions and the new ones. It does not break at once.
+
+\paragraph{Relation to earlier work.} Sets around a prediction with a guaranteed coverage come from conformal prediction\cite{barber2021jackknife,gupta2022nested}. With missing inputs, the average coverage is kept whatever the cause of the failures, if the calibration rows fail in the same way as the reports\cite{zaffran2023missing}. A coverage for every single pattern has been reached under the assumption that the failures do not depend on the values\cite{zaffran2023missing}, and for any cause if a likelihood ratio between imputed and true rows is known\cite{fan2025mask}. In Theorem~\ref{thm:s-certificate}, the calibration rows are complete, the failures come later, and the coverage is an average over the patterns that occur. For false readings, the outlying cells can be detected first and then imputed\cite{peng2025cellwise}. That several sensors can vouch for each other although up to $k$ of them are faulty is a classical idea. For sensors that each deliver an interval for the same quantity, Marzullo\cite{marzullo1990tolerating} keeps all values that lie in at least $P-k$ of the intervals. For linear systems with a known model and bounded noise, Niazi et al.\cite{niazi2026secure} form the union over all sets of $P-k$ sensors of the states that fit to every sensor of the set, and sets that contradict each other drop out. For classification, votes of models on disjoint groups of inputs tolerate a limited number of arbitrary inputs\cite{hammoudeh2024provable}. With a model of the system, attacked sensors can also be found by comparing the estimates from sets of $P-k$ sensors with a threshold\cite{yang2020multiobserver}. Without a model, a confidence set for the data stream that changes first can be formed from a series of observations\cite{hore2026rootcause}. New here are one threshold for all patterns, which removes every assumption on the cause of the failures, a probability for the union and for the list of false sensors that needs neither a model of the system nor a bound on the noise, and a learned density that serves all sets at once and discards those that do not fit.
 
 \section{Target predictions alone}\label{sn:target}
 
@@ -942,7 +954,9 @@ CRPS on development windows relative to one matched transformer that was trained
 
 \paragraph{Protocol.} The protocol of the third test, with the systems, the eleven primary comparisons, the statistics, the scripts and the data of the days on which stations and inputs were chosen, was published in the code repository on 26 December 2026 at 04:59 UTC. The data of the test days were downloaded between 04:59 and 05:05 UTC, and the data, their checksums and those of the windows were published at 05:07 UTC, before the scoring began. Three remarks on the data were written down at the same time. The New York feed ends on 11 December and the Indian feed on 22 December. The Indian record has gaps. Four German water levels have the impossible value of $99{,}999$ cm. One of them is an input of one report in one window. It stays in the data, because the programs were not to be changed after the download, and the primary comparisons are repeated without this window.
 
-\paragraph{Added after the scoring of the third test.} (a) A second computation of the primary comparisons and of the certified shares by an independent program, which also leaves out one network at a time and flips the sign of whole groups or networks at random. This program was written before the results were known. (b) The laboratory with systems that are told exactly which readings count as false, and the count of readings that are distrusted early (Section~\ref{sn:third}). [third-added]
+\paragraph{Planned before the results of the third test were read.} Five further analyses were written into the protocol while the scoring was running (a, b) or after it had finished (c to e), in both cases before any of its results was read. They are descriptive and change none of the primary comparisons. (a) Every fourth window with the calibration first. (b) The settings of the silent case, halved and doubled. (c) Six further kinds of faults. The hypothesis was that with five faulty sensors the error of UPT is at least a fifth lower than that of the transformers trained on faults; on $96$ development windows, the ratio had been $0.79$. (d) Named sensors with a guarantee. (e) Remembered readings. The hypothesis was that with nine lost sensors and calibration rows between the reports, they lower the error of UPT and that of the matched transformers by at least a fifth, without a difference between the two; on $48$ development windows, the ratios had been $0.74$ and $0.75$. [third planned]
+
+\paragraph{Added after the scoring of the third test.} (a) A second computation of the primary comparisons and of the certified shares by an independent program, which also leaves out one network at a time and flips the sign of whole groups or networks at random. This program was written before the results were known. (b) The laboratory with systems that are told exactly which readings count as false, and the count of readings that are distrusted early (Section~\ref{sn:third}). [third added]
 
 % Section 11 of the Supplementary Note: detailed results of the second test.
 \section{Second test: detailed results}\label{sn:second}
@@ -1386,15 +1400,67 @@ The same instants of $550$ development windows as in Supplementary Table~\ref{ta
 
 \paragraph{Test of the scripts.} Before the data were downloaded, the final networks were scored on every sixtieth development window to test the scripts from end to end. The targets of these windows were training targets of the final networks in earlier months. Nothing was chosen from the outcome, and the values are not part of the results. They are stored with the code.
 
-\section{Third test: new networks, silent failures and certified intervals}\label{sn:third}
+\section{Third test: new networks, silent failures, certified intervals and remembered readings}\label{sn:third}
 
 This section reports the third test. Its protocol, its programs and the data of the days on which stations and inputs were chosen were published in the code repository on 26 December 2026, before any value of the test days had been downloaded. UPT is the final version of the second test with its first random seed, unchanged. The only networks that were trained for this test are two rivals that learn from artificial faults. Their training was finished before the download as well.
 
-\paragraph{Networks.} Supplementary Table~\ref{tab:s-third-nets} lists the twelve networks. They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was dropped because its service has no data after June 2026, and New York took its place. The days from 26 November to 2 December 2026 (for the wind farms, 27 October to 2 November) decided on the sensors. A network consists of the stations with readings on at least $80\%$ of the time grid, at most $240$ of them, drawn at random. From these, $24$ targets were drawn at random among the stations with at least ten different values. The inputs of a target are the eleven other sensors with the largest absolute correlation with it on these days. A sensor that repeats more than half of the target's readings is the same instrument under another name and was left out. River flow and fine particles are used as $\log(1+x)$, the other quantities in their physical units.
+\paragraph{Networks.} Supplementary Table~\ref{tab:s-third-nets} lists the twelve networks and Supplementary Table~\ref{tab:s-third-sources} their sources. They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was dropped because its service has no data after June 2026, and New York took its place. The days from 26 November to 2 December 2026 (for the wind farms, 27 October to 2 November) decided on the sensors. A network consists of the stations with readings on at least $80\%$ of the time grid, at most $240$ of them, drawn at random. From these, $24$ targets were drawn at random among the stations with at least ten different values. The inputs of a target are the eleven other sensors with the largest absolute correlation with it on these days. A sensor that repeats more than half of the target's readings is the same instrument under another name and was left out. River flow and fine particles are used as $\log(1+x)$, the other quantities in their physical units.
 
-[table-third-nets]
+\begin{table}[ht]
+\caption{\label{tab:s-third-nets}The twelve networks of the third test.}
+\centering\footnotesize
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{Announced} & \multicolumn{2}{c}{UPT / trained} & \multicolumn{2}{c}{UPT / told} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Network & Publisher & Stations & Windows & 0 & 9 & 1 & 3 & 1 & 3 \\
+\midrule
+River flow, Canada & Water Survey of Canada & 239 & 162 & 1.02 & 0.94 & 1.02 & 0.97 & 1.02 & 1.02 \\
+River level, England & Environment Agency & 240 & 167 & 1.00 & 0.94 & 1.00 & 0.89 & 1.03 & 1.02 \\
+Waterway level, Germany & WSV, PEGELONLINE & 240 & 158 & 1.01 & 1.00 & 0.99 & 0.96 & 1.02 & 1.02 \\
+Sea level, USA & NOAA, CO-OPS & 239 & 168 & 0.97 & 0.97 & 0.87 & 0.79 & 0.97 & 0.97 \\
+Output of wind farms, Great Britain & Elexon, BMRS & 222 & 166 & 0.99 & 0.99 & 1.00 & 0.95 & 1.04 & 1.06 \\
+Relative humidity, Austria & GeoSphere Austria & 240 & 168 & 1.00 & 1.00 & 0.99 & 0.98 & 1.02 & 1.03 \\
+Speed of road traffic, New York & NYC Open Data & 82 & 70 & 1.01 & 0.98 & 1.02 & 1.01 & 1.03 & 1.04 \\
+PM$_{2.5}$, India & CPCB, through OpenAQ & 172 & 72 & 0.99 & 1.00 & 0.97 & 0.95 & 0.99 & 1.00 \\
+Ozone, North America & AirNow & 235 & 69 & 1.00 & 0.98 & 0.97 & 0.95 & 1.01 & 1.02 \\
+Wind speed, Sweden & SMHI & 179 & 72 & 1.00 & 0.99 & 1.00 & 0.99 & 1.01 & 1.02 \\
+Dew point, US Midwest & Iowa Environmental Mesonet & 239 & 72 & 1.01 & 1.00 & 1.00 & 0.98 & 1.02 & 1.03 \\
+Wave height, USA & NOAA, NDBC & 155 & 66 & 1.01 & 0.98 & 0.99 & 0.95 & 1.01 & 1.03 \\
+\bottomrule
+\end{tabular}
 
-\paragraph{Windows.} The test days are 3 to 23 December 2026, and 3 to 23 November for the wind farms, whose metered output is published three to four weeks later. The first seven networks of the table have readings every $30$ minutes and windows of three days, the other five hourly readings and windows of seven days. A window has $48$ calibration rows and $48$ reports at random instants at which the target was measured, and the reports are put in the order of time. Readings that are missing in the record stay missing. Unlike in the first two tests, no further calibration readings are removed. A window is left out if the target was measured at fewer than $96$ instants or shows fewer than five different values in the calibration rows. Of $1{,}536$ planned windows, $[windows3]$ remain, in $[groups3]$ groups of network and period. Most of the others belong to New York, whose record ends on 11 December.
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+The last six columns give ratios of the CRPS on each network, for the number of lost or faulty sensors in the head of the column: UPT divided by two matched transformers with announced failures; UPT, not told, divided by two transformers that were trained on such faults; and UPT, not told, divided by two matched transformers that are told. Values below one favour UPT.
+\end{minipage}
+\end{table}
+
+\begin{table}[ht]
+\caption{\label{tab:s-third-sources}Sources of the third test and their terms of use.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{30mm}p{54mm}p{42mm}@{}}
+\toprule
+Network & Service & Terms of use \\
+\midrule
+\raggedright River flow, Canada & \raggedright \url{https://wateroffice.ec.gc.ca/} & \raggedright Data Servers End-use Licence of Environment and Climate Change Canada \tabularnewline
+\raggedright River level, England & \raggedright \url{https://environment.data.gov.uk/flood-monitoring/} & \raggedright Open Government Licence 3.0; uses Environment Agency flood and river level data from the real-time data API (Beta) \tabularnewline
+\raggedright Waterway level, Germany & \raggedright \url{https://www.pegelonline.wsv.de/} & \raggedright Data licence Germany, Zero, 2.0 \tabularnewline
+\raggedright Sea level, USA & \raggedright \url{https://tidesandcurrents.noaa.gov/} & \raggedright Public domain \tabularnewline
+\raggedright Output of wind farms, Great Britain & \raggedright \url{https://bmrs.elexon.co.uk/} & \raggedright Contains BMRS data \copyright{} Elexon Limited copyright and database right 2026 \tabularnewline
+\raggedright Relative humidity, Austria & \raggedright \url{https://data.hub.geosphere.at/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Speed of road traffic, New York & \raggedright \url{https://data.cityofnewyork.us/d/i4gi-tjb9} & \raggedright NYC Open Data terms of use \tabularnewline
+\raggedright PM$_{2.5}$, India & \raggedright \url{https://openaq.org/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Ozone, North America & \raggedright \url{https://www.airnow.gov/} & \raggedright Public; preliminary data that are not fully verified \tabularnewline
+\raggedright Wind speed, Sweden & \raggedright \url{https://opendata.smhi.se/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Dew point, US Midwest & \raggedright \url{https://mesonet.agron.iastate.edu/} & \raggedright Public domain \tabularnewline
+\raggedright Wave height, USA & \raggedright \url{https://www.ndbc.noaa.gov/} & \raggedright Public domain \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Windows.} The test days are 3 to 23 December 2026, and 3 to 23 November for the wind farms, whose metered output is published three to four weeks later. The first seven networks of the table have readings every $30$ minutes and windows of three days, the other five hourly readings and windows of seven days. A window has $48$ calibration rows and $48$ reports at random instants at which the target was measured, and the reports are put in the order of time. Readings that are missing in the record stay missing. Unlike in the first two tests, no further calibration readings are removed. A window is left out if the target was measured at fewer than $96$ instants or shows fewer than five different values in the calibration rows. Of $1{,}536$ planned windows, $1{,}410$ remain, in $60$ groups of network and period. Most of the others belong to New York, whose record ends on 11 December.
 
 \paragraph{Artificial faults.} In each window, zero, one, two or three sensors become faulty. Each of them works until an instant that is drawn uniformly from the window, and from then on it fails in one of five ways, drawn with equal probability\cite{ni2009faults,sharma2010faults}. All sizes are in calibration standard deviations of the sensor.
 \begin{enumerate}[(a)]
@@ -1416,27 +1482,174 @@ The calibration rows stay healthy. All systems see the same reports. For announc
 \end{enumerate}
 Three variants of UPT show what its parts contribute: it judges every report alone (\emph{without memory}), it is told which readings are false, or it takes all readings as true.
 
-\paragraph{Primary comparisons.} Supplementary Table~\ref{tab:s-third} gives the eleven primary comparisons. The intervals on its left side take the groups as units and describe further periods of these twelve networks. Those on its right side take the networks as units and describe further networks of this kind. [third-primary]
+\paragraph{Primary comparisons.} Supplementary Table~\ref{tab:s-third} gives the eleven primary comparisons. The intervals on its left side take the groups as units and describe further periods of these twelve networks. Those on its right side take the networks as units and describe further networks of this kind. With announced failures, the result of the second test repeats itself on the new networks. UPT is as accurate as the matched transformers when all sensors work. With nine lost sensors it is more accurate, by $2.4\%$ with the groups as units and by $2.0\%$ with the networks as units. With three and six lost sensors, the planned intervals contain one. With silent faults, UPT is more accurate than the transformers that were trained on faults of these kinds if two or three sensors are faulty, on 12 and 11 of the twelve networks. The gain is largest for the sea level, 21\% with three faulty sensors. With one faulty sensor, the interval contains one. The transformers that are told which readings are false are more accurate than UPT that is not told, by $1.1$ to $2.1\%$. The protocol had reserved the words \emph{as good as told} for an upper end of at most $1.02$. This limit is not met, although it had been met on the development windows. The upper ends exclude a disadvantage of more than $3.2\%$.
 
-[table-third]
+\begin{table}[ht]
+\caption{\label{tab:s-third}Primary comparisons of the third test.}
+\centering\footnotesize
+\begin{tabular}{@{}rlrrlr@{}}
+\toprule
+ & Groups as units & & & Networks as units & \\
+ & ratio of the CRPS [$99.55\%$ interval] & $P$ & better & ratio [$95\%$ interval] & better \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Announced failures: UPT / two matched transformers}} \\
+0 & 0.999 [0.992, 1.006] & $0.695$ & 32 & 1.000 [0.991, 1.009] & 4 \\
+3 & 0.993 [0.983, 1.004] & $0.063$ & 32 & 0.996 [0.984, 1.009] & 6 \\
+6 & 0.989 [0.976, 1.002] & $0.013$ & 36 & 0.992 [0.976, 1.009] & 8 \\
+9 & 0.976 [0.964, 0.989] & $1.2\times10^{-6}$ & 46 & 0.980 [0.966, 0.994] & 10 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Silent faults: UPT, not told / two transformers trained on such faults}} \\
+1 & 0.982 [0.964, 1.001] & $0.006$ & 37 & 0.985 [0.960, 1.011] & 6 \\
+2 & 0.958 [0.933, 0.982] & $5.8\times10^{-6}$ & 49 & 0.963 [0.932, 0.996] & 12 \\
+3 & 0.934 [0.904, 0.966] & $9.2\times10^{-8}$ & 53 & 0.944 [0.906, 0.983] & 11 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Silent faults: UPT, not told / two matched transformers that are told}} \\
+0 & 1.011 [1.001, 1.021] & $0.002$ & 18 & 1.011 [0.998, 1.023] & 3 \\
+1 & 1.014 [1.003, 1.024] & $2.0\times10^{-4}$ & 16 & 1.013 [1.001, 1.025] & 2 \\
+2 & 1.019 [1.008, 1.030] & $3.9\times10^{-6}$ & 11 & 1.019 [1.007, 1.032] & 1 \\
+3 & 1.021 [1.009, 1.032] & $1.4\times10^{-6}$ & 11 & 1.022 [1.008, 1.035] & 1 \\
+\bottomrule
+\end{tabular}
 
-\paragraph{All systems.} Supplementary Tables~\ref{tab:s-third-silent} and~\ref{tab:s-third-announced} list the scores of all systems. [third-all]
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+The first column is the number of lost or faulty sensors. Ratios below one favour UPT. \emph{Better} is the number of the 60 groups, or of the 12 networks, in which UPT has the lower CRPS. The eleven intervals on the left have a joint level of $95\%$.
+\end{minipage}
+\end{table}
 
-[table-third-silent]
+\paragraph{All systems.} Supplementary Tables~\ref{tab:s-third-silent} and~\ref{tab:s-third-announced} list the scores of all systems. A system that is not told loses a little even without a fault, because true readings are sometimes distrusted: UPT $1.1\%$, the transformers trained on faults $0.6\%$ and those with a detector $3.4\%$. With three faulty sensors, the CRPS of the transformers that take all readings as true is $48.8\%$ higher than without a fault. It is $12.4\%$ higher for those that were trained on faults, $12.4\%$ for those with a detector and $5.0\%$ for UPT. A part of $2.9\%$ remains even if everything is told, because the true readings are lost. The advantage of UPT comes from its weights of the sets and not from its answers. With the weights of UPT, the two matched transformers are as accurate as UPT itself. With weights from the closed-form Gaussian model, they are 2.2 to 4.1\% less accurate. A joint density of good quality is thus what silent failures require. The memory from report to report lowers the CRPS of UPT by 0.6\% with two and by 1.1\% with three faulty sensors, and it changes nothing with one. The central $90\%$ intervals of UPT contain 92 to 93\% of the targets under all conditions.
 
-[table-third-announced]
+With announced failures, the parts of UPT behave as in the second test. The writer alone is 4.5\% less accurate than two matched transformers when all sensors work, and as accurate as UPT with nine lost sensors. The single Gaussian model of the window has a CRPS that is 63.6\% higher when all sensors work.
 
-\paragraph{Kinds of faults.} Supplementary Table~\ref{tab:s-third-kinds} separates the five kinds. [third-kinds]
+\begin{table}[ht]
+\caption{\label{tab:s-third-silent}Silent faults, all systems.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Faulty sensors & 0 & 1 & 2 & 3 & \multicolumn{2}{c}{Coverage (\%)} \\
+ & & & & & 0 & 3 \\
+\midrule
+UPT, not told & 1.011$\,\pm\,$0.007 & 1.021$\,\pm\,$0.007 & 1.035$\,\pm\,$0.008 & 1.050$\,\pm\,$0.011 & 92 & 92 \\
+UPT, without memory & 1.007$\,\pm\,$0.006 & 1.021$\,\pm\,$0.006 & 1.041$\,\pm\,$0.008 & 1.061$\,\pm\,$0.011 & 92 & 92 \\
+UPT, told & 0.999$\,\pm\,$0.005 & 1.008$\,\pm\,$0.005 & 1.014$\,\pm\,$0.006 & 1.026$\,\pm\,$0.007 & 92 & 92 \\
+UPT, trusting & 0.999$\,\pm\,$0.005 & 1.083$\,\pm\,$0.020 & 1.180$\,\pm\,$0.039 & 1.270$\,\pm\,$0.052 & 92 & 94 \\
+Matched, told & 1 & 1.008$\,\pm\,$0.003 & 1.016$\,\pm\,$0.003 & 1.029$\,\pm\,$0.006 & 91 & 91 \\
+Matched, trained on faults & 1.006$\,\pm\,$0.005 & 1.040$\,\pm\,$0.010 & 1.081$\,\pm\,$0.016 & 1.124$\,\pm\,$0.024 & 91 & 92 \\
+Matched, with a detector & 1.034$\,\pm\,$0.008 & 1.056$\,\pm\,$0.011 & 1.089$\,\pm\,$0.014 & 1.124$\,\pm\,$0.019 & 90 & 90 \\
+Matched, trusting & 1 & 1.153$\,\pm\,$0.038 & 1.336$\,\pm\,$0.077 & 1.488$\,\pm\,$0.100 & 91 & 93 \\
+Matched, weights of UPT & 1.009$\,\pm\,$0.005 & 1.020$\,\pm\,$0.006 & 1.036$\,\pm\,$0.007 & 1.052$\,\pm\,$0.010 & 91 & 91 \\
+Matched, Gaussian weights & 1.034$\,\pm\,$0.009 & 1.050$\,\pm\,$0.010 & 1.072$\,\pm\,$0.011 & 1.095$\,\pm\,$0.017 & 90 & 91 \\
+\bottomrule
+\end{tabular}
 
-[table-third-kinds]
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+CRPS relative to two matched transformers that are told, without a fault. The number after $\pm$ is half the width of the $95\%$ interval over the groups. Coverage is the share of the targets inside the central $90\%$ interval.
+\end{minipage}
+\end{table}
 
-\paragraph{Which readings are recognized.} UPT gives every reading a probability of being false, the total weight of the sets that contain its sensor. Supplementary Table~\ref{tab:s-third-diagnosis} counts a false reading as recognized if this probability exceeds one half. [third-diagnosis]
+\begin{table}[ht]
+\caption{\label{tab:s-third-announced}Announced failures, all systems.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Lost sensors & 0 & 3 & 6 & 9 & \multicolumn{2}{c}{Coverage (\%)} \\
+ & & & & & 0 & 9 \\
+\midrule
+UPT & 0.999$\,\pm\,$0.005 & 1.071$\,\pm\,$0.009 & 1.215$\,\pm\,$0.023 & 1.739$\,\pm\,$0.086 & 92 & 93 \\
+Writer alone & 1.045$\,\pm\,$0.011 & 1.103$\,\pm\,$0.011 & 1.230$\,\pm\,$0.022 & 1.740$\,\pm\,$0.085 & 91 & 93 \\
+Two matched & 1 & 1.078$\,\pm\,$0.010 & 1.228$\,\pm\,$0.027 & 1.781$\,\pm\,$0.095 & 91 & 90 \\
+One matched & 1.009$\,\pm\,$0.003 & 1.088$\,\pm\,$0.010 & 1.238$\,\pm\,$0.027 & 1.791$\,\pm\,$0.096 & 91 & 90 \\
+Gaussian model & 1.636$\,\pm\,$0.108 & 1.696$\,\pm\,$0.108 & 1.835$\,\pm\,$0.125 & 2.284$\,\pm\,$0.192 & 77 & 88 \\
+\bottomrule
+\end{tabular}
 
-[table-third-diagnosis]
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+CRPS relative to two matched transformers with all sensors. The number after $\pm$ is half the width of the $95\%$ interval over the groups.
+\end{minipage}
+\end{table}
 
-\paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has [cert-mean] on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. [third-certificate]
+\paragraph{Kinds of faults.} Supplementary Table~\ref{tab:s-third-kinds} separates the five kinds. In the reports with a false reading, the CRPS of UPT is only $0.4$ to $2.1\%$ higher than that of UPT that is told. The transformers that were trained on exactly these kinds lose 5 to 9\%, and those with a detector 5 to 9\%. Spikes do most harm if all readings are taken as true, 87\%, but they are easy to recognize. Noise is the most difficult kind for UPT.
+
+\begin{table}[ht]
+\caption{\label{tab:s-third-kinds}Kinds of faults.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & UPT, & Matched, & Matched, & Matched, \\
+Fault & Windows & not told & trained & detector & trusting \\
+\midrule
+Repeats its last reading & 281 & 1.010$\,\pm\,$0.020 & 1.046$\,\pm\,$0.034 & 1.076$\,\pm\,$0.036 & 1.136$\,\pm\,$0.049 \\
+Constant shift & 290 & 1.007$\,\pm\,$0.011 & 1.094$\,\pm\,$0.039 & 1.082$\,\pm\,$0.036 & 1.331$\,\pm\,$0.125 \\
+Growing shift & 258 & 1.004$\,\pm\,$0.013 & 1.050$\,\pm\,$0.029 & 1.086$\,\pm\,$0.043 & 1.275$\,\pm\,$0.118 \\
+Noise & 305 & 1.021$\,\pm\,$0.016 & 1.054$\,\pm\,$0.038 & 1.077$\,\pm\,$0.042 & 1.182$\,\pm\,$0.085 \\
+Spikes & 262 & 1.016$\,\pm\,$0.024 & 1.093$\,\pm\,$0.045 & 1.054$\,\pm\,$0.049 & 1.866$\,\pm\,$0.298 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+One faulty sensor, only reports with a false reading. CRPS relative to UPT that is told which readings are false; the number after $\pm$ is half the width of the $95\%$ interval over the groups.
+\end{minipage}
+\end{table}
+
+\paragraph{Which readings are recognized.} UPT gives every reading a probability of being false, the total weight of the sets that contain its sensor. Supplementary Table~\ref{tab:s-third-diagnosis} counts a false reading as recognized if this probability exceeds one half. UPT recognizes 73 to 75\% of the false readings, UPT without memory 60 to 62\%, and the detector 61 to 62\%. Most of the false readings that UPT does not recognize are only slightly wrong. The rate of false alarms is $0.5\%$ for UPT and $1.6\%$ for the detector.
+
+\begin{table}[ht]
+\caption{\label{tab:s-third-diagnosis}False readings that are recognized.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Faulty sensors} & \multicolumn{5}{c}{Size of the error} & False \\
+ & 1 & 2 & 3 & below 0.5 & 0.5 to 1 & 1 to 2 & 2 to 4 & above 4 & alarms \\
+\midrule
+UPT & 73 & 74 & 75 & 29 & 60 & 83 & 94 & 98 & 0.5 \\
+UPT, without memory & 62 & 60 & 60 & 11 & 39 & 65 & 83 & 99 & 0.4 \\
+Classical detector & 62 & 61 & 61 & 10 & 37 & 65 & 87 & 100 & 1.6 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Share of the false readings that are called false, in percent, for UPT with a probability above one half. The size of the error is the difference from the true reading in calibration standard deviations, for one faulty sensor. False alarms are true readings that are called false in windows without a fault, in percent.
+\end{minipage}
+\end{table}
+
+\paragraph{Faults of kinds that no network has seen.} The transformers that were trained on faults have learned the five kinds above, and the test shows them the same kinds again. Faults in practice are often of another kind. In every second window, one, three or five of the eleven sensors therefore fail in one of six further ways, drawn with equal probability. Sizes are again in calibration standard deviations.
+\begin{enumerate}[(a)]
+\item The readings arrive three to twelve reports late.
+\item The faulty sensors report under each other's names. If the number of faulty sensors is one, two sensors are exchanged.
+\item The gain is wrong. The difference from the calibration mean is multiplied by $0$, $0.3$, $2$ or $3$.
+\item A shift grows faster and faster. At the $n$-th faulty report it is $0.3\,(\mathrm{e}^{n/r}-1)$, with $r$ between $4$ and $12$ and the same sign for all faulty sensors.
+\item All faulty sensors are shifted by the same amount between one and three, from the same report on.
+\item A constant error code arrives that lies two to eight from the calibration mean.
+\end{enumerate}
+In all other respects, the test is that of the silent faults above, with the same systems and settings. [third unseen]
+
+[table-newkinds]
+
+[table-newkinds-each]
+
+\paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has [cert-mean] on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. [third certificate]
 
 [table-certificate]
+
+\paragraph{Named sensors.} Part (c) of Theorem~\ref{thm:s-certificate} was tested on every second window with at least $39$ complete calibration rows. All complete reports were judged, with the five kinds of faults above in zero to three sensors. The family contains all sets of at least $11-K$ sensors, with $K=1$ or $K=2$. By the paragraph on all numbers $k$ at once in Section~\ref{sn:silent}, the theorem then covers three statements at once: which sensors are false, that more than $K$ readings are false (an alarm), and that at least a certain number of them are. A report counts as an error if any of them is wrong. [third named]
+
+[table-diagnosis]
+
+\paragraph{Remembered readings.} UPT and its rivals answer every report by itself. The series of a sensor contains more, because what it showed an hour ago says something about its value now. With calibration rows on both sides of a report, this holds for the target, too. The networks accept any number of columns, so every sensor and the target were given one further column, the value that its own readings at other instants predict (Methods). The prediction for a report at the time $u$ uses all calibration values of the series and all readings of earlier reports that have arrived. A calibration row needs a column of the same quality. Let $a_m$ and $b_m$ be the distances in time from the $m$-th report of a block of eight to the last known value before it and to the first one after it. The calibration row $i$ takes the distances with $m=i\bmod8$, and it is predicted from the calibration values that are at least $a_m$ older or at least $b_m$ younger than itself. If a report has known values on one side only, the row uses the side on which it has more of them. The writer writes one density per block of eight reports, over $11+11+1$ columns and the target. Theorem~\ref{thm:s-one} holds for any number of columns, so for this density one number bounds the excess loss under every pattern of present and remembered readings. The answers with and without the further columns are averaged. The logarithm is concave, so the logarithmic loss of the average is at most the average of the two losses. The matched transformers were given the same columns in the same way. The prediction of the target from its own calibration values alone, without any sensor, serves as a simple rival. All choices were made on development windows, and no network was trained for this use.
+
+The test used every fourth window, once as in the third test, with calibration rows between the reports, and once with the same instants in the order of time, such that all reports follow the calibration. [third memory]
+
+[table-memory]
+
+\paragraph{The calibration first.} In the tests above, calibration rows and reports are random instants of one window. In operation, the calibration comes first. The $96$ instants of every fourth window were therefore put in the order of time. The first $48$ became the calibration rows and the last $48$ the reports, and systems, faults and scores stayed the same. [third later]
+
+[table-later3]
 
 \paragraph{The laboratory.} The Intel Berkeley Research Lab published the readings of $54$ sensors from February to April 2004\cite{bodik2004lab}. For every sensor and half hour, the last reading and the voltage of its battery were kept. The voltage is an independent witness of the failures. From 5 to 9 March, $51$ sensors were read in at least $60\%$ of the half hours and never sent with less than $2.4$ volts. Each of them served as a target once. Its inputs are the eleven other sensors with the largest absolute correlation on these days. The $48$ calibration rows were drawn at random from the half hours of these days in which the target and all inputs were read. All systems were calibrated once and then ran through all half hours of 10 to 21 March in the order of time. A report is scored if the target was read and sent with at least $2.4$ volts. A reading is called false if its voltage was lower and it differs by more than five degrees from the median of the healthy sensors. The systems that are told drop every reading that was not sent with at least $2.4$ volts. An earlier method of this project was developed on these data with the faulty readings removed. The networks of UPT never saw them.
 
@@ -1477,7 +1690,11 @@ Means over the targets that have such reports. The systems that are told drop ev
 \end{minipage}
 \end{table}
 
-[third-remarks]
+\paragraph{Settings.} The five numbers of the silent case were chosen on development windows (Methods). To see how much they matter, each of them was halved and doubled on [set-windows] development windows with zero, one and three faulty sensors. [third settings]
+
+\paragraph{Computing time.} Everything in this section can run on one core of an ordinary processor. [third time]
+
+\paragraph{Checks.} [third remarks]
 
 % Section 12 of the Supplementary Note: detailed results of the first test.
 \section{First test: detailed results}\label{sn:results}

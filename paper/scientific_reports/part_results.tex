@@ -1,8 +1,8 @@
-\subsection{Two tests on later data}\label{sec:second}
+\subsection{The same networks on later days}\label{sec:second}
 
-Seven public sensor networks served as the first test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all of them. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
+The networks were trained on seven public sensor networks. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-A first version, UPT-G, had Gaussian worlds only and no reader. It was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer (Supplementary Note, Section~@@sec_results@@). The cause was the density of the readings: on two river networks, @@rep_read_lo@@ and @@rep_read_hi@@\% of all readings repeat a value that the gauge has already shown in the window, and Gaussian worlds cannot give an exact repetition a probability of its own. The mosaic states and the reader were added for this reason.
+A first version, UPT-G, had Gaussian worlds only and no reader. It was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer (Supplementary Note, Section~@@sec_results@@), because Gaussian worlds cannot give the exact repetition of an earlier value a probability of its own. The mosaic states and the reader were added for this reason.
 
 @@res_second@@
 
@@ -21,7 +21,7 @@ A first version, UPT-G, had Gaussian worlds only and no reader. It was as accura
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_third.pdf}
-\caption{\textbf{Third test: twelve sensor networks that had no part in the training.} (a) Silent faults. CRPS relative to two matched transformers that are told which readings are false (line at one), by the number of faulty sensors. No other system is told. Bands are $95\%$ intervals over the $@@groups3@@$ groups; the axis is broken. (b) CRPS of UPT divided by that of two transformers that were trained on faults of the same kinds, on every network, for one and three faulty sensors. (c) CRPS of UPT divided by that of two matched transformers for announced failures. Lines in (b) and (c) are $95\%$ intervals over the groups of the network, and diamonds are means over all groups.}\label{fig:third}
+\caption{\textbf{Third test: twelve sensor networks that had no part in the training.} (a) Silent faults of the five kinds on which one rival was trained. CRPS relative to two matched transformers that are told which readings are false (line at one), by the number of faulty sensors. No other system is told. (b) The same for six kinds of faults that no network has seen in training; the scale is different. (c) CRPS of UPT, not told, divided by that of the two transformers trained on faults, on every network, for the faults in (a). (d) The same for the faults in (b). (e) CRPS of UPT divided by that of two matched transformers for announced failures. Bands and lines are $95\%$ intervals over the groups of network and period ($@@groups3@@$ in total; (b) and (d) use every second window). Diamonds are means over all groups.}\label{fig:third}
 \end{figure}
 
 \subsection{Intervals under the worst failure}\label{sec:worst}
@@ -41,8 +41,12 @@ A first version, UPT-G, had Gaussian worlds only and no reader. It was as accura
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_lab.pdf}
-\caption{\textbf{Real failures that nobody reported.} Temperature sensors in the Intel Berkeley Research Lab. (a) The eleven inputs of one virtual sensor while batteries run down. (b) Its measured temperature, the median prediction of UPT with its $90\%$ interval, and the median prediction of two matched transformers that take all readings as true. Of all targets, the one with the median ratio of the two errors is shown. (c) CRPS by the number of false inputs in a report, averaged over the targets. Only the transformers told by the voltage know the state of the batteries. Gaps are gaps in the record.}\label{fig:lab}
+\caption{\textbf{Real failures that nobody reported.} Temperature sensors in the Intel Berkeley Research Lab. (a) The eleven inputs of one virtual sensor while batteries run down. (b) The probability of being false that UPT gives to each of these inputs, in the order in which they become false. Triangles mark the first report with a low battery, which UPT never sees. (c) The measured temperature, the median prediction of UPT with its $90\%$ interval, and the median prediction of two matched transformers that take all readings as true. Of all targets, the one with the median ratio of the two errors is shown. (d) CRPS by the number of false inputs in a report, averaged over the targets. Only the transformers told by the voltage know the state of the batteries. Gaps are gaps in the record or, in (c), reports in which the battery of the target itself is low.}\label{fig:lab}
 \end{figure}
+
+\subsection{Sensors that are remembered}\label{sec:memory}
+
+@@res_memory@@
 
 \subsection{What each part contributes}\label{sec:parts}
 

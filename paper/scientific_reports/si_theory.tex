@@ -96,7 +96,7 @@ One sensor alone gives the precision
 \end{equation}
 Two votes that are correct on their own can only add up to $\Lambda_1+\Lambda_2-1=1+2/(d^2+\sigma^2)$. For $d=1$ this is $2.8$ instead of $23.2$. A network that is exactly right when one sensor works must therefore be far too uncertain when both work, and a network that is right with both must be overconfident with one.
 
-\paragraph{The repair.} The floor disappears when the votes are about the pair $(y,u)$ instead of $y$ alone. Given $(y,u)$ the two readings are independent, so the exact posterior of $(y,u)$ is a product of one Gaussian vote per sensor, and the prediction of $y$ is its first marginal. This is the shared-factor structure that the network of the main text writes into every world.
+\paragraph{The repair.} The floor disappears when the votes are about the pair $(y,u)$ instead of $y$ alone. Given $(y,u)$ the two readings are independent, so the exact posterior of $(y,u)$ is a product of one Gaussian vote per sensor, and the prediction of $y$ is its first marginal. This is the shared-factor structure that the network of the main text writes into every world. A limit of a different kind is known for multimodal variational autoencoders. When they are trained on random subsets of their inputs, the likelihood that they can reach is bounded from above\cite{daunhawer2022limitations}.
 
 \section{Theorem 2: one number bounds every failure}\label{sn:one}
 

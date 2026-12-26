@@ -210,4 +210,6 @@ from second_test import values
 V.update(values(R, dict(f=f, pv=pv, big=big, table=table, NET=NET, span=span)))
 from third_test import values3
 V.update(values3(R, dict(f=f, pv=pv, big=big, table=table, span=span), R.parents[2] / 'data_snapshots' / 'third'))
+from third_more import more3
+M = more3(R, dict(f=f, pv=pv, big=big, table=table, span=span)); assert not set(M) & set(V), sorted(set(M) & set(V)); V.update(M)
 (HERE / 'values.json').write_text(json.dumps(V, indent=1, ensure_ascii=False), encoding='utf-8'); print(len(V), 'values;', {k: v for k, v in V.items() if k.startswith('pat')})

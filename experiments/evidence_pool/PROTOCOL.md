@@ -692,7 +692,7 @@ Both analyses are descriptive (95% intervals). They change none of the primary c
    and reports are not exchangeable. On the development windows of the first networks, UPT had no clear lead under this condition (`results/later.json`), and the 90% intervals of all systems were too short.
 2. *The chosen numbers of the silent mode* (`settings.py`), on development windows only: each number is halved and doubled, and 4, 8 or 32 instead of 16 sets are answered.
 
-## Planned after the scoring of the twelve networks had finished, 26 December 2026, 14:20 (IST), before any of its results was read
+## Planned after the scoring of the twelve networks had finished, 26 December 2026, 14:16 (IST), before any of its results was read
 
 *Order of events.* The scoring ran from 10:37 to 13:39 (IST). It was stopped once, at 12:19, when five networks were complete, because of a time limit of the machine, and started again
 for the other seven with the same program and the same seeds. The scores lie in files. Until this section was pushed, nobody had read more of them than the number of windows; the
@@ -719,3 +719,46 @@ The three analyses are descriptive (95% intervals). They change none of the prim
    orders of time (calibration rows between the reports, and before them). On 48 development windows, the CRPS relative to the matched transformers without memory was, for 0, 3, 6 and 9 lost sensors,
    .99, .95, .90 and .74 for UPT with memory and .97, .95, .90 and .75 for the matched transformers with memory; with the calibration first 1.03, 1.01, .98 and .90, and 1.02, 1.00, .98 and .91.
    Hypothesis: with nine lost sensors and calibration rows between the reports, the memory lowers the error of both by at least a fifth. No difference between the two is expected.
+
+## After the scoring of the twelve networks (parts A to C), 26 December 2026, 14:31 (IST)
+
+The analysis program was started for the first time at 14:16, after the section above had been pushed. (Its heading first said 14:20; the commit is of 14:16.) All results are those of the one run described there: 1,410
+windows in 60 groups of network and period. CRPS ratios with the planned 99.55% intervals, P values of the two-sided t test over the groups, and the groups in which UPT is better; the last two columns have the twelve
+networks as units (95% intervals).
+
+| comparison | sensors lost or faulty | ratio | P | groups better | networks as units | networks better |
+|---|---|---|---|---|---|---|
+| A: UPT / two matched transformers, both told | 0 | 0.999 [0.992, 1.006] | 0.7 | 32 of 60 | 1.000 [0.991, 1.009] | 4 of 12 |
+| A: UPT / two matched transformers, both told | 3 | 0.993 [0.983, 1.004] | 0.063 | 32 of 60 | 0.996 [0.984, 1.009] | 6 of 12 |
+| A: UPT / two matched transformers, both told | 6 | 0.989 [0.976, 1.002] | 0.013 | 36 of 60 | 0.992 [0.976, 1.009] | 8 of 12 |
+| A: UPT / two matched transformers, both told | 9 | 0.976 [0.964, 0.989] | 1.2e-6 | 46 of 60 | 0.980 [0.966, 0.994] | 10 of 12 |
+| B: UPT, not told / two transformers trained on faults | 1 | 0.982 [0.964, 1.001] | 0.0061 | 37 of 60 | 0.985 [0.960, 1.011] | 6 of 12 |
+| B: UPT, not told / two transformers trained on faults | 2 | 0.958 [0.933, 0.982] | 5.8e-6 | 49 of 60 | 0.963 [0.932, 0.996] | 12 of 12 |
+| B: UPT, not told / two transformers trained on faults | 3 | 0.934 [0.904, 0.966] | 9.2e-8 | 53 of 60 | 0.944 [0.906, 0.983] | 11 of 12 |
+| C: UPT, not told / two matched transformers, told | 0 | 1.011 [1.001, 1.021] | 0.0022 | 18 of 60 | 1.011 [0.998, 1.023] | 3 of 12 |
+| C: UPT, not told / two matched transformers, told | 1 | 1.014 [1.003, 1.024] | 2.0e-4 | 16 of 60 | 1.013 [1.001, 1.025] | 2 of 12 |
+| C: UPT, not told / two matched transformers, told | 2 | 1.019 [1.008, 1.030] | 3.9e-6 | 11 of 60 | 1.019 [1.007, 1.032] | 1 of 12 |
+| C: UPT, not told / two matched transformers, told | 3 | 1.021 [1.009, 1.032] | 1.4e-6 | 11 of 60 | 1.022 [1.008, 1.035] | 1 of 12 |
+
+By the rules above:
+
+* A. UPT is more accurate than the matched transformers with nine lost sensors, also with the networks as units. With 0, 3 and 6 lost sensors the intervals contain one.
+* B. UPT, which has never seen a fault, is more accurate than the transformers trained on these faults with two and three faulty sensors, also with the networks as units. With one faulty sensor the interval contains one.
+* C. Transformers that are told which readings are false are more accurate than UPT that is not told, by 1.1 to 2.1%. **The limit of 1.02 for the words "as good as told" is not met** (upper ends 1.021, 1.024, 1.030, 1.032). On the 96 development windows the ratios had been 0.991 to 0.998, with upper ends of 1.019, 1.016, 1.019 and 1.024.
+
+CRPS relative to two matched transformers that are told and have no fault (left) and that have no failure (right):
+
+| system | 0 | 1 | 2 | 3 faulty | | announced, system | 0 | 3 | 6 | 9 lost |
+|---|---|---|---|---|---|---|---|---|---|---|
+| UPT, not told | 1.011 | 1.021 | 1.035 | 1.050 | | UPT | 0.999 | 1.071 | 1.215 | 1.739 |
+| UPT, not told, every report judged alone | 1.007 | 1.021 | 1.041 | 1.061 | | writer alone | 1.045 | 1.103 | 1.230 | 1.740 |
+| UPT, told | 0.999 | 1.008 | 1.014 | 1.026 | | two matched transformers | 1.000 | 1.078 | 1.228 | 1.781 |
+| matched, told | 1.000 | 1.008 | 1.016 | 1.029 | | one matched transformer | 1.009 | 1.088 | 1.238 | 1.791 |
+| matched, trained on faults | 1.006 | 1.040 | 1.081 | 1.124 | | one Gaussian model of the window | 1.636 | 1.696 | 1.835 | 2.284 |
+| matched, classical detector | 1.034 | 1.056 | 1.089 | 1.124 | | | | | | |
+| matched, take all readings as true | 1.000 | 1.153 | 1.336 | 1.488 | | | | | | |
+
+UPT recognizes 73 to 75% of the false readings and distrusts 0.5% of the true ones; the classical detector 61 to 62% and 1.7%.
+
+*Checks* (`check_third.py`, written before the results). A second computation without the functions of `analyze_third.py` gives the same eleven results with the groups and with the networks as units. Without the window with the impossible German water level no ratio changes by more than 0.0001.
+With one network left out at a time, the ratios stay within A9 0.973 to 0.982, B2 0.953 to 0.977, B3 0.929 to 0.956, C3 1.016 to 1.028. Permutation tests that flip the signs of whole networks: P = 0.0024 (A, nine lost), 0.0005 and 0.0010 (B, two and three faulty).

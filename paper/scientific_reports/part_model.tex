@@ -2,10 +2,10 @@
 
 UPT consists of two transformers (Fig.~\ref{fig:network}). The first one, the \emph{writer}, reads the calibration table of a window once, here $48$ rows. Its output is not a prediction but a description of the window: a pool of simple densities, called worlds, each with a weight. There are four kinds.
 \begin{enumerate}[(a)]
-\item Two \textbf{global worlds}: one Gaussian system in which a few hidden factors move all sensors.
-\item Forty-eight \textbf{local worlds}: the system is close to the state seen in one calibration row, and it can move from there towards other rows.
-\item Forty-eight \textbf{value worlds}: the target takes the same value as in one calibration row, while everything else is free.
-\item Forty-eight \textbf{mosaic states}: every sensor repeats a value that it has shown before, but each sensor chooses the row of this value on its own. They are made for instruments that report rounded or slowly changing values.
+\item Two \textbf{global worlds}: a Gaussian system in which a few hidden factors move all sensors.
+\item Forty-eight \textbf{local worlds}: the system is close to the state of one calibration row and can move from there towards other rows.
+\item Forty-eight \textbf{value worlds}: the target repeats its value of one calibration row, while everything else is free.
+\item Forty-eight \textbf{mosaic states}: every sensor repeats an earlier value and chooses the row of this value on its own, as instruments with rounded or slowly changing readings do.
 \end{enumerate}
 
 A query is answered by conditioning this density on the sensors that work. Each of them casts one vote in every world. The votes are about the hidden state of the world, not about the target, so the floor of Theorem~\ref{thm:floor} does not apply. The weight of a world after the readings are known follows from Bayes' rule,
