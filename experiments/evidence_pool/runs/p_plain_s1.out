@@ -1,0 +1,12 @@
+{"out": "runs/p_plain_s1", "model": "plain", "split": "full", "steps": 1000, "batch": 64, "queries": 24, "lr": 0.0005, "lam": 0.1, "crps": 1.0, "drop": "any", "seed": 1, "threads": 1, "micro": 8, "per_net": 600, "reuse": 3, "val_every": 100, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cpu", "val_n": 40, "cell": 1, "dev": false, "later": true, "silent": false, "failing": false, "start": "runs/f_plain_s1", "teacher": "", "distill": 0.5, "draws": 8} parameters 881133
+100 nll 0.8012 x 0.0000 3680s
+200 nll 0.7270 x 0.0000 7686s
+300 nll 0.9110 x 0.0000 10178s
+400 nll 0.7813 x 0.0000 12378s
+500 nll 0.6769 x 0.0000 13102s
+600 nll 0.6448 x 0.0000 13566s
+700 nll 0.6662 x 0.0000 14065s
+800 nll 0.6351 x 0.0000 14536s
+900 nll 0.6564 x 0.0000 15047s
+1000 nll 0.7303 x 0.0000 15675s
+done 15675 s
