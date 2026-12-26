@@ -7,7 +7,7 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]; draft = '--draft' in sys.argv
 MAIN = ['front', 'part_intro', 'part_theory', 'part_model', 'part_results', 'part_discussion', 'part_methods', 'part_methods_end', 'back']
-SUPP = ['si_front', 'si_theory', 'si_method', 'si_data', 'si_second', 'si_results', 'si_earlier', 'si_back']
+SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_results', 'si_earlier', 'si_back']
 V = {}
 for f in ('values.json', 'text.json'):
     p = R / 'tools' / f
@@ -34,6 +34,7 @@ def prose(s):
 words = lambda s: len(re.findall(r"[A-Za-z0-9][A-Za-z0-9,.'\-]*", prose(s)))
 tabs = re.findall(r'\\label\{(tab:[^}]+)\}', fill('\n'.join(read(p) for p in SUPP)))                 # Supplementary Tables in the order of their numbers
 V['num_pairs'] = str(tabs.index('tab:s-pairs') + 1)
+V |= {'sec_' + l: str(i) for i, l in enumerate(re.findall(r'\\section\{[^\n]*\}\\label\{sn:([^}]+)\}', '\n'.join(read(p) for p in SUPP)), 1)}     # numbers of the sections of the Supplementary Note, for the main text
 bib = set(re.findall(r'@\w+\{([^,]+),', (R / 'references.bib').read_text(encoding='utf-8')))
 bad = []
 for out, parts in (('main', MAIN), ('supplementary', SUPP)):

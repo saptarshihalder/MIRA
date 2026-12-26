@@ -1,20 +1,19 @@
 \subsection{A writer and a reader}\label{sec:model}
 
-UPT consists of two transformers (Fig.~\ref{fig:network}). The first one, the \emph{writer}, reads the calibration table of a window once. Its output is not a prediction but a description of the window: a pool of simple densities, called worlds, each with a weight. There are four kinds of worlds, and each kind stands for a simple idea about the next reading.
+UPT consists of two transformers (Fig.~\ref{fig:network}). The first one, the \emph{writer}, reads the calibration table of a window once, here $48$ rows. Its output is not a prediction but a description of the window: a pool of simple densities, called worlds, each with a weight. There are four kinds.
 \begin{enumerate}[(a)]
-\item Two \textbf{global worlds}: the window behaves as one Gaussian system in which a few hidden factors move all sensors.
-\item Forty-eight \textbf{local worlds}, one per calibration row: the system is close to the state seen in that row, and it can move from there towards other rows that the network selects.
-\item Forty-eight \textbf{value worlds}, one per calibration row: the target takes the same value as in that row, while everything else is free.
-\item Forty-eight \textbf{mosaic states}: every sensor repeats a value that it has shown before, but each sensor chooses the row of this value on its own.
+\item Two \textbf{global worlds}: one Gaussian system in which a few hidden factors move all sensors.
+\item Forty-eight \textbf{local worlds}: the system is close to the state seen in one calibration row, and it can move from there towards other rows.
+\item Forty-eight \textbf{value worlds}: the target takes the same value as in one calibration row, while everything else is free.
+\item Forty-eight \textbf{mosaic states}: every sensor repeats a value that it has shown before, but each sensor chooses the row of this value on its own. They are made for instruments that report rounded or slowly changing values.
 \end{enumerate}
-Mosaic states are made for instruments that report rounded or slowly changing values. One gauge may still show its value of row $5$ while another is back at its value of row $9$. In each state, the sensors are independent mixtures over the $48$ remembered values. Multiplied out, the $48$ states are a sum of about $3\times10^{23}$ products of simple densities, but their evidence costs only one small matrix product per sensor.
 
-A query is then answered by conditioning this density on the sensors that work. Each working sensor casts one vote in every world. The votes are about the hidden state of the world, not about the target, so the floor of Theorem~\ref{thm:floor} does not apply. A failed sensor adds nothing. The weight of a world after the readings are known follows from Bayes' rule,
+A query is answered by conditioning this density on the sensors that work. Each of them casts one vote in every world. The votes are about the hidden state of the world, not about the target, so the floor of Theorem~\ref{thm:floor} does not apply. The weight of a world after the readings are known follows from Bayes' rule,
 \begin{equation}
 \pi_c(x_S)=\frac{\omega_c\,Q_c(x_S)}{\sum_b\omega_b\,Q_b(x_S)} ,
 \label{eq:bayes}
 \end{equation}
-where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive} the gate is a free output of the network. Here it is computed, and this keeps all answers consistent. For mosaic states, equation~\eqref{eq:bayes} is a form of attention, in which the lost sensors drop out of the score (Supplementary Note, Section~7).
+where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive} the gate is a free output of the network. Here it is computed, and this keeps all answers consistent.
 
 \begin{figure}[t]
 \centering
@@ -22,4 +21,6 @@ where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{
 \caption{\textbf{A writer and a reader.} (a) The writer reads the calibration table of a window once (white cells are missing) and writes a joint density of all readings and the target, a pool of $146$ simple densities called worlds. The first three boxes show worlds of each kind for one sensor (horizontal) and the target (vertical); dots are calibration rows. The fourth box shows one mosaic state, the probability that a sensor (line) repeats its value of a calibration row (column). (b) One instant with six lost sensors. The density is conditioned on the surviving readings, and it also draws $16$ complete rows, which the reader answers as if they were real. UPT is the average of both answers. The example is a window of air temperature from the period of the training data, answered by the final networks.}\label{fig:network}
 \end{figure}
 
-The second transformer, the \emph{reader}, is an ordinary network that answers queries directly. In UPT it only sees complete rows. The density of the writer imagines the lost readings $16$ times, and the $16$ answers are averaged. The final prediction is the average of the writer's and the reader's answers, with equal and constant weights. By Theorem~\ref{thm:imagine}, it is the conditional of one joint density for any trained weights of the two networks, up to the random error of the $16$ draws.
+The second transformer, the \emph{reader}, is an ordinary network that only sees complete rows. The density imagines the lost readings $16$ times, and the $16$ answers are averaged. The final prediction is the mean of the writer's and the reader's answers. By Theorem~\ref{thm:imagine}, it is the conditional of one joint density for any trained weights of the two networks, up to the random error of the $16$ draws.
+
+If failures are not announced, the same trained networks are used without any change. UPT computes the weights in equation~\eqref{eq:silent} for all $2{,}048$ sets of failed sensors, carries them from report to report, and averages the answers for the $16$ most probable sets. The total weight of the sets that contain a sensor is the probability that this sensor has failed, so UPT also says which of its sensors it distrusts.

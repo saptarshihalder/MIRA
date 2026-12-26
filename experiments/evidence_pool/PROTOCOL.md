@@ -630,3 +630,42 @@ Three remarks, all written before any system was scored. (1) The feed of the New
 22 December. (3) Four readings of the German water levels are 99,999 cm, an impossible value that a station reports at a single instant between two normal ones. One of them is an input of one report in one of the windows (15 to
 18 December, target 9598e4cb). No system is told about it. It stays in the data as it is, because the programs are not changed after the download. Inputs are limited to 20 calibration standard deviations
 by the rule that has been used in all tests (`data.standardize`). The primary comparisons are repeated without this window as a check.
+
+## After the scoring of the laboratory (part E), 26 December 2026, 10:49 (IST)
+
+`lab.py` ran from 10:30 to 10:43, after the push of the protocol. **One error of the script was found.** The record has the temperatures of sensor 28 but not its voltage in this period, so none of its
+readings can be called healthy, and as a target it has no report that can be scored. The function `certified` did not expect this, and the program stopped with an error message. The function now returns empty arrays in
+this case. The targets that this part of the run had not reached were then scored with the corrected program. No number that had been computed before was changed or computed again. The results are those of the other
+50 targets.
+
+Means over the targets that have such reports; ratios with the targets as units, 95% intervals:
+
+| CRPS in standard deviations of the calibration targets | all | no false input | 1 | 2 | 3 or more | UPT / system, all reports | UPT / system, reports with a false input |
+|---|---|---|---|---|---|---|---|
+| reports | 17,290 | 13,963 | 1,888 | 1,162 | 277 | | 3,327 |
+| UPT, not told | 0.085 | 0.083 | 0.074 | 0.116 | 0.100 |  |  |
+| UPT, not told, every report judged alone | 0.084 | 0.082 | 0.074 | 0.113 | 0.100 | 1.014 [0.990, 1.038] | 1.000 [0.975, 1.027] |
+| UPT, told by the voltage | 0.088 | 0.083 | 0.082 | 0.132 | 0.213 | 0.964 [0.926, 1.005] | 0.850 [0.771, 0.937] |
+| UPT, takes all readings as true | 0.130 | 0.082 | 0.242 | 0.456 | 0.766 | 0.681 [0.607, 0.765] | 0.258 [0.211, 0.314] |
+| two matched transformers, told by the voltage | 0.092 | 0.087 | 0.085 | 0.140 | 0.218 | 0.930 [0.889, 0.973] | 0.816 [0.739, 0.901] |
+| two matched transformers, trained on synthetic faults, not told | 0.098 | 0.088 | 0.111 | 0.167 | 0.265 | 0.884 [0.848, 0.922] | 0.660 [0.586, 0.743] |
+| two matched transformers with a classical detector | 0.097 | 0.095 | 0.084 | 0.124 | 0.119 | 0.900 [0.868, 0.932] | 0.917 [0.860, 0.979] |
+| two matched transformers with the weights of UPT for the sets | 0.088 | 0.086 | 0.076 | 0.119 | 0.105 | 0.971 [0.958, 0.985] | 0.965 [0.939, 0.991] |
+| two matched transformers with weights from a Gaussian model | 0.102 | 0.103 | 0.086 | 0.111 | 0.100 | 0.844 [0.800, 0.891] | 0.902 [0.844, 0.963] |
+| two matched transformers, take all readings as true | 0.258 | 0.085 | 0.604 | 1.358 | 2.762 | 0.430 [0.342, 0.539] | 0.117 [0.086, 0.159] |
+
+UPT recognizes 99.2% of the 13,271 false readings and calls 1.8% of the 195,021 other readings false; the classical detector 99.2% and 5.1%; UPT without a memory from report to
+report 98.8% and 0.5%. The memory brings no gain here. The systems that are told drop every reading that was not sent with at least 2.4 volts, also readings that are still right: of the 17,412 inputs of scored reports
+with a lower voltage, 12,361 are within five degrees of the median of the healthy sensors, and 7,317 more inputs have no voltage in the record. This is one reason why UPT, which is not told, can be more accurate than they are.
+The voltage is therefore an imperfect witness, and this comparison does not mean that knowing the failures is worse than not knowing them. Without the 14 targets that have sensor 28 as an input, the ratios of UPT to the two matched
+transformers that are told stay the same (0.933 for all reports, 0.816 for reports with a false input).
+
+Share of targets inside the certified intervals, in brackets the share of alarms (empty intervals, which count as not covered), for every eighth report with all readings (774, 88, 72, 16 reports):
+
+| intervals, a = .05 | no false input | 1 | 2 | 3 or more |
+|---|---|---|---|---|
+| all readings taken as true | 93% (0%) | 77% (0%) | 76% (0%) | 69% (0%) |
+| one reading may be false | 99% (0%) | 97% (0%) | 42% (54%) | 6% (94%) |
+| two readings may be false | 100% (0%) | 99% (0%) | 97% (0%) | 75% (25%) |
+
+If more readings are false than the interval allows for, it mostly raises an alarm. The guarantee does not hold here, because the reports come after the calibration.

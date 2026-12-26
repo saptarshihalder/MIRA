@@ -51,7 +51,10 @@ def windows(file):
 @torch.no_grad()
 def certified(J, w, g):
     """Intervals that hold with k false readings, for every eighth report with all readings: {k: (reports, lower, upper, share of plausible sets) per level}"""
-    q = np.flatnonzero(w['known'] & np.isfinite(w['X'][NS:]).all(1))[::EVERY]; D = C.LeaveOneOut(J, w['X'][:NS], w['Y'][:NS]); x = D.readings(w['X'][NS:][q]); R = dict(reports=q); full = torch.ones(1, P); own = D.strangeness(D.x, D.y, full)[:, 0, 0]
+    q = np.flatnonzero(w['known'] & np.isfinite(w['X'][NS:]).all(1))[::EVERY]
+    if not len(q):                     # sensor 28: the record has its temperatures but not its voltage in this period, so no report can be scored
+        return dict(reports=q) | {f'certified|{k}|{a}': np.zeros((3, 0)) for k in (0, *K) for a in ALPHA}
+    D = C.LeaveOneOut(J, w['X'][:NS], w['Y'][:NS]); x = D.readings(w['X'][NS:][q]); R = dict(reports=q); full = torch.ones(1, P); own = D.strangeness(D.x, D.y, full)[:, 0, 0]
     for k in (0, *K):
         V = family(k); t, law = D.silent(V, g) if k else (own, None); I = [D.intervals(x[:, i:i + 8], V, t, ALPHA, law) for i in range(0, len(q), 8)]
         for a in ALPHA:
