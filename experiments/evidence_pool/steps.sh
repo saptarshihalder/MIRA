@@ -144,6 +144,8 @@ once third_failing_analysis $P certify_failing.py --out results/third_failing --
 four lab $P lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab
 once lab_summary $P lab.py --summary results/lab --out results/lab.json
 once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json
+four lab_stream $P lab_stream.py --out results/lab_stream                                                        # the laboratory, calibrated anew every day while its batteries run down
+once lab_stream_summary $P lab_stream.py --summary results/lab_stream --out results/lab_stream.json
 once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
 once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json
 echo "all steps finished"

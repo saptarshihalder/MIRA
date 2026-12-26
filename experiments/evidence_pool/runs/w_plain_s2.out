@@ -1,0 +1,44 @@
+{"out": "runs/w_plain_s2", "model": "plain", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.0005, "lam": 0.1, "crps": 1.0, "drop": "none", "seed": 2, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": false, "later": false, "silent": false, "failing": true, "start": "runs/f_plain_s2", "teacher": "", "distill": 0.5, "draws": 8} parameters 881133
+/usr/local/lib/python3.13/site-packages/torch/utils/_device.py:122: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /root/.cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1475.)
+  return func(*args, **kwargs)
+100 nll -0.9474 x 0.0000 38s
+200 nll -0.9638 x 0.0000 64s
+300 nll -0.9722 x 0.0000 88s
+400 nll -0.9903 x 0.0000 115s
+500 nll -0.9528 x 0.0000 139s
+600 nll -0.9164 x 0.0000 165s
+700 nll -0.8437 x 0.0000 185s
+800 nll -0.8800 x 0.0000 209s
+900 nll -0.9409 x 0.0000 233s
+1000 nll -0.9647 x 0.0000 261s
+1100 nll -0.9912 x 0.0000 285s
+1200 nll -0.9315 x 0.0000 311s
+1300 nll -0.8433 x 0.0000 331s
+1400 nll -0.9181 x 0.0000 356s
+1500 nll -0.9553 x 0.0000 380s
+1600 nll -0.9824 x 0.0000 408s
+1700 nll -0.9913 x 0.0000 432s
+1800 nll -0.9187 x 0.0000 457s
+1900 nll -0.8866 x 0.0000 477s
+2000 nll -0.9521 x 0.0000 503s
+2100 nll -0.9749 x 0.0000 527s
+2200 nll -0.9100 x 0.0000 552s
+2300 nll -0.8998 x 0.0000 572s
+2400 nll -0.8843 x 0.0000 595s
+2500 nll -0.9177 x 0.0000 615s
+2600 nll -0.9646 x 0.0000 641s
+2700 nll -1.0123 x 0.0000 665s
+2800 nll -0.9580 x 0.0000 693s
+2900 nll -0.9613 x 0.0000 717s
+{"out": "runs/w_plain_s2", "model": "plain", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.0005, "lam": 0.1, "crps": 1.0, "drop": "none", "seed": 2, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": false, "later": false, "silent": false, "failing": true, "start": "runs/f_plain_s2", "teacher": "", "distill": 0.5, "draws": 8} parameters 881133
+2100 nll -0.8477 x 0.0000 536s
+2200 nll -0.8823 x 0.0000 559s
+2300 nll -0.9739 x 0.0000 583s
+2400 nll -0.9837 x 0.0000 611s
+2500 nll -0.9873 x 0.0000 635s
+2600 nll -0.9883 x 0.0000 663s
+2700 nll -0.9957 x 0.0000 687s
+2800 nll -0.9781 x 0.0000 715s
+2900 nll -0.9937 x 0.0000 739s
+3000 nll -0.9853 x 0.0000 766s
+done 767 s

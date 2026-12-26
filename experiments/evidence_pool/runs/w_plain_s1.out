@@ -1,0 +1,41 @@
+{"out": "runs/w_plain_s1", "model": "plain", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.0005, "lam": 0.1, "crps": 1.0, "drop": "none", "seed": 1, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": false, "later": false, "silent": false, "failing": true, "start": "runs/f_plain_s1", "teacher": "", "distill": 0.5, "draws": 8} parameters 881133
+100 nll -0.9269 x 0.0000 38s
+200 nll -0.9379 x 0.0000 64s
+300 nll -0.8772 x 0.0000 84s
+400 nll -0.8704 x 0.0000 107s
+500 nll -0.9605 x 0.0000 131s
+600 nll -0.9475 x 0.0000 158s
+700 nll -0.9660 x 0.0000 182s
+800 nll -0.9695 x 0.0000 209s
+900 nll -0.9688 x 0.0000 233s
+1000 nll -0.9561 x 0.0000 261s
+1100 nll -0.9689 x 0.0000 285s
+1200 nll -0.9048 x 0.0000 311s
+1300 nll -0.8724 x 0.0000 331s
+1400 nll -0.9125 x 0.0000 356s
+1500 nll -0.9682 x 0.0000 380s
+1600 nll -0.9707 x 0.0000 408s
+1700 nll -0.9768 x 0.0000 432s
+1800 nll -0.9889 x 0.0000 459s
+1900 nll -0.9944 x 0.0000 483s
+2000 nll -0.9807 x 0.0000 510s
+2100 nll -1.0104 x 0.0000 535s
+2200 nll -0.9892 x 0.0000 562s
+2300 nll -0.9781 x 0.0000 586s
+2400 nll -0.9188 x 0.0000 610s
+2500 nll -0.9170 x 0.0000 630s
+2600 nll -0.9561 x 0.0000 656s
+2700 nll -0.9866 x 0.0000 680s
+2800 nll -1.0049 x 0.0000 708s
+{"out": "runs/w_plain_s1", "model": "plain", "split": "full", "steps": 3000, "batch": 64, "queries": 24, "lr": 0.0005, "lam": 0.1, "crps": 1.0, "drop": "none", "seed": 1, "threads": 2, "micro": 1, "per_net": 600, "reuse": 3, "val_every": 1000, "arch": "{\"d\": 128, \"layers\": 4, \"ff\": 256, \"near\": true, \"pair\": true}", "nets": "all", "small_support": 0.25, "device": "cuda", "val_n": 40, "cell": 1, "dev": false, "later": false, "silent": false, "failing": true, "start": "runs/f_plain_s1", "teacher": "", "distill": 0.5, "draws": 8} parameters 881133
+2100 nll -0.9764 x 0.0000 547s
+2200 nll -0.9812 x 0.0000 574s
+2300 nll -0.9619 x 0.0000 598s
+2400 nll -0.9886 x 0.0000 625s
+2500 nll -0.9819 x 0.0000 650s
+2600 nll -0.9895 x 0.0000 677s
+2700 nll -0.9990 x 0.0000 702s
+2800 nll -0.9555 x 0.0000 728s
+2900 nll -0.9024 x 0.0000 749s
+3000 nll -0.9194 x 0.0000 774s
+done 774 s

@@ -43,6 +43,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `stress.py` | fewer calibration rows, and sensors that fail already during the calibration, on development windows; added after the primary results had been read |
 | `stream.py` | the silent mode over the whole window: the readings of the calibration rows are judged by the same rule of Bayes, for sensors that fail while the calibration is still running; designed on development windows after `stress.py` had shown that the lead over the fault-trained transformers is lost in this case |
 | `stream_third.py` | the test of `stream.py` on the twelve networks, with calibration rows and reports in their true order of time, against transformers that were trained on exactly this situation |
+| `lab_stream.py` | the same with real failures: the laboratory, calibrated anew every day while its batteries run down |
 | `certify_failing.py` | certified intervals although a sensor reports false readings during the calibration as well (Theorem 6, last part) |
 | `timing_third.py` | times of the silent mode, the certified intervals and the diagnosis on one processor core |
 | `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |

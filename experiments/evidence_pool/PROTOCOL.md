@@ -924,3 +924,18 @@ A density that was written from a table with false readings finds its own false 
    five known kinds); an impostor, which repeats the target in all calibration rows and is wrong by .1 to 3 standard deviations in the reports. *Primary:* the share of covered targets, which has to be at least 90% (alpha = .05) and 80% (alpha = .1) in all three conditions; the statement would be contradicted if a 95%
    interval lay below. Reported next to it: the ordinary leave-one-out interval, the certificate of part D (without a guarantee here), the central 90% intervals of the systems of item 6, and the length relative to the ordinary interval without a fault. *Seen before:* 19 development windows (114 reports). The union of the eleven intervals covered 98, 99 and 98% of the targets without a fault, with a fault and with an impostor (alpha = .05; 95% each for alpha = .1), at 1.6, 1.7 and 1.4 times the ordinary length. With an impostor the ordinary interval covered 52%, the central 90%
    intervals of the transformers that take all readings as true 29%, of those of part B 53%, of UPT with the new mode 67%.
+
+### Added on 26 December 2026, 17:26 (IST), while item 6 was being scored and before any of its scores had been read
+
+8. *Real sensors that fail while the calibration is still running* (`lab_stream.py`). The faults of item 6 are put in by a program. In the laboratory of part E the batteries of 54 sensors really ran down, most of them between 17 and 21 March 2004. Here the systems of item 6 are calibrated anew for
+   every day from 12 to 21 March, from 48 half hours of the three days before it. Batteries that were already failing are therefore in the calibration rows, with readings of up to 122 degrees, and nothing is removed. Targets, inputs and the voltage as an independent witness are those of part E. A calibration row or a report
+   is used if the target was read with at least 2.4 volts. 384 windows from 12 to 21 March; 156 of them have at least one false calibration reading (voltage below 2.4 and more than five degrees off the median of the healthy sensors), 74 of these lie on 18 to 21 March, the days with most false reports. As a control: the 100 windows of 8 and 9 March,
+   before the batteries ran down.
+
+   *Primary comparisons:* UPT with the mode of item 6 against the transformers trained on this situation and against those of part B, over the windows with at least one false calibration reading. Mean CRPS in degrees over all reports of a target, ratio, geometric mean over the targets, t intervals at the level 1 - .05/2.
+   *Hypotheses:* (a) UPT is more accurate than both. (b) On the control days the mode costs nothing: the upper end of the 95% interval of its CRPS relative to the earlier silent mode is at most 1.02. No gain over the earlier silent mode is expected here: readings that are off by dozens of degrees form a state of their own in
+   the density, and the density already knows that this state says nothing about the target.
+
+   *Seen before.* The laboratory was used in part E with a calibration on healthy days; its reports from 10 to 21 March have been scored there. No window with failures in the calibration has been scored. The program was tried on five control windows of 8 March and on 5 March (calibration from 2 to 4 March) with all batteries healthy,
+   once as recorded (50 windows; UPT / transformers trained on this situation 1.02 [1.00, 1.05], new / earlier mode 1.003 [0.999, 1.007]) and once with two inputs that climb to 122 degrees within 6 to 36 hours (50 windows; UPT / transformers trained on this situation 0.56 [0.43, 0.74], / those of part B 0.87 [0.78, 0.97], new / earlier
+   mode 1.00 [0.96, 1.03]). Nothing was changed afterwards.
