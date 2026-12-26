@@ -1,0 +1,36 @@
+{
+ "runs": {
+  "writer": "runs/g_joint_s1",
+  "one": "runs/f_plain_s1",
+  "two": "runs/f_plain_s2",
+  "trained_one": "runs/q_plain_s1",
+  "trained_two": "runs/q_plain_s2",
+  "gauss": "closed"
+ },
+ "silent": [
+  "upt",
+  "upt_alone",
+  "upt_told",
+  "upt_trust",
+  "pair_trust",
+  "pair_told",
+  "pair_trained",
+  "pair_detector",
+  "pair_upt",
+  "pair_gauss"
+ ],
+ "numbers": [
+  1,
+  3,
+  5
+ ],
+ "kinds": [
+  "delay",
+  "exchange",
+  "gain",
+  "growth",
+  "common",
+  "code"
+ ],
+ "every": 2
+}

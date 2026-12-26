@@ -820,3 +820,49 @@ the scale of all other programs is used now, and only this window was computed a
   trained on faults is lost:** 0.997 [0.980, 1.014] and 1.005 [0.984, 1.027] instead of 0.979 [0.955, 1.004] and 0.916 [0.876, 0.956]. The transformers that take all readings as true gain from the false calibration rows, which show them the fault (0.888 and 0.688 times
   their CRPS with a healthy calibration), and are as accurate as UPT (0.980 [0.960, 1.001] and 0.991 [0.970, 1.012]). Transformers that are told, also about the calibration rows, are 4% more accurate than UPT with three faulty sensors.
 
+## After the unseen kinds of faults (item 3), 26 December 2026, 16:52 (IST)
+
+`unseen.py` ran once, from 15:04 to 16:50, on every second window of the twelve networks (four processes, at the lowest priority of the machine). Its scores were first read after the last network was complete.
+
+**The hypothesis holds for the estimate:** with five faulty sensors of kinds that no network has seen, UPT's CRPS is 0.792 times that of the transformers trained on five other kinds, 20.8% lower. The 95% interval, 0.751 to 0.834, also contains reductions of less than a fifth. UPT is more accurate on
+all twelve networks. Counting only the reports that carry a false reading, its CRPS is 26.7% lower [21.5, 31.5]. With one and three faulty sensors the reductions are 2.7% and 7.7%.
+
+708 windows in 60 groups. CRPS of UPT, not told, divided by that of the other system, 95% intervals with the groups and with the networks as units, and the networks (of 12) on which UPT is better.
+
+| all reports: UPT divided by | 1 faulty | 3 faulty | 5 faulty | networks, 1 | networks, 3 | networks, 5 |
+|---|---|---|---|---|---|---|
+| matched, take all readings as true | 0.816 [0.765, 0.871] | 0.641 [0.582, 0.706] | 0.473 [0.407, 0.550] | 0.844 [0.753, 0.947], 11 | 0.692 [0.574, 0.835], 12 | 0.531 [0.398, 0.707], 12 |
+| matched, trained on the five other kinds | 0.973 [0.962, 0.985] | 0.923 [0.904, 0.943] | 0.792 [0.751, 0.834] | 0.978 [0.957, 1.000], 10 | 0.935 [0.901, 0.972], 11 | 0.821 [0.752, 0.896], 12 |
+| matched, classical detector | 0.963 [0.951, 0.975] | 0.922 [0.903, 0.941] | 0.753 [0.697, 0.813] | 0.970 [0.952, 0.988], 11 | 0.935 [0.908, 0.962], 11 | 0.792 [0.703, 0.891], 12 |
+| matched, told | 1.011 [1.005, 1.018] | 1.027 [1.017, 1.038] | 1.072 [1.056, 1.088] | 1.013 [1.004, 1.023], 2 | 1.031 [1.016, 1.046], 1 | 1.076 [1.055, 1.097], 0 |
+| matched, weights of a Gaussian model | 0.971 [0.961, 0.981] | 0.950 [0.935, 0.965] | 0.875 [0.827, 0.925] | 0.978 [0.962, 0.994], 10 | 0.961 [0.938, 0.984], 10 | 0.902 [0.840, 0.968], 11 |
+| matched, UPT's weights | 0.999 [0.994, 1.005] | 0.997 [0.991, 1.002] | 0.993 [0.988, 0.999] | 1.001 [0.995, 1.008], 4 | 0.999 [0.992, 1.007], 5 | 0.997 [0.988, 1.006], 5 |
+| UPT, every report judged alone | 1.000 [0.996, 1.003] | 0.982 [0.975, 0.990] | 0.896 [0.872, 0.920] | 1.000 [0.996, 1.004], 7 | 0.983 [0.976, 0.989], 11 | 0.898 [0.860, 0.938], 12 |
+| UPT, takes all readings as true | 0.913 [0.885, 0.942] | 0.781 [0.742, 0.823] | 0.586 [0.533, 0.646] | 0.930 [0.879, 0.984], 11 | 0.812 [0.734, 0.897], 12 | 0.627 [0.531, 0.739], 12 |
+| UPT, told | 1.015 [1.011, 1.020] | 1.029 [1.020, 1.039] | 1.080 [1.064, 1.097] | 1.015 [1.008, 1.021], 0 | 1.031 [1.021, 1.041], 0 | 1.081 [1.058, 1.103], 0 |
+
+| reports with a false reading: UPT divided by | 1 faulty | 3 faulty | 5 faulty | networks, 1 | networks, 3 | networks, 5 |
+|---|---|---|---|---|---|---|
+| matched, take all readings as true | 0.727 [0.663, 0.796] | 0.578 [0.518, 0.645] | 0.430 [0.369, 0.502] | 0.766 [0.651, 0.902], 12 | 0.635 [0.509, 0.792], 12 | 0.489 [0.361, 0.663], 12 |
+| matched, trained on the five other kinds | 0.951 [0.932, 0.971] | 0.897 [0.870, 0.924] | 0.733 [0.685, 0.785] | 0.960 [0.927, 0.993], 10 | 0.913 [0.871, 0.957], 11 | 0.770 [0.687, 0.862], 12 |
+| matched, classical detector | 0.947 [0.928, 0.966] | 0.899 [0.869, 0.931] | 0.676 [0.614, 0.744] | 0.953 [0.929, 0.979], 12 | 0.915 [0.883, 0.948], 11 | 0.722 [0.618, 0.844], 12 |
+| matched, told | 1.021 [1.010, 1.032] | 1.037 [1.021, 1.053] | 1.128 [1.090, 1.168] | 1.023 [1.009, 1.037], 1 | 1.039 [1.019, 1.059], 0 | 1.132 [1.078, 1.190], 0 |
+| matched, weights of a Gaussian model | 0.958 [0.942, 0.974] | 0.936 [0.915, 0.957] | 0.841 [0.791, 0.894] | 0.965 [0.942, 0.988], 11 | 0.949 [0.923, 0.977], 10 | 0.874 [0.802, 0.953], 11 |
+| matched, UPT's weights | 0.999 [0.991, 1.006] | 0.994 [0.986, 1.003] | 0.990 [0.982, 0.998] | 1.000 [0.991, 1.009], 6 | 0.997 [0.987, 1.007], 5 | 0.994 [0.984, 1.005], 6 |
+| UPT, every report judged alone | 0.999 [0.993, 1.004] | 0.974 [0.963, 0.984] | 0.856 [0.827, 0.887] | 1.000 [0.993, 1.007], 6 | 0.974 [0.967, 0.981], 12 | 0.860 [0.810, 0.912], 12 |
+| UPT, takes all readings as true | 0.853 [0.809, 0.898] | 0.722 [0.676, 0.772] | 0.532 [0.478, 0.591] | 0.881 [0.801, 0.969], 11 | 0.760 [0.667, 0.866], 12 | 0.574 [0.474, 0.695], 12 |
+| UPT, told | 1.024 [1.015, 1.032] | 1.037 [1.023, 1.051] | 1.137 [1.098, 1.178] | 1.024 [1.013, 1.036], 0 | 1.038 [1.023, 1.054], 0 | 1.136 [1.078, 1.197], 0 |
+
+| kind (all reports, 1 / 3 / 5 faulty) | UPT / trained | UPT / detector | UPT / told | UPT / trusting |
+|---|---|---|---|---|
+| delay | 1.00 / 0.92 / 0.83 | 0.98 / 0.91 / 0.75 | 1.03 / 1.07 / 1.18 | 0.98 / 0.80 / 0.73 |
+| exchange | 0.98 / 0.97 / 0.93 | 0.95 / 0.93 / 0.88 | 1.02 / 1.03 / 1.12 | 0.91 / 0.89 / 0.81 |
+| gain | 0.97 / 0.92 / 0.91 | 0.94 / 0.93 / 0.82 | 0.99 / 1.00 / 1.06 | 0.92 / 0.80 / 0.72 |
+| growth | 0.94 / 0.85 / 0.72 | 0.97 / 0.92 / 0.86 | 1.02 / 1.01 / 1.00 | 0.69 / 0.37 / 0.28 |
+| common | 0.94 / 0.87 / 0.65 | 0.94 / 0.86 / 0.52 | 1.02 / 1.02 / 1.12 | 0.75 / 0.60 / 0.53 |
+| code | 0.95 / 0.87 / 0.76 | 0.98 / 0.96 / 0.83 | 1.00 / 1.00 / 1.01 | 0.69 / 0.49 / 0.30 |
+
+Recognized false readings and false alarms in percent for 1, 3 and 5 faulty sensors: UPT 66 and 0.5, 67 and 0.5, 65 and 0.6; UPT, every report alone 53 and 0.3, 52 and 0.3, 45 and 0.4; classical detector 51 and 1.6, 52 and 2.1, 49 and 3.9.
+
+* UPT has learned neither these six nor the five other kinds. The transformers trained on the five other kinds are 1.0, 0.1 and 4.9% more accurate than those with the classical detector.
+* Told which readings are false, the matched transformers are 1.1, 2.7 and 7.2% more accurate than UPT that is not told. Delayed and exchanged readings are true readings of another time or place; they are the hardest to recognize.

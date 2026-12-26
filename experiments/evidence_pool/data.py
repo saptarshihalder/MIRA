@@ -62,8 +62,9 @@ def periods(net, split):
     return {'train': (lo, cut), 'val': (cut, hi), 'full': (lo, hi)}[split]
 
 
-def draw(net, split, n, rng, ns=NS, support_missing=.2, later=False):
-    """n episodes: x (n, ns + NQ, P) with NaN, y (n, ns + NQ), support mask. later: the instants of an episode in the order of time, support rows first."""
+def draw(net, split, n, rng, ns=NS, support_missing=.2, later=False, fail=None):
+    """n episodes: x (n, ns + NQ, P) with NaN, y (n, ns + NQ), support mask. later: the instants of an episode in the order of time, support rows first. fail(x, times, ns, rng) puts false
+    readings into the rows of an episode."""
     r = raw(net); V, ts, nbr = r['V'], r['ts'], r['nbr']
     win = np.timedelta64(NETS[net][0].NETS[net][4], 'D').astype('timedelta64[s]')
     lo, hi = periods(net, split)
@@ -78,7 +79,7 @@ def draw(net, split, n, rng, ns=NS, support_missing=.2, later=False):
         if len(idx) < ns + NQ:
             continue
         pick = rng.choice(idx, ns + NQ, replace=False); pick = np.sort(pick) if later else pick
-        x = V[np.ix_(pick, nbr[tgt])]
+        x = V[np.ix_(pick, nbr[tgt])]; x = x if fail is None else fail(x, pick, ns, rng)
         X.append(x); Y.append(V[pick, tgt]); M.append(~np.isnan(x[:ns]) & (rng.random((ns, P)) > support_missing))
     return np.stack(X), np.stack(Y), np.stack(M)
 
@@ -111,14 +112,14 @@ def attach_anchor(d, K=2, chunk=2000):
     return t
 
 
-def drawn(nets, split, n_per_net, seed, ns=NS, exclude_dev=None, later=False):
+def drawn(nets, split, n_per_net, seed, ns=NS, exclude_dev=None, later=False, fail=None):
     """Concatenated standardized episodes of several networks (numpy), shuffled; 'net' holds the network index and 'qh' half the
     reporting step around every query target."""
     global EXCLUDE_DEV
     if exclude_dev is not None:
         EXCLUDE_DEV = exclude_dev
     rng = np.random.default_rng(seed)
-    parts = [draw(net, split, n_per_net, rng, ns, later=later) for net in nets]
+    parts = [draw(net, split, n_per_net, rng, ns, later=later, fail=fail) for net in nets]
     X, Y, M = (np.concatenate([p[i] for p in parts]) for i in range(3))
     net = np.repeat(np.arange(len(nets)), n_per_net)
     o = rng.permutation(len(X))

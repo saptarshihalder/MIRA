@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import data
+import faults
 from joint import JointNet, absolute, predictive, escape, mix_logpdf, mix_logcell, crps
 import plain
 
@@ -46,6 +47,11 @@ def false_readings(b, qx, nat):
     z = torch.stack((b['sx'].gather(1, old), qx + s * (1 + 2 * u()), qx + s * (.05 + .15 * u()) * (data.NQ * (u() - u()).abs()).ceil(),
                      qx + (1 + u()) * torch.randn(B, Q, P), qx + (u() < 1 / 3) * s * (3 + 7 * u())), -1)
     return torch.where(bad, z.gather(-1, kind[..., None])[..., 0].clamp(-20, 20), qx)
+
+
+def failing(x, when, ns, rng):
+    """Silent faults of the five kinds of faults.py that begin at any instant of a window: 0 to 5 sensors are false from then on, in the calibration rows (the first ns) and in the queries."""
+    return faults.whole(x.astype(float), when, ns, int(rng.integers(6)), int(rng.integers(2 ** 31)))[0]
 
 
 def answer(model, p, qx, qm):
@@ -118,6 +124,7 @@ def main():
     ap.add_argument('--dev', action='store_true', help='keep the targets of the development windows out of training')
     ap.add_argument('--later', action='store_true', help='calibration rows before the queries: the instants of a window are divided in the order of time instead of at random')
     ap.add_argument('--silent', action='store_true', help='some readings of the queries are false, and nothing tells the network which')
+    ap.add_argument('--failing', action='store_true', help='sensors fail at any instant of a window: readings of the calibration rows and of the queries are false from then on')
     ap.add_argument('--start', default='', help='a trained network of the same shape whose weights are the starting point')
     ap.add_argument('--teacher', default='', help='run+run: trained networks that see every row complete; the network also learns to predict their answer from the surviving readings')
     ap.add_argument('--distill', type=float, default=.5, help='share of the answers of the teacher in the target loss'); ap.add_argument('--draws', type=int, default=8)
@@ -157,7 +164,7 @@ def main():
             if pl is None or uses >= a.reuse:
                 def ask():
                     ns = 36 if rng.random() < a.small_support else data.NS
-                    return nets, a.split, a.per_net, int(rng.integers(2 ** 31)), ns, a.dev, a.later
+                    return nets, a.split, a.per_net, int(rng.integers(2 ** 31)), ns, a.dev, a.later, failing if a.failing else None
                 if ahead is None:
                     pl = data.attach_anchor(data.drawn(*ask())[0])
                 else:                                                          # the next set of windows is drawn while this one is used

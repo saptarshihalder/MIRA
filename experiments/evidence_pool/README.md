@@ -41,6 +41,8 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `diagnose.py` | names the false sensors with a guaranteed rate of wrong names (Theorem 6, part (c)); planned before any result of the third test was read |
 | `memory.py` | remembered readings as further sensors: UPT and the matched transformers with the past of every sensor as one more column; planned before any result of the third test was read |
 | `stress.py` | fewer calibration rows, and sensors that fail already during the calibration, on development windows; added after the primary results had been read |
+| `stream.py` | the silent mode over the whole window: the readings of the calibration rows are judged by the same rule of Bayes, for sensors that fail while the calibration is still running; designed on development windows after `stress.py` had shown that the lead over the fault-trained transformers is lost in this case |
+| `stream_third.py` | the test of `stream.py` on the twelve networks, with calibration rows and reports in their true order of time |
 | `timing_third.py` | times of the silent mode, the certified intervals and the diagnosis on one processor core |
 | `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |
 
@@ -54,7 +56,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 
 | Your own data | Purpose |
 |---|---|
-| `apply.py` | UPT for a table of your own, on an ordinary processor: a CSV file with 20 to 48 calibration rows and any number of reports goes in; median, 90% interval, certified interval, alarm and the probability of every reading of being false come out |
+| `apply.py` | UPT for a table of your own, on an ordinary processor: a CSV file with 20 to 48 calibration rows and any number of reports goes in; median, 90% interval, certified interval, alarm and the probability of every reading of being false come out; with `--doubt`, readings of the calibration rows may be false as well (`stream.py`) |
 | `example/` | an example: a temperature sensor of the laboratory, whose neighbours fail one after the other (`laboratory.csv`), and what was really measured (`laboratory_truth.csv`, not used by the program) |
 
     python apply.py example/laboratory.csv --target target --out answers.csv
@@ -62,7 +64,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`). With the same random numbers it gives exactly the answers of `score_third.py`; the example takes
 about half a minute.
 
-`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5) and the two experiments with a
+`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration) and the two experiments with a
 known law.
 
 `requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on

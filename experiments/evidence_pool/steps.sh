@@ -129,6 +129,12 @@ four settings $P settings.py --panels dev_third_panels --out results/settings
 once settings_summary $P settings.py --out results/settings --summary results/settings.json
 four stress $P stress.py --panels dev_third_panels --out results/stress                                           # fewer calibration rows, and failures during the calibration (development windows)
 once stress_summary $P stress.py --out results/stress --summary results/stress.json
+for i in 0 1 2; do OMP_NUM_THREADS=1 once stream_dev_$i $P stream_third.py --panels dev_third_panels --out results/stream_dev --windows 24 --part $i/3 & done; wait       # the silent mode over the whole window, on the windows of stress.py
+once stream_dev_summary $P stream_third.py --out results/stream_dev --summary results/stream_dev/analysis.json
+once stream_theory $P theory/stream.py --out results/theory/stream.json
+once stream_theory_windows $P theory/stream.py --windows 6 --out results/theory/stream_windows.json
+four third_stream $P stream_third.py --panels third_panels --out results/third_stream --every 2                   # sensors that fail while the calibration is still running
+once third_stream_analysis $P stream_third.py --out results/third_stream --summary results/third_stream/analysis.json
 four lab $P lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab
 once lab_summary $P lab.py --summary results/lab --out results/lab.json
 once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json

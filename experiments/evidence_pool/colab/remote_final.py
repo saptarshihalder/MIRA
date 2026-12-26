@@ -30,6 +30,7 @@ L = '--steps 1000 --val-every 1000 --dev --seed 1 --lr 5e-4 --later --start'    
 JOBS += [('l_joint', 'joint', f'{L} runs/n_any', MOSAIC), ('l_plain', 'plain', f'{L} runs/a_plain', {})]
 JOBS += [('b_plain', 'plain', '--steps 3000 --val-every 1000 --dev --seed 1', dict(layers=8))]                       # one matched transformer with about as many weights as UPT
 JOBS += [(f'q_plain_s{s}', 'plain', f'--steps 3000 --val-every 1000 --lr 5e-4 --drop none --seed {s} --silent --start runs/f_plain_s{s}', {}) for s in (1, 2)]            # the rivals of the third test: further training on silent faults
+JOBS += [(f'w_plain_s{s}', 'plain', f'--steps 3000 --val-every 1000 --lr 5e-4 --drop none --seed {s} --failing --start runs/f_plain_s{s}', {}) for s in (1, 2)]           # item 6 of the third test: the same, with failures that may begin during the calibration
 
 
 def go(j):
