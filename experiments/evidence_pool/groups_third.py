@@ -7,6 +7,7 @@
     python groups_third.py --lab x --out results/lab_groups --summary results/lab_groups.json
 
 networks    every second one of the windows of the third test that items 1, 6 and 7 did not use, with their 96 instants in the order of time: the first 48 are the calibration rows, the last 48 the reports.
+            A window is left out if its target shows fewer than five different values in the calibration rows, as in the third test.
             Every faulty sensor fails at a random instant of the window and is false from then on, in calibration rows and reports (faults.whole)
 laboratory  the relative humidity that the sensors of lab_stream.py sent together with their temperature; targets, inputs, days and calibration rows are chosen by the same rules.
             2 to 9 March: before the batteries ran down; 12 to 21 March: while they ran down
@@ -55,6 +56,11 @@ def unused(keys, every=2):
     t, k = zip(*(str(x).split('|', 1) for x in keys)); i, j = (np.unique(v, return_inverse=True)[1] for v in (t, k)); use = np.flatnonzero((i + j) % (2 * every) == 1); assert not set(use) & set(turn(keys, 2)); return use
 
 
+def chosen(d, every=2):
+    """The windows of unused() whose target shows at least five different values in the calibration rows, the rule of the third test (third.py, later_third.py)"""
+    return np.array([i for i in unused(d['keys'], every) if len(np.unique(d['Y'][i][np.argsort(d['time'][i], kind='stable')[:NS]])) >= 5])
+
+
 def found(M, D, seen, bad):
     """Shares of false readings that are not used and of true ones that are not used, in calibration rows (M) and reports (D); first the shape (windows, ...)"""
     n = M.shape[1]; s = lambda a, b: float((a & b).sum() / max(b.sum(), 1)); return dict(calibration=s(~M, seen[:, :n] & bad[:, :n]), calibration_alarms=s(~M, seen[:, :n] & ~bad[:, :n]), reports=s(D > .5, seen[:, n:] & bad[:, n:]), alarms=s(D > .5, seen[:, n:] & ~bad[:, n:]))
@@ -99,7 +105,7 @@ def main():
         return (lab if a.lab else nets)(a.out, a.summary)
     torch.set_num_threads(1); out = Path(a.out); part, parts = map(int, a.part.split('/')); t0 = time.time()
     if a.count:
-        return print({n: len(unused(torch.load(Path(a.panels) / f'{n}.pt', weights_only=False)['keys'], a.every)) for n in NETS})
+        C = {n: chosen(torch.load(Path(a.panels) / f'{n}.pt', weights_only=False), a.every) for n in NETS}; return print({n: len(v) for n, v in C.items()}, sum(map(len, C.values())))
     out.mkdir(parents=True, exist_ok=True); N = {k: load(r)[0].eval() for k, r in (RUNS | MORE | LATER).items()}; chain = groups.Chain()
 
     def scores(X, Y, when, true, seed):
@@ -110,7 +116,7 @@ def main():
             np.savez_compressed(out / f"{w['sensor']}_{w['day'][-2:]}.npz", **scores(w['X'], w['Y'], w['when'], w['told'], w['seed']), told=w['told'], false=w['false'], scale=w['Y'][:NS].std(), sensor=w['sensor'], day=w['day']); print(w['sensor'], w['day'], f'{time.time() - t0:.0f}s', flush=True)
         return
     for n in a.nets.split(',') if a.nets else list(NETS):
-        d = torch.load(Path(a.panels) / f'{n}.pt', weights_only=False); use = unused(d['keys'], a.every)[part::parts]; R = {}
+        d = torch.load(Path(a.panels) / f'{n}.pt', weights_only=False); use = chosen(d, a.every)[part::parts]; R = {}
         for i in use:
             o = np.argsort(d['time'][i], kind='stable'); X, Y, when = d['X'][i][o].astype(float), d['Y'][i][o].astype(float), np.asarray(d['time'][i])[o].astype(float)
             for f, k in CONDITIONS:
