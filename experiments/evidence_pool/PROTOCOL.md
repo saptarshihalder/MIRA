@@ -939,3 +939,36 @@ A density that was written from a table with false readings finds its own false 
    *Seen before.* The laboratory was used in part E with a calibration on healthy days; its reports from 10 to 21 March have been scored there. No window with failures in the calibration has been scored. The program was tried on five control windows of 8 March and on 5 March (calibration from 2 to 4 March) with all batteries healthy,
    once as recorded (50 windows; UPT / transformers trained on this situation 1.02 [1.00, 1.05], new / earlier mode 1.003 [0.999, 1.007]) and once with two inputs that climb to 122 degrees within 6 to 36 hours (50 windows; UPT / transformers trained on this situation 0.56 [0.43, 0.74], / those of part B 0.87 [0.78, 0.97], new / earlier
    mode 1.00 [0.96, 1.03]). Nothing was changed afterwards.
+
+### Outcome of item 8 (laboratory), 26 December 2026, 17:54 (IST)
+
+All 484 windows were scored once, from 17:27 to 17:53. The summary program computed 95% intervals only; the level 1 - .05/2 of the two primary comparisons was added to it while the scoring was running and before a score had been read.
+
+*Primary comparisons*, 156 windows with at least one false calibration reading, 40 targets, 5,368 reports: UPT / transformers trained on this situation 0.866 [0.774, 0.969], UPT / those of part B 0.894 [0.837, 0.955] (97.5% intervals). **Hypothesis (a) is met.**
+**Hypothesis (b) is not met.** On the control days the new mode's CRPS relative to the earlier silent mode is 1.013 [0.968, 1.060]; the upper end is above 1.02.
+
+*What was not expected.* On the control days, before any battery ran down, UPT is less accurate than the transformers trained on this situation (1.084 [1.033, 1.137]), than UPT that is told which readings are false (1.083 [1.020, 1.149]) and than the matched transformers that take all readings as true (1.072 [1.022, 1.126]). The earlier
+silent mode has the same weakness (1.070 [1.017, 1.126] relative to the transformers trained on this situation). In these two days UPT called 5.1% (8 March) and 3.6% (9 March) of the readings in the reports false, although the voltages were good; the calibration for 8 March comes from a Friday and a weekend.
+True readings under conditions that the calibration does not contain are thus partly taken for false ones. In part E, with a calibration from 5 to 9 March for the days after it, this did not show.
+
+| CRPS in degrees, mean over the targets | targets, windows, reports | UPT, new mode | UPT, earlier mode | UPT, told | trust all | trained, part B | trained on this situation | pair, told | detector | pair with UPT's weights | trained, part B, with UPT's calibration |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| control, 8 and 9 March | 50, 100, 4,706 | 0.236 | 0.232 | 0.211 | 0.213 | 0.230 | 0.210 | 0.216 | 0.285 | 0.238 | 0.238 |
+| from 12 March, no false calibration reading | 46, 228, 9,404 | 0.242 | 0.240 | 0.229 | 0.259 | 0.259 | 0.254 | 0.242 | 0.295 | 0.254 | 0.260 |
+| from 12 March, false calibration readings | 40, 156, 5,368 | 0.248 | 0.247 | 0.264 | 0.325 | 0.277 | 0.288 | 0.275 | 0.331 | 0.256 | 0.312 |
+| of these, reports without a false reading | 25, 156, 2,842 | 0.230 | 0.227 | 0.234 | 0.236 | 0.231 | 0.233 | 0.241 | 0.253 | 0.241 | 0.233 |
+| of these, reports with a false reading | 40, 156, 2,526 | 0.265 | 0.274 | 0.302 | 0.369 | 0.327 | 0.333 | 0.319 | 0.430 | 0.275 | 0.382 |
+| all windows from 12 March | 46, 384, 14,772 | 0.249 | 0.246 | 0.246 | 0.279 | 0.267 | 0.265 | 0.260 | 0.311 | 0.261 | 0.278 |
+
+| UPT, new mode, divided by (95% intervals) | UPT, earlier mode | UPT, told | trust all | trained, part B | trained on this situation | detector |
+|---|---|---|---|---|---|---|
+| control, 8 and 9 March | 1.013 [0.968, 1.060] | 1.083 [1.020, 1.149] | 1.072 [1.022, 1.126] | 1.004 [0.955, 1.056] | 1.084 [1.033, 1.137] | 0.814 [0.758, 0.874] |
+| from 12 March, no false calibration reading | 1.011 [0.992, 1.031] | 1.050 [0.998, 1.105] | 0.924 [0.845, 1.011] | 0.920 [0.864, 0.980] | 0.937 [0.872, 1.006] | 0.807 [0.746, 0.873] |
+| from 12 March, false calibration readings | 1.008 [0.980, 1.036] | 0.920 [0.833, 1.016] | 0.812 [0.713, 0.926] | 0.894 [0.844, 0.947] | 0.866 [0.786, 0.955] | 0.786 [0.715, 0.864] |
+| of these, one input | 1.033 [0.999, 1.068] | 0.958 [0.870, 1.054] | 0.873 [0.760, 1.001] | 0.934 [0.877, 0.995] | 0.905 [0.812, 1.009] | 0.860 [0.801, 0.922] |
+| of these, two inputs (24 windows) | 0.985 [0.928, 1.046] | 0.936 [0.783, 1.118] | 0.694 [0.515, 0.937] | 0.920 [0.782, 1.081] | 0.814 [0.672, 0.986] | 0.691 [0.533, 0.896] |
+| of these, three or more (9 windows) | 0.987 [0.874, 1.114] | 0.518 [0.202, 1.328] | 0.524 [0.278, 0.986] | 0.628 [0.517, 0.763] | 0.531 [0.278, 1.015] | 0.601 [0.374, 0.967] |
+| all windows from 12 March | 1.015 [0.997, 1.033] | 1.008 [0.961, 1.057] | 0.906 [0.841, 0.976] | 0.928 [0.886, 0.971] | 0.936 [0.888, 0.987] | 0.802 [0.754, 0.853] |
+
+As planned, no gain of the new over the earlier silent mode is seen here. From 12 March, UPT did not use 60% of the false calibration readings and 1.7% of the true ones; it recognized 89% of the false readings in the reports and called 3.6% of the true ones false (earlier mode 60% and 1.8%).
+The central 90% intervals contained 88% of the targets (UPT), 88% (transformers trained on this situation), 85% (those of part B).

@@ -67,7 +67,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`). With the same random numbers it gives exactly the answers of `score_third.py`; the example takes
 about half a minute.
 
-`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration) and the two experiments with a
+`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration, `necessity.py`: every rule with the guarantee of Theorem 6 contains such a union) and the two experiments with a
 known law.
 
 `requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on

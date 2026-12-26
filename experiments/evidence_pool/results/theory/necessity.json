@@ -1,0 +1,29 @@
+{
+ "3 sensors, 1 false": {
+  "rules": 256,
+  "all_rules": true,
+  "union_is_part": true,
+  "guarantee_is_joint_coverage": true,
+  "union_has_same_guarantee": true,
+  "laws": 200,
+  "largest_difference_of_the_smallest_length": 0.0
+ },
+ "4 sensors, 1 false": {
+  "rules": 4000,
+  "all_rules": false,
+  "union_is_part": true,
+  "guarantee_is_joint_coverage": true,
+  "union_has_same_guarantee": true,
+  "laws": 0,
+  "largest_difference_of_the_smallest_length": null
+ },
+ "4 sensors, 2 false": {
+  "rules": 4000,
+  "all_rules": false,
+  "union_is_part": true,
+  "guarantee_is_joint_coverage": true,
+  "union_has_same_guarantee": true,
+  "laws": 0,
+  "largest_difference_of_the_smallest_length": null
+ }
+}
