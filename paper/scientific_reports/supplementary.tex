@@ -1635,9 +1635,38 @@ In all other respects, the test is that of the silent faults above, with the sam
 
 [table-newkinds-each]
 
-\paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has [cert-mean] on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. [third certificate]
+\paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has 47 on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. All six shares lie above the guarantee, and so do their $95\%$ intervals. As is common for intervals of this kind\cite{barber2021jackknife}, they are close to $1-\alpha$ and not to the guaranteed $1-2\alpha$. On single networks with few windows they scatter more. The lowest share for $\alpha=0.05$ is 89\%, for two silent sensors and ozone with eight windows. An ordinary interval has the same guarantee for one fixed pattern only. Its worst case lies clearly below $90\%$, both under all patterns at once and under the most harmful false reading. The nominal $90\%$ intervals of the networks fare worse, also those of the transformers that were trained on faults. The certified intervals are shorter than expected from the development windows, where they had been $2.2$ to $2.5$ times as long as ordinary ones for lost sensors, $1.8$ times for one silent sensor and $2.3$ times for two.
 
-[table-certificate]
+\begin{table}[ht]
+\caption{\label{tab:s-certificate}Certified intervals in the third test.}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Covered (\%), & Covered (\%), & Relative \\
+ & certified & ordinary & length \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{$\alpha=0.05$, guarantee $90\%$}} \\
+All $2{,}048$ announced patterns at once & 95.9 [94.5, 97.3] & 58.3 [54.6, 62.0] & 1.76 / 1.78 / 1.81 / 1.82 \\
+Whatever one silent sensor reports & 96.2 [95.5, 96.9] & 73.7 [69.3, 78.1] & 1.38 / 1.55 \\
+Whatever two silent sensors report & 96.0 [95.2, 96.9] & -- & 1.69 / 2.19 \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{$\alpha=0.1$, guarantee $80\%$}} \\
+All $2{,}048$ announced patterns at once & 92.0 [90.1, 94.0] & 40.6 [36.7, 44.6] & 1.79 / 1.82 / 1.85 / 1.90 \\
+Whatever one silent sensor reports & 92.1 [91.1, 93.1] & 61.1 [56.7, 65.4] & 1.39 / 1.55 \\
+Whatever two silent sensors report & 91.9 [90.9, 92.9] & -- & 1.71 / 2.20 \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{Central $90\%$ intervals of the networks: all readings true (left), most harmful false reading (right)}} \\
+UPT's density & 91.2 [90.2, 92.1] & 57.6 [53.1, 62.2] & \\
+Two matched transformers & 91.1 [90.1, 92.2] & 51.8 [47.8, 55.7] & \\
+The same, trained on faults & 91.2 [90.1, 92.2] & 66.0 [63.5, 68.4] & \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Shares of the reports whose target is covered, with $95\%$ intervals over the 60 groups ($595$ windows). \emph{Ordinary} intervals are leave-one-out intervals of the same density: with one threshold for each pattern in the first line, and with all readings taken as true under the most harmful single false reading in the second. Lengths are geometric means relative to the ordinary intervals: for zero, three, six and nine lost sensors, and without / with a fault.
+\end{minipage}
+\end{table}
 
 \paragraph{Named sensors.} Part (c) of Theorem~\ref{thm:s-certificate} was tested on every second window with at least $39$ complete calibration rows. All complete reports were judged, with the five kinds of faults above in zero to three sensors. The family contains all sets of at least $11-K$ sensors, with $K=1$ or $K=2$. By the paragraph on all numbers $k$ at once in Section~\ref{sn:silent}, the theorem then covers three statements at once: which sensors are false, that more than $K$ readings are false (an alarm), and that at least a certain number of them are. A report counts as an error if any of them is wrong. [third named]
 

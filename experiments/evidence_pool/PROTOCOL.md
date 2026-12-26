@@ -777,3 +777,34 @@ read and before the scoring of the unseen kinds had started. It is therefore a d
   the unseen kinds).
 * Reported are the CRPS ratios of UPT to TabICLv2 on the same reports, and those of the protected to the unprotected TabICLv2, with 95% intervals by the groups and by the networks.
 * The program was tried on three development windows. On other development windows, UPT's CRPS had been 18% lower than that of TabICLv2 in this strong form with all sensors and 6% lower with nine lost sensors (`readers.py`).
+
+## After the certified intervals (part D), 26 December 2026, 15:08 (IST)
+
+`certify.py` ran once, from 13:39 to 15:04, on every second window. Of these 708 windows, 595 in all 60 groups have at least 39 complete calibration rows (47.1 on average) and six complete reports. Shares in percent with
+95% intervals over the groups; ratios of lengths are geometric means.
+
+| | a = 0.05, guarantee 90% | a = 0.1, guarantee 80% |
+|---|---|---|
+| **Theorem 6 (a):** target covered under all 2,048 sets of lost sensors at once | 95.9 [94.5, 97.3] | 92.0 [90.1, 94.0] |
+| the same for ordinary intervals (one threshold per set) | 58.3 [54.6, 62.0] | 40.6 [36.7, 44.6] |
+| average set: certified | 99.5 [99.1, 99.8] | 99.3 [98.8, 99.7] |
+| average set: ordinary | 96.3 [95.5, 97.1] | 92.1 [90.8, 93.4] |
+| length certified / ordinary, 0 lost sensors | 1.76 [1.68, 1.85] | 1.79 [1.72, 1.86] |
+| length certified / ordinary, 3 lost sensors | 1.78 [1.70, 1.87] | 1.82 [1.75, 1.89] |
+| length certified / ordinary, 6 lost sensors | 1.81 [1.74, 1.90] | 1.85 [1.78, 1.93] |
+| length certified / ordinary, 9 lost sensors | 1.82 [1.75, 1.89] | 1.90 [1.83, 1.98] |
+| **Theorem 6 (b):** target covered whatever one silent sensor reports | 96.2 [95.5, 96.9] | 92.1 [91.1, 93.1] |
+| target covered whatever two silent sensors report | 96.0 [95.2, 96.9] | 91.9 [90.9, 92.9] |
+| length for one silent sensor / ordinary interval of all sensors, no fault | 1.38 [1.33, 1.42] | 1.39 [1.35, 1.43] |
+| length for two silent sensors / ordinary interval, no fault | 1.69 [1.61, 1.77] | 1.71 [1.65, 1.78] |
+| one artificial fault, interval for one silent sensor: covered | 98.8 [98.4, 99.3] | 97.1 [96.5, 97.8] |
+| ordinary interval of all sensors under the most harmful single false reading | 73.7 [69.3, 78.1] | 61.1 [56.7, 65.4] |
+
+Nominal 90% intervals without a certificate, without a fault and under the most harmful single false reading: UPT's density 91.2 [90.2, 92.1] and 57.6 [53.1, 62.2]; matched transformers 91.1 [90.1, 92.2] and 51.8 [47.8, 55.7]; transformers
+trained on faults 91.2 [90.1, 92.2] and 66.0 [63.5, 68.4].
+
+* All six intervals lie above the guaranteed share, so the theorem is not contradicted. Networks with few windows scatter: two silent sensors, a = .05, lowest for ozone with 89% of the reports; one silent sensor, lowest for the speed of traffic
+  with 94%.
+* Under the worst single false reading, the nominal 90% intervals of every system without a certificate cover the target in 52 to 66% of the reports only, also those of the transformers that were trained on faults.
+* The intervals are shorter relative to ordinary ones than on the development windows (2.2 to 2.5 for lost sensors, 1.84 and 2.31 for one and two silent sensors).
+* `check_third.py` computes the six shares a second time without the functions of `analyze_third.py`, with the same result. The report of Figure 6 was chosen by the rule of `example_certificate.py`: the median length relative to an ordinary interval.
