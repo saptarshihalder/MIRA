@@ -51,6 +51,16 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `exact_crps.py`, `check_precision.py`, `check_quantiles.py`, `repeats.py` | numerical checks and the analysis of repeated target values, all added after the scoring |
 | `devpanel.py`, `devscore.py`, `devcomb.py` | development windows (before 10 September 2026) used to choose the designs |
 
+| Your own data | Purpose |
+|---|---|
+| `apply.py` | UPT for a table of your own, on an ordinary processor: a CSV file with 20 to 48 calibration rows and any number of reports goes in; median, 90% interval, certified interval, alarm and the probability of every reading of being false come out |
+| `example/` | an example: a temperature sensor of the laboratory, whose neighbours fail one after the other (`laboratory.csv`), and what was really measured (`laboratory_truth.csv`, not used by the program) |
+
+    python apply.py example/laboratory.csv --target target --out answers.csv
+
+The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`). With the same random numbers it gives exactly the answers of `score_third.py`; the example takes
+about half a minute.
+
 `theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5) and the two experiments with a
 known law.
 

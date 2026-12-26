@@ -12,6 +12,7 @@ Code, protocols, data and results of this paper:
 |---|---|
 | code, the order in which to run it, package versions | [`experiments/evidence_pool`](experiments/evidence_pool) (`README.md`, `steps.sh`, `requirements.txt`) |
 | dated protocols of the three tests and of the laboratory with all amendments | [`experiments/evidence_pool/PROTOCOL.md`](experiments/evidence_pool/PROTOCOL.md) |
+| UPT for a table of your own (`apply.py`) with an example | [`experiments/evidence_pool`](experiments/evidence_pool#readme) |
 | scores of every method on every test window | [`experiments/evidence_pool/results`](experiments/evidence_pool/results) |
 | sensor data with digests | [`data_snapshots/v16`](data_snapshots/v16) and [`v17`](data_snapshots/v17) (training and first test), [`second`](data_snapshots/second) (second test), [`third`](data_snapshots/third) (third test: twelve new networks in seven countries), [`lab`](data_snapshots/lab) (laboratory with failing batteries); [sources and terms of use](data_snapshots/README.md) |
 | manuscript, supplement, figures | [`paper/scientific_reports`](paper/scientific_reports) |

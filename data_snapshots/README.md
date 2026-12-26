@@ -30,7 +30,8 @@ wind farms: one month earlier). Stations with readings on fewer than 80% of the 
 
 **The laboratory** (`lab/readings.npz`). Temperature in degrees Celsius and battery voltage of 54 wireless sensors in the Intel Berkeley Research Lab, 28 February to 3 April 2004: the last
 reading of every sensor in every half hour, made by `lab.py` from the log of <https://db.csail.mit.edu/labdata/labdata.html>. The page grants permission to use and reproduce the data and asks for an
-acknowledgement of Peter Bodik, Wei Hong, Carlos Guestrin, Sam Madden, Mark Paskin and Romain Thibaux, who collected them.
+acknowledgement of Peter Bodik, Wei Hong, Carlos Guestrin, Sam Madden, Mark Paskin and Romain Thibaux, who collected them. The two tables in
+`experiments/evidence_pool/example` hold the readings of one target of this record and of its eleven input sensors.
 
 **Format.** Every `.npz` file holds `V` (time, station; 32-bit floating point), `ts` (UTC) and `ids` (station numbers); the files of `v10`, `v16` and
 `v17` also hold `lat` and `lon`. The `.json` file of the same name describes the origin of the file. In `v16`, `v17`, `second` and `third` it also contains the

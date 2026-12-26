@@ -113,6 +113,16 @@ def more3(R, fmt):
         for a in ('0.05', '0.1'):
             r, q = C[a], a.replace('0.', ''); V |= {f'lc_all_{q}': f(100 * r['announced']['all_sets']['mean'], 0), f'lc_ord_{q}': f(100 * r['announced']['ordinary_all_sets']['mean'], 0), f'lc_attack_{q}': f(100 * r['attack']['mean'], 0)} | {f'lc_sure{k}_{q}': f(100 * r[f'silent{k}']['sure']['mean'], 0) for k in (1, 2)}
         V |= {f'lc_nominal_{k}': f(100 * v['cover']['mean'], 0) for k, v in C['nominal'].items()} | {f'lc_nominal_attack_{k}': f(100 * v['attack']['mean'], 0) for k, v in C['nominal'].items()}
+    # ---------------------------------------------------------------- a foundation model for tables on the twelve networks
+    A = load('third_tabicl', 'analysis.json')
+    if A:
+        Q = A['ratio']; V |= dict(i3_windows=big(A['windows']), i3_groups=str(A['groups'])); pm = lambda v: f"{f(v['ratio'], 2)}$\\,\\pm\\,${f((v['hi'] - v['lo']) / 2, 2)}"; TEN = ['seen|1', 'seen|2', 'seen|3', 'new|1', 'new|3', 'new|5']
+        for k, v in Q.items():
+            c, x = k.split('|', 1)[0] + k.split('|')[1], k.split('|')[2]; three(f"i3_{x.replace('/tabicl_', '_vs_').replace('/', '_vs_')}_{c}", v)
+        rows = [' & '.join([n, pm(Q[f'seen|0|{"upt" if x == "upt" else "pair_told"}/tabicl_told']), *(pm(Q[f'lost|{k}|{x}/tabicl_told']) for k in LOST[1:]), '', '']) for x, n in (('upt', 'UPT / TabICLv2'), ('pair', 'Matched / TabICLv2'))]
+        rows += ['\\midrule', '\\emph{Silent faults} & \\multicolumn{3}{c}{The five kinds} & \\multicolumn{3}{c}{Kinds no network has seen} \\\\', '\\cmidrule(lr){2-4}\\cmidrule(l){5-7}', '\\emph{Faulty sensors} & 1 & 2 & 3 & 1 & 3 & 5 \\\\', '\\midrule']
+        rows += [' & '.join([n, *(pm(Q[f'{k}|{x}']) if f'{k}|{x}' in Q else '--' for k in TEN)]) for x, n in (('upt/tabicl_trust', 'UPT / TabICLv2, trusting'), ('upt/tabicl_detector', 'UPT / TabICLv2, with a detector'), ('upt/tabicl_told', 'UPT / TabICLv2, told'), ('tabicl_imagined/tabicl_trust', 'TabICLv2, protected by UPT / trusting'), ('tabicl_imagined/tabicl_detector', 'TabICLv2, protected by UPT / with a detector'), ('tabicl_imagined/tabicl_told', 'TabICLv2, protected by UPT / told'))]
+        V['table_tabicl3'] = table('tab:s-tabicl-third', 'TabICLv2 on the twelve networks of the third test.', 'lrrrrrr', '\\emph{Announced failures} & \\multicolumn{4}{c}{Lost sensors} & & \\\\\n\\cmidrule(lr){2-5}\n & 0 & 3 & 6 & 9 & & ', rows, f"Ratio of the CRPS of two systems on every eighth window (${V['i3_windows']}$ windows in {V['i3_groups']} groups); the number after $\\pm$ is half the width of the $95\\%$ interval over the groups. UPT is not told which readings are false. TabICLv2 receives a new context for every set of readings. This comparison was added after the primary results had been read.", 'footnotesize', sep='\\setlength{\\tabcolsep}{4pt}\n')
     # ---------------------------------------------------------------- settings and computing times
     A = load('settings.json')
     if A:

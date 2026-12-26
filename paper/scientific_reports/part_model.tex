@@ -13,7 +13,7 @@ A query is answered by conditioning this density on the sensors that work. Each 
 \pi_c(x_S)=\frac{\omega_c\,Q_c(x_S)}{\sum_b\omega_b\,Q_b(x_S)} ,
 \label{eq:bayes}
 \end{equation}
-where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive} the gate is a free output of the network. Here it is computed, and this keeps all answers consistent.
+where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive}, this weight is a free output of the network. Here it is computed, which keeps all answers consistent.
 
 \begin{figure}[t]
 \centering
