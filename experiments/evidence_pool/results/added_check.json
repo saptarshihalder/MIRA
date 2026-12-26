@@ -358,5 +358,43 @@
    0.9424749707275495
   ],
   "windows": 575
+ },
+ "TabPFN-3.5, silent faults, added": {
+  "seen|3": {
+   "ratio": 0.9422331584453505,
+   "lo": 0.8937554269248894,
+   "hi": 0.9933403458354736,
+   "groups": 60,
+   "better": 37,
+   "windows": 354,
+   "reports": 2124,
+   "leave_one_out": [
+    0.9277076080316888,
+    0.9643254431092653
+   ],
+   "windows_equal": 0.9568701062681153,
+   "wilcoxon": 0.01812402266513059,
+   "permutation": 0.010499475026248688,
+   "permutation_networks": 0.0634765625,
+   "networks_better": 9
+  },
+  "new|5": {
+   "ratio": 0.7342213389045612,
+   "lo": 0.662312107896436,
+   "hi": 0.8139379728614311,
+   "groups": 60,
+   "better": 52,
+   "windows": 354,
+   "reports": 2124,
+   "leave_one_out": [
+    0.720436324315182,
+    0.7836897647226545
+   ],
+   "windows_equal": 0.7485332760460173,
+   "wilcoxon": 6.594295010534827e-09,
+   "permutation": 4.999750012499375e-05,
+   "permutation_networks": 0.00048828125,
+   "networks_better": 12
+  }
  }
 }

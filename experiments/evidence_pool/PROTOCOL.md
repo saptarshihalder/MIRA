@@ -1514,3 +1514,20 @@ Secondary results (95% intervals), all 48 reports of 708 windows if nothing else
 
 TabPFN-3.5 gets a context of its own on more reports with silent faults (`tabpfn_third.py --silent`): every eighth report from the 5th to the 45th, evenly spread over the window, in the same 354 windows, for three faults of the learned kinds and five of the unseen kinds; the sensors that the classical detector drops are left out of the context, as before. Two comparisons, UPT / TabPFN-3.5 in this
 form on these 2,124 reports, with 97.5% intervals. They were added with the other results in view and are no preregistered test; they are reported whatever they show. As a check, one report of every part that has been answered before is answered again.
+
+### Outcome of the added check, 27 December 2026, 01:04 (IST)
+
+354 windows in 60 groups, 2,124 reports with a context of their own; ratios of the CRPS with 97.5% intervals over the groups:
+
+| condition | UPT / TabPFN-3.5, own context | groups better | networks as units, better |
+|---|---|---|---|
+| 3 silent faults, learned kinds | 0.942 [0.894, 0.993] | 37 of 60 | 0.953 [0.903, 1.005], 9 |
+| 5 silent faults, unseen kinds | 0.734 [0.662, 0.814] | 52 of 60 | 0.776 [0.675, 0.893], 12 |
+
+With silent faults, UPT is thus more accurate than TabPFN-3.5 in its strongest form as well: its error is 6% lower for three faults of the learned kinds and 27% lower for five of the unseen kinds. The two reports per window of item 10 had not shown this: hardly any fault had begun before the first of them, and about half before the second. These two comparisons were planned after the results of item 10 had been seen, and they are
+labelled as added wherever they are reported. Item 10 stays as it is: none of its twelve planned comparisons showed a lead.
+
+Further ratios (95% intervals) on the same reports, relative to TabPFN-3.5 with a context of its own, for three faults of the learned and five of the unseen kinds: TabPFN-3.5 with the rows that UPT imagines 0.939 [0.906, 0.973] and 0.747 [0.684, 0.816]; UPT with TabPFN-3.5 as its reader 0.917 [0.879, 0.956] and 0.724 [0.663, 0.792]; TabPFN-3.5 with the detector and the common context
+1.025 [1.006, 1.044] and 1.001 [0.974, 1.029]; two matched transformers with the detector 0.998 [0.969, 1.028] and 0.995 [0.963, 1.028]; two matched transformers trained on faults 1.014 [0.975, 1.054] and 0.939 [0.873, 1.009].
+
+*Checks.* 288 scores that item 10 already contains (12 reports per network and condition) were computed again; the largest difference is .0004 standard deviations. `check_added.py` computes both comparisons a second time from the single scores with the same result; with one network left out, the ratios lie between .928 and .964 and between .720 and .784; if whole groups are exchanged at random, P is .010 and .00005.

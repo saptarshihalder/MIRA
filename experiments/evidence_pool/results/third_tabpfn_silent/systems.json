@@ -1,0 +1,34 @@
+{
+ "systems": [
+  "trust",
+  "detector",
+  "told",
+  "imagined",
+  "tied",
+  "density",
+  "context"
+ ],
+ "seen": [
+  0,
+  3
+ ],
+ "new": [
+  5
+ ],
+ "lost": [
+  0,
+  3,
+  6,
+  9
+ ],
+ "every": 2,
+ "own_contexts": [
+  4,
+  24
+ ],
+ "sets": 16,
+ "rows": 16,
+ "package": "tabpfn 9.1.0",
+ "model": "v3.5",
+ "members": 8
+}

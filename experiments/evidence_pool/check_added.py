@@ -1,7 +1,7 @@
 """Second computation of items 10 and 11 of the third test (PROTOCOL.md) from the single scores, without the functions of tabpfn_third.py, lattice.py and analyze_*.py: TabPFN-3.5 on the twelve
 networks, and the certified intervals from all subsets of the working sensors. Further checks for the primary comparisons: one network left out at a time, all windows with equal weight, a signed-rank
 test, permutation tests that flip the sign of whole groups and of whole networks. For the intersections: never longer than the certified interval, and both cover all sets in the same reports.
-Written before the results of items 10 and 11 were known.
+Written before the results of items 10 and 11 were known; the part `late` was written after them.
 
     python check_added.py --out results/added_check.json
 """
@@ -47,6 +47,27 @@ def tabpfn():
     return out
 
 
+def late():
+    """The two comparisons that were added after item 10: TabPFN-3.5 with a context of its own for the 5th, 13th, ... 45th report of the windows with silent faults"""
+    given = json.loads((R / 'third_tabpfn_silent/analysis.json').read_text()); own, out, rows = {}, {}, {'seen|3': [], 'new|5': []}; where = np.arange(4, 48, 8)
+    for folder, k, c in (('third', 3, 'seen|3'), ('third_unseen', 5, 'new|5')):
+        j = json.loads((R / folder / 'systems.json').read_text())['silent'].index('upt')
+        for p in (R / folder).glob('*_[0-9]*.npz'):
+            z = np.load(p); [own.__setitem__((p.stem.rsplit('_', 1)[0], str(key), c), v[j, 0].astype(np.float64)) for key, v in zip(z['keys'], z[f'silent|{k}'])]
+    for p in sorted((R / 'third_tabpfn_silent').glob('*_[0-9]*.npz')):
+        z = np.load(p); n = p.stem.rsplit('_', 1)[0]
+        for c in rows:
+            for key, v in zip(map(str, z['keys']), z[c]):
+                assert np.isfinite(v[0, where]).all(); rows[c].append((n, key.split('|')[0], own[n, key, c][where].sum(), v[0, where].astype(np.float64).sum()))
+    for c, r in rows.items():
+        s = {}; [s.setdefault((n, day), np.zeros(2)).__iadd__((x, y)) for n, day, x, y in r]; x = np.array([math.log(v[0] / v[1]) for v in s.values()]); big = np.array([u[0] for u in s]); names = sorted(set(big)); m, lo, hi = interval(x, 1 - .05 / 2); g = given['primary'][f'{c}|upt/tabpfn_context']
+        assert near(math.exp(m), g['ratio']) and near(math.exp(lo), g['lo']) and near(math.exp(hi), g['hi']) and g['groups'] == len(x) and g['windows'] == len(r), (c, math.exp(m), g)
+        net = np.array([x[big == n].mean() for n in names]); every = np.array(list(itertools.product((-1., 1.), repeat=len(net)))); flips = rng.choice([-1., 1.], (20000, len(x)))
+        d = out[c] = dict(ratio=math.exp(m), lo=math.exp(lo), hi=math.exp(hi), groups=len(x), better=int((x < 0).sum()), windows=len(r), reports=len(r) * len(where), leave_one_out=[min(v := [math.exp(x[big != n].mean()) for n in names]), max(v)], windows_equal=math.exp(np.mean([math.log(p / q) for *_, p, q in r])), wilcoxon=float(stats.wilcoxon(x).pvalue), permutation=float((1 + (np.abs(flips @ x / len(x)) >= abs(m) - 1e-15).sum()) / 20001), permutation_networks=float((np.abs(every @ net / len(net)) >= abs(net.mean()) - 1e-12).mean()), networks_better=int((net < 0).sum()))
+        print(f"{c:7s} upt / own context, added {d['ratio']:.4f} [{d['lo']:.4f}, {d['hi']:.4f}] windows {d['windows']} reports {d['reports']} | one network left out {d['leave_one_out'][0]:.3f} to {d['leave_one_out'][1]:.3f} | windows with equal weight {d['windows_equal']:.3f} | P signed ranks {d['wilcoxon']:.1e}, groups flipped {d['permutation']:.1e}, networks flipped {d['permutation_networks']:.4f}")
+    return out
+
+
 def lattice():
     given = json.loads((R / 'third_lattice/analysis.json').read_text()); used, out = set(), {}; whole, length, empty, longer, same = {}, {}, {}, 0, True
     for p in sorted((R / 'third_lattice').glob('*_[0-9]*.npz')):
@@ -71,7 +92,7 @@ def lattice():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default='results/added_check.json'); ap.add_argument('--results', default='results'); a = ap.parse_args(); R = Path(a.results); out = {}
-    for name, folder, f in (('TabPFN-3.5', 'third_tabpfn', tabpfn), ('intersections', 'third_lattice', lattice)):
+    for name, folder, f in (('TabPFN-3.5', 'third_tabpfn', tabpfn), ('intersections', 'third_lattice', lattice), ('TabPFN-3.5, silent faults, added', 'third_tabpfn_silent', late)):
         if (R / folder / 'analysis.json').exists():
             print(name); out[name] = f()
     Path(a.out).write_text(json.dumps(out, indent=1)); print('the summaries agree with the single scores')
