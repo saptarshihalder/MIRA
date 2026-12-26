@@ -165,6 +165,7 @@ once lab_groups_summary $P groups_third.py --lab x --out results/lab_groups --su
 once third_tabpfn_analysis $P tabpfn_third.py --out results/third_tabpfn --summary results/third_tabpfn/analysis.json
 four third_lattice $P lattice.py --panels third_panels --out results/third_lattice                              # intersections of the certified intervals, on windows that part D did not use
 once third_lattice_analysis $P lattice.py --out results/third_lattice --summary results/third_lattice/analysis.json
+once added_check $P check_added.py --out results/added_check.json                                                # TabPFN-3.5 and the intersections a second time
 once operation_check $P check_operation.py --out results/operation_check.json                                       # items 6 to 9 computed a second time from the single scores
 once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
 once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json

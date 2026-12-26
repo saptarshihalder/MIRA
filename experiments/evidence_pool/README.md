@@ -34,7 +34,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `lab.py` | real silent failures: 54 temperature sensors in a laboratory whose batteries ran down in 2004 |
 | `tabpfn_third.py`, `modal_tabpfn.py` | TabPFN-3.5 on the twelve networks: alone in its strongest form, and as the reader of UPT, with announced failures and with silent faults; it needs a licence key and a graphics card |
 | `lattice.py` | a sharper certificate: all intervals of `certify.py` hold at once, so their intersection over all subsets of the sensors that have arrived holds as well |
-| `check_third.py`, `check_operation.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares, for failures in the reports and for failures at any time; the laboratory with systems that are told exactly which readings are false |
+| `check_third.py`, `check_operation.py`, `check_added.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares, for failures in the reports and for failures at any time; the laboratory with systems that are told exactly which readings are false |
 | `example_certificate.py` | the report of Figure 6, chosen by a rule |
 | `dev_third.py`, `settings.py` | development windows for these programs, and how much the chosen numbers of the silent mode matter |
 | `later_third.py` | the windows of the third test with the calibration first and all reports later; planned before any result of the third test was read |
