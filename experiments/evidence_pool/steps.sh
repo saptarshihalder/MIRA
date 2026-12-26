@@ -161,6 +161,10 @@ once third_groups_analysis $P groups_third.py --out results/third_groups --summa
 if [ -f data.txt.gz ]; then once humidity $P lab.py --table data.txt.gz --quantity humidity --data ../../data_snapshots/lab/humidity.npz; fi
 four lab_groups $P groups_third.py --lab ../../data_snapshots/lab/humidity.npz --out results/lab_groups           # the same with the relative humidity of the laboratory
 once lab_groups_summary $P groups_third.py --lab x --out results/lab_groups --summary results/lab_groups.json
+# TabPFN-3.5 on the twelve networks: modal_tabpfn.py with "tabpfn_third.py --out results/third_tabpfn --part i/12", i = 0 to 11, then
+once third_tabpfn_analysis $P tabpfn_third.py --out results/third_tabpfn --summary results/third_tabpfn/analysis.json
+four third_lattice $P lattice.py --panels third_panels --out results/third_lattice                              # intersections of the certified intervals, on windows that part D did not use
+once third_lattice_analysis $P lattice.py --out results/third_lattice --summary results/third_lattice/analysis.json
 once operation_check $P check_operation.py --out results/operation_check.json                                       # items 6 to 9 computed a second time from the single scores
 once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
 once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json

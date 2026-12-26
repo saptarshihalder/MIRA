@@ -1395,3 +1395,28 @@ unseen kinds. Compared with TabICLv2 that is told which readings are false, UPT 
 | announced, lost: 6 | two matched transformers / TabICLv2, told | 1.035 [0.981, 1.091] | 1.014 [0.944, 1.088], 5 |
 | announced, lost: 9 | UPT / TabICLv2, both told | 0.969 [0.929, 1.010] | 0.970 [0.949, 0.992], 10 |
 | announced, lost: 9 | two matched transformers / TabICLv2, told | 1.004 [0.960, 1.050] | 0.998 [0.973, 1.024], 8 |
+
+### Planned on 27 December 2026, 00:33 (IST), before any of the scores described here existed
+
+10. *TabPFN-3.5 on the twelve networks* (`tabpfn_third.py`). Since its licence key has been renewed, the strongest general model for tables at hand can be asked on networks that neither it nor UPT has seen. Reports, lost sensors, faults and UPT's scores are those of parts A to C and of item 3; TabPFN-3.5 runs with the settings of
+    the earlier tests. No score of TabPFN-3.5 on these networks exists yet.
+
+    *Systems.* TabPFN-3.5 in its strongest form: with all sensors it is fitted, in context, to the calibration rows of the window. For announced failures it gets a context of its own for the report, from which the lost sensors are left out; with silent faults the sensors that the classical detector drops are left out. UPT as in parts
+    A to C. And *UPT with TabPFN-3.5 as its reader*: half the answer of the written density and half the mean answer of TabPFN-3.5 to 16 complete rows per report, which are drawn from the density (with silent faults from its weights of all 2,048 sets of failed sensors). Theorem 4 holds for any reader; nothing is trained or chosen for this one.
+
+    *Windows.* Every second window of the twelve networks, as in item 3 (708 windows, 60 groups). A context of its own needs a separate fit for every report; it is therefore built for two reports (the 1st and the 25th) of every fourth window (354 windows), and all comparisons with this form use the same reports.
+
+    *Primary comparisons* (twelve; CRPS ratio, geometric mean over the 60 groups, t intervals at the level 1 - .05/12; "more accurate" only if the whole interval lies below one): UPT with TabPFN-3.5 as its reader, and UPT, each against TabPFN-3.5 in its strongest form, with 0, 3, 6 and 9 lost sensors, three silent faults of the kinds of part B and five
+    silent faults of the unseen kinds.
+    *Hypotheses:* (a) UPT with TabPFN-3.5 as its reader is more accurate than TabPFN-3.5 in all six conditions. (b) UPT is more accurate with silent faults. For UPT with announced failures no lead is expected, because TabICLv2 was level with it on these networks. Everything is reported, whatever it shows.
+    *Secondary* (95% intervals): the form in which lost readings are marked as missing in the common context, on all reports; TabPFN-3.5 that takes all readings as true or is told; its answers to the imagined rows alone; the two matched transformers against TabPFN-3.5; coverage; no fault with the silent mode (the cost of the protection).
+
+    *Seen before.* 32 development windows of four networks on which UPT's writer was trained, so that they favour it. The own contexts were 5 to 6% better than readings marked as missing (3, 6 and 9 lost sensors, intervals contain one), which is why they are the opponent. UPT with TabPFN-3.5 as its reader had .92, .92, .92 and .86 times the
+    error of TabPFN-3.5 with readings marked as missing (0, 3, 6 and 9 lost), and .89 and .86 times that of TabPFN-3.5 with the detector (three known and five unseen faults). The program was then changed to the numbers of windows and reports above and tried with a made-up model in place of TabPFN-3.5.
+
+11. *A sharper certificate from the same event* (`lattice.py`). With probability at least 1 - 2a, the intervals C_S of part D hold for all 2,048 sets S of sensors at once (Theorem 6 (a)). On this event the target lies in C_R for every subset R of the sensors that have arrived. The intersection of these intervals therefore has the same guarantee for all sets at
+    once, and it is never longer than C_S. If it is empty, which happens with probability at most 2a, C_S is given. Nothing else changes: same density, same thresholds, no new assumption.
+
+    *Test.* The windows of the twelve networks that part D did not use (702 windows, those with at least 39 complete calibration rows, two complete reports each), a = .05 and .1. (a) The share of reports whose target is covered under all 2,048 sets at once has to be at least 90 and 80%; the statement would be contradicted if a 95% interval lay below. For the intersection
+    and for the C_S this is the same event, so (a) repeats part D on new windows. (b) Length of the intersection relative to C_S and to the ordinary interval with 0, 3, 6 and 9 lost sensors (descriptive, 95% intervals over the groups); reports without a finite interval are left out of the ratios and counted.
+    *Seen before:* 72 development windows (four networks, writer trained without them). All sets at once were covered in 96 and 91% of the reports; the intersection was .76, .81, .87 and .94 times as long as C_S with 0, 3, 6 and 9 lost sensors (a = .05), and .69, .79, .84 and .92 times (a = .1). For silent failures the same idea brought no clear gain; the rule of part D stays.
