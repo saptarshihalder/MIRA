@@ -35,7 +35,7 @@ def logs(rows, keep=lambda r: True, single=False):
 
 def network_rows(folder, systems, pair, condition):
     rows = []
-    for p in sorted(Path(folder).glob('*_[0-9].npz')):
+    for p in sorted(Path(folder).glob('*_[0-9]*.npz')):
         z = np.load(p); n = p.stem.rsplit('_', 1)[0]; c = z[f'crps|{condition}'].astype(np.float64)
         for i, k in enumerate(z['keys']):
             rows.append(((n, str(k).split('|')[0]), n, c[i][[systems.index(s) for s in pair]].sum(1), c.shape[2]))
@@ -66,7 +66,7 @@ def check(rows, given, many, nets):
 def covered(folder, given):
     """Item 7: share of the targets in the union of the intervals of all sets, mean over the groups, for every condition and level"""
     T, count = defaultdict(lambda: defaultdict(list)), 0
-    for p in sorted(Path(folder).glob('*_[0-9].npz')):
+    for p in sorted(Path(folder).glob('*_[0-9]*.npz')):
         z = np.load(p); n = p.stem.rsplit('_', 1)[0]; count += len(z['keys'])
         for c in ('healthy', 'faulty', 'impostor'):
             for a in (.05, .1):

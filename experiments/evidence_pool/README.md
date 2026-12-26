@@ -78,6 +78,6 @@ filters over the sets of failed sensors, the hidden states and the certified int
 known law.
 
 `requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on
-its processors; `cpu_final.py`: training without a graphics card). `results/` holds the scores of every test window, from which all numbers, tables and
+its processors; `modal_map.py`: many independent parts of the third test side by side on its processors; `cpu_final.py`: training without a graphics card). `results/` holds the scores of every test window, from which all numbers, tables and
 figures of the paper are computed by `paper/scientific_reports/tools`. `results/second_dev/` is only a test of the scripts. `scratch/` holds
 old versions of scripts and tests; nothing in it belongs to the results.

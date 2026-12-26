@@ -1,0 +1,33 @@
+{
+ "systems": [
+  "trust",
+  "detector",
+  "told",
+  "imagined"
+ ],
+ "seen": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "new": [
+  1,
+  3,
+  5
+ ],
+ "lost": [
+  3,
+  6,
+  9
+ ],
+ "some": 8,
+ "imagined": [
+  "seen|0",
+  "seen|3",
+  "new|5"
+ ],
+ "every": 8,
+ "package": "tabicl 2.2.1",
+ "checkpoint": "tabicl-regressor-v2-20260212"
+}

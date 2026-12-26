@@ -1142,3 +1142,256 @@ By the rule of the plan, UPT is more accurate than TabPFN-3.5 with 0, 3 and 6 lo
 * Check: the ratios, intervals and P values were computed a second time without the functions of `analyze_second.py`, with equal results. All 3,617 values of the analysis of 25 December are unchanged.
 
 TabPFN-3.5 as the reader of UPT_all, a planned secondary analysis, is still missing. TabICLv2 had been added to the second test because TabPFN-3.5 could not be run; its results stay as they are.
+
+### Outcome of item 9 (conditions of operation: calibration first, changing conditions, failures at any time), 27 December 2026, 00:27 (IST)
+
+346 windows of the twelve networks in 60 groups and 784 windows of the laboratory were scored once, after the plan had been published at 20:59 and changed at 21:20 and 22:49, before any score existed. The laboratory was finished at 00:11, the networks at 00:20.
+**One of the five hypotheses is met.** UPT is not more accurate than the opponent on the twelve networks.
+
+| primary comparison: UPT / the two transformers trained for exactly this situation | ratio, 99% interval | rule | |
+|---|---|---|---|
+| P1: twelve networks, no failure | 1.014 [0.982, 1.047] | upper end at most 1.02 | **not met** |
+| P2: twelve networks, three failures of known kinds | 1.006 [0.977, 1.035] | interval below one | **not met** |
+| P3: twelve networks, five failures of unknown kinds | 1.028 [0.986, 1.071] | interval below one | **not met** |
+| P4: laboratory (humidity), healthy days | 0.992 [0.967, 1.016] | upper end at most 1.02 | met |
+| P5: laboratory (humidity), false calibration readings | 0.940 [0.883, 1.001] | interval below one | **not met**, by 0.001 |
+
+As announced in the plan: P1 fails, so the weakness that item 8 had shown is repaired in the laboratory only and not on the twelve networks. All intervals contain one, so a difference between UPT and the opponent has not been shown in either direction; the
+limit of 1.02 for the words "as good as" is not met on the networks.
+
+What else can be said:
+
+* *The repair helps, but it is not enough.* On the networks the new mode has 0.800, 0.797 and 0.853 times the error of the silent mode of item 6, whose defect is described in the outcome of item 6. It is 5, 7 and 4% more accurate than the transformers of item 6, which were trained on failures at any
+  time but with calibration rows and reports mixed in time, and 8, 8 and 3% more accurate than those of part B. The opponent is really the stronger one: 0.934, 0.928 and 0.936 times the error of the transformers of item 6.
+* *Even a perfect judge would gain little.* UPT that is told every false reading has 0.996, 0.968 and 0.933 times the error of the opponent (quotients of the rows below). With the calibration first, most of the error comes from the changed conditions, which all systems share, and not from the failures: UPT's reader alone, which takes
+  all readings as true, has 1.001, 1.037 and 1.039 times the error of the opponent.
+* *The judge is careful now.* It calls 6% of the true reports false (item 6: 32 to 34%), and it recognizes few false ones: 29% with three failures of the known kinds and 15% with five of the unknown kinds. In the laboratory it recognizes 74% of the false reports and calls 0.9% of the true ones false.
+* *Laboratory, secondary.* From 12 March on, the ratio is 0.972 [0.952, 0.992] over all reports and 0.915 [0.873, 0.959] over the reports with a false reading (95% intervals).
+* *Not a matter of a single network.* With one network left out at a time, the ratios stay between 1.005 and 1.019, 0.998 and 1.012, and 1.019 and 1.042. If every window has the same weight, they are 1.013, 0.964 and 1.002. Permutation tests over the groups give P = .25, .58 and .09, over the networks .16, .79 and .11.
+* *Checks.* `check_operation.py` computes the primary comparisons a second time from the single scores and gives the same numbers. (Its pattern for file names was widened for this, because the networks had been scored in more than ten parts.)
+  Most windows were scored on processors of Modal with the same programs, versions and random numbers (`modal_map.py`). Four windows were scored on both machines: the trusted readings are equal, and the mean CRPS of a window differs by at most 0.1% (another processor rounds differently).
+
+(A) Twelve networks, 346 windows in 60 groups, CRPS ratios with 95% intervals unless stated otherwise.
+
+| UPT, new mode, divided by | no failure | three known failures | five unknown failures |
+|---|---|---|---|
+| **the opponent, 99% intervals (primary)** | 1.014 [0.982, 1.047] | 1.006 [0.977, 1.035] | 1.028 [0.986, 1.071] |
+| the same, networks as units, 95% intervals, networks better of 12 | 1.014 [0.994, 1.035], 7 | 1.003 [0.979, 1.027], 7 | 1.033 [0.991, 1.077], 3 |
+| the opponent without averaged weights | 1.015 [0.989, 1.042] | 1.012 [0.989, 1.035] | 1.030 [0.998, 1.063] |
+| transformers of item 6 | 0.947 [0.916, 0.979] | 0.934 [0.908, 0.960] | 0.962 [0.924, 1.000] |
+| transformers of part B, trained on faults in the reports | 0.917 [0.883, 0.953] | 0.920 [0.890, 0.952] | 0.966 [0.928, 1.005] |
+| matched transformers, take all readings as true | 0.948 [0.912, 0.984] | 0.918 [0.888, 0.948] | 0.916 [0.875, 0.958] |
+| matched transformers with the classical detector | 0.862 [0.824, 0.901] | 0.859 [0.826, 0.893] | 0.925 [0.888, 0.964] |
+| UPT's reader alone, takes all readings as true | 1.013 [0.987, 1.039] | 0.970 [0.945, 0.996] | 0.989 [0.953, 1.026] |
+| UPT, told | 1.018 [0.997, 1.039] | 1.040 [1.009, 1.071] | 1.101 [1.057, 1.148] |
+| UPT with the silent mode of item 6 | 0.800 [0.750, 0.854] | 0.797 [0.746, 0.851] | 0.853 [0.806, 0.903] |
+| *opponent / transformers of item 6* | 0.934 [0.911, 0.958] | 0.928 [0.907, 0.950] | 0.936 [0.915, 0.957] |
+| *opponent with / without averaged weights* | 1.001 [0.991, 1.012] | 1.006 [0.996, 1.017] | 1.002 [0.993, 1.012] |
+| *UPT with the silent mode of item 6 / transformers of item 6* | 1.183 [1.122, 1.247] | 1.172 [1.112, 1.234] | 1.127 [1.075, 1.183] |
+
+| in percent | no failure | three known failures | five unknown failures |
+|---|---|---|---|
+| new mode: false calibration readings not used / true ones not used | - / 0.4 | 8.0 / 0.4 | 1.6 / 0.3 |
+| new mode: false reports recognized / true ones called false | - / 5.7 | 28.7 / 6.0 | 14.9 / 5.8 |
+| mode of item 6: false calibration readings not used / true ones not used | - / 14.4 | 41.9 / 15.0 | 37.3 / 14.7 |
+| mode of item 6: false reports recognized / true ones called false | - / 31.5 | 64.9 / 34.2 | 60.6 / 33.5 |
+| new mode: reports in which changed conditions are more probable | 6.4 | 5.8 | 12.4 |
+
+Coverage of the central 90% intervals in percent (no failure, three known, five unknown failures): UPT 87/87/87; UPT, told 89/89/90; opponent 89/89/89; UPT with the silent mode of item 6 70/68/67; transformers of item 6 81/81/81; matched transformers that take all readings as true 81/81/81.
+
+(B) Laboratory, relative humidity, 784 windows, CRPS ratios with 95% intervals unless stated otherwise.
+
+| UPT, new mode, divided by | healthy days | healthy days, days as units | healthy days, 8 and 9 March | from 12 March | false calibration readings | no false calibration reading | from 12 March, reports with a false reading | from 12 March, reports without a false reading |
+|---|---|---|---|---|---|---|---|---|
+| units, windows, reports | 50, 400, 18868 | 8, 400, 18868 | 50, 100, 4706 | 46, 384, 14772 | 31, 102, 3470 | 46, 282, 11302 | 38, 384, 1496 | 46, 384, 13276 |
+| **the opponent, 99% intervals (primary: healthy days; false calibration readings)** | 0.992 [0.967, 1.016] | 0.988 [0.951, 1.027] | 0.984 [0.937, 1.032] | 0.972 [0.945, 0.999] | 0.940 [0.883, 1.001] | 0.982 [0.955, 1.010] | 0.915 [0.859, 0.974] | 0.983 [0.959, 1.008] |
+| the opponent without averaged weights | 0.975 [0.956, 0.995] | 0.969 [0.943, 0.996] | 0.974 [0.935, 1.016] | 0.963 [0.943, 0.983] | 0.927 [0.883, 0.973] | 0.973 [0.952, 0.994] | 0.905 [0.861, 0.951] | 0.974 [0.955, 0.993] |
+| transformers of item 6 | 0.986 [0.966, 1.006] | 0.987 [0.950, 1.026] | 0.985 [0.954, 1.017] | 0.953 [0.921, 0.985] | 0.930 [0.867, 0.997] | 0.964 [0.935, 0.995] | 0.855 [0.785, 0.932] | 0.977 [0.954, 1.001] |
+| transformers of part B, trained on faults in the reports | 0.915 [0.887, 0.944] | 0.913 [0.878, 0.951] | 0.903 [0.853, 0.955] | 0.895 [0.868, 0.923] | 0.896 [0.852, 0.941] | 0.898 [0.867, 0.931] | 0.917 [0.865, 0.971] | 0.895 [0.867, 0.925] |
+| matched transformers, take all readings as true | 0.982 [0.962, 1.002] | 0.983 [0.946, 1.021] | 0.992 [0.960, 1.026] | 0.925 [0.884, 0.969] | 0.902 [0.818, 0.993] | 0.933 [0.896, 0.970] | 0.750 [0.664, 0.847] | 0.971 [0.947, 0.997] |
+| matched transformers with the classical detector | 0.811 [0.781, 0.843] | 0.815 [0.760, 0.874] | 0.769 [0.716, 0.826] | 0.837 [0.806, 0.870] | 0.862 [0.815, 0.911] | 0.838 [0.802, 0.875] | 0.830 [0.776, 0.889] | 0.843 [0.811, 0.876] |
+| UPT's reader alone, takes all readings as true | 0.984 [0.971, 0.998] | 0.985 [0.962, 1.009] | 0.995 [0.969, 1.022] | 0.942 [0.907, 0.979] | 0.907 [0.833, 0.986] | 0.951 [0.919, 0.983] | 0.771 [0.700, 0.848] | 0.987 [0.968, 1.006] |
+| UPT, told | 1.012 [0.994, 1.029] | 1.015 [0.994, 1.037] | 1.017 [0.986, 1.050] | 0.941 [0.906, 0.977] | 0.902 [0.804, 1.012] | 0.949 [0.913, 0.985] | 0.838 [0.758, 0.925] | 0.959 [0.930, 0.989] |
+| UPT with the silent mode of item 6 | 0.920 [0.883, 0.960] | 0.903 [0.844, 0.966] | 0.893 [0.825, 0.968] | 0.913 [0.882, 0.944] | 0.932 [0.892, 0.975] | 0.909 [0.872, 0.948] | 0.888 [0.824, 0.956] | 0.921 [0.889, 0.954] |
+| *opponent / transformers of item 6* | 0.994 [0.980, 1.008] | 0.999 [0.969, 1.030] | 1.001 [0.974, 1.029] | 0.980 [0.961, 1.000] | 0.989 [0.943, 1.037] | 0.982 [0.963, 1.001] | 0.935 [0.875, 0.998] | 0.994 [0.980, 1.009] |
+| *opponent with / without averaged weights* | 0.983 [0.978, 0.989] | 0.981 [0.969, 0.992] | 0.991 [0.979, 1.002] | 0.990 [0.984, 0.997] | 0.986 [0.971, 1.001] | 0.991 [0.983, 0.998] | 0.989 [0.969, 1.009] | 0.991 [0.985, 0.997] |
+| *UPT with the silent mode of item 6 / transformers of item 6* | 1.071 [1.032, 1.112] | 1.093 [1.017, 1.175] | 1.102 [1.029, 1.181] | 1.044 [1.002, 1.087] | 0.997 [0.934, 1.064] | 1.061 [1.012, 1.111] | 0.964 [0.864, 1.074] | 1.062 [1.026, 1.098] |
+| CRPS in percentage points: UPT, new mode / opponent | 0.448 / 0.453 | 0.447 / 0.452 | 0.582 / 0.585 | 0.512 / 0.527 | 0.513 / 0.550 | 0.509 / 0.515 | 0.498 / 0.550 | 0.515 / 0.521 |
+
+Recognized false readings and true ones called false in percent: healthy days, calibration - / 0.4 and reports - / 0.9 (mode of item 6: 1.7 and 3.9); from 12 March, calibration 19 / 0.2 and reports 74 / 0.9 (mode of item 6: 47 / 2.8 and 86 / 4.5). Coverage of the central 90% intervals: healthy days UPT 92, opponent 92,
+transformers of item 6 88; from 12 March 93, 93 and 88.
+
+### Outcome of item 7 (certified intervals although a sensor fails during the calibration), 27 December 2026, 00:28 (IST)
+
+`certify_failing.py` ran once, on 299 windows in 60 groups with 47.2 complete calibration rows on average and six reports each. **The hypothesis is met:** the union of the eleven intervals covers at least as many targets as guaranteed in all three conditions, and no 95% interval lies below the guarantee. With an impostor in the calibration, a sensor that
+repeats the target there and is wrong in the reports, the ordinary interval covers 30% of the targets instead of 90%, the union 97%. The certificate of part D, which has no guarantee here, covers as many targets, but its intervals are longer then (1.82 against 1.26 times the ordinary length without a fault).
+
+| alpha = 0.05, guarantee 90% | no fault | one sensor fails | impostor |
+|---|---|---|---|
+| **union of the eleven intervals, densities from the columns of each set** | 98.4 [97.6, 99.1] | 98.7 [98.0, 99.4] | 97.2 [96.2, 98.3] |
+| certificate of part D (densities from all columns) | 98.4 [97.7, 99.2] | 98.6 [97.9, 99.4] | 97.9 [97.0, 98.7] |
+| ordinary interval | 95.8 [94.7, 96.9] | 95.9 [94.8, 96.9] | 30.1 [24.8, 35.4] |
+| length of the union / ordinary interval without a fault | 1.383 [1.309, 1.461] | 1.367 [1.317, 1.419] | 1.259 [1.176, 1.349] |
+| the same for the certificate of part D | 1.419 [1.337, 1.506] | 1.389 [1.334, 1.447] | 1.818 [1.676, 1.972] |
+
+| alpha = 0.1, guarantee 80% | no fault | one sensor fails | impostor |
+|---|---|---|---|
+| **union of the eleven intervals, densities from the columns of each set** | 96.3 [95.2, 97.4] | 96.8 [95.8, 97.8] | 92.9 [91.5, 94.4] |
+| certificate of part D (densities from all columns) | 96.9 [96.0, 97.9] | 97.3 [96.4, 98.1] | 95.5 [94.0, 97.0] |
+| ordinary interval | 91.2 [89.7, 92.6] | 92.0 [90.6, 93.4] | 24.4 [20.0, 28.9] |
+| length of the union / ordinary interval without a fault | 1.335 [1.300, 1.371] | 1.349 [1.313, 1.387] | 1.189 [1.155, 1.223] |
+| the same for the certificate of part D | 1.405 [1.359, 1.452] | 1.425 [1.376, 1.475] | 1.717 [1.601, 1.841] |
+
+| central 90% intervals | no fault | one sensor fails | impostor |
+|---|---|---|---|
+| UPT, silent mode of item 6 | 91.5 [89.6, 93.3] | 91.5 [89.5, 93.4] | 58.0 [53.3, 62.6] |
+| UPT, silent mode of the third test | 90.4 [88.3, 92.5] | 91.1 [89.3, 92.9] | 70.2 [66.5, 73.9] |
+| matched transformers, take all readings as true | 90.6 [88.8, 92.5] | 90.8 [88.9, 92.7] | 16.5 [13.1, 19.9] |
+| transformers of part B | 91.0 [88.7, 93.2] | 90.8 [88.5, 93.1] | 39.0 [34.4, 43.6] |
+| transformers of item 6 | 90.8 [88.6, 93.1] | 91.4 [89.5, 93.4] | 18.4 [14.7, 22.2] |
+| UPT, told | 91.2 [89.3, 93.1] | 91.0 [89.0, 93.0] | 92.5 [90.9, 94.1] |
+
+### Outcome of item 1 (the calibration first), 27 December 2026, 00:28 (IST)
+
+351 windows in 60 groups; the silent mode is the one of the third test (`silent.py`), not the later one of item 9. **When conditions change after the calibration, UPT has no lead.** With announced failures no difference to the matched transformers is seen. With silent failures its error is 3 to 5% higher than that of the transformers trained on faults
+(95% intervals contain one with 1, 2 and 3 faulty sensors, but not without a fault: 1.055 [1.008, 1.104]) and 9 to 10% higher than that of transformers that are told. The reason was found in items 6 and 8 and is treated in item 9: true readings under new conditions are called false (17% here, the classical detector 22%).
+
+| comparison | lost or faulty | ratio | P | groups better | networks as units |
+|---|---|---|---|---|---|
+| A: UPT / matched, announced | 0 | 1.000 [0.973, 1.027] | 0.99 | 29 of 60 | 0.995 [0.957, 1.034], 5 |
+| A: UPT / matched, announced | 3 | 1.004 [0.980, 1.028] | 0.76 | 28 of 60 | 0.997 [0.961, 1.034], 5 |
+| A: UPT / matched, announced | 6 | 0.993 [0.972, 1.015] | 0.54 | 32 of 60 | 0.985 [0.953, 1.018], 7 |
+| A: UPT / matched, announced | 9 | 0.992 [0.977, 1.008] | 0.35 | 38 of 60 | 0.988 [0.971, 1.004], 7 |
+| B: UPT, not told / trained on faults | 1 | 1.047 [0.997, 1.100] | 0.063 | 19 of 60 | 1.033 [0.958, 1.115], 3 |
+| B: UPT, not told / trained on faults | 2 | 1.043 [0.996, 1.091] | 0.073 | 20 of 60 | 1.032 [0.967, 1.100], 2 |
+| B: UPT, not told / trained on faults | 3 | 1.033 [0.989, 1.078] | 0.14 | 26 of 60 | 1.023 [0.956, 1.095], 4 |
+| C: UPT, not told / matched, told | 0 | 1.099 [1.048, 1.153] | 0.0002 | 12 of 60 | 1.085 [1.015, 1.160], 2 |
+| C: UPT, not told / matched, told | 1 | 1.097 [1.049, 1.149] | 0.00013 | 10 of 60 | 1.085 [1.016, 1.158], 2 |
+| C: UPT, not told / matched, told | 2 | 1.086 [1.042, 1.132] | 0.00017 | 12 of 60 | 1.078 [1.020, 1.140], 2 |
+| C: UPT, not told / matched, told | 3 | 1.094 [1.045, 1.146] | 0.00025 | 14 of 60 | 1.081 [1.021, 1.144], 1 |
+
+The errors of all systems are two to three times those with calibration rows and reports mixed in time, on the same windows (1.8 to 3.4 times), and their nominal 90% intervals cover 68 to 81% of the targets.
+
+*Certified intervals.* They have no guarantee here, because calibration rows and reports are not exchangeable, and they do not reach it: with announced failures the target is covered under all 2,048 sets at once in 64% of the reports instead of 90% (ordinary intervals: 19%).
+
+| | a = 0.05, guarantee 90% | a = 0.1, guarantee 80% |
+|---|---|---|
+| **Theorem 6 (a):** target covered under all 2,048 sets of lost sensors at once | 63.7 [57.3, 70.0] | 52.2 [45.7, 58.7] |
+| the same for ordinary intervals (one threshold per set) | 18.6 [13.0, 24.2] | 9.6 [5.5, 13.6] |
+| average set: certified | 94.1 [92.1, 96.0] | 92.0 [89.7, 94.2] |
+| average set: ordinary | 82.4 [79.3, 85.5] | 75.0 [71.5, 78.4] |
+| length certified / ordinary, 0 lost sensors | 1.54 [1.49, 1.60] | 1.65 [1.59, 1.72] |
+| length certified / ordinary, 3 lost sensors | 1.57 [1.52, 1.62] | 1.71 [1.65, 1.76] |
+| length certified / ordinary, 6 lost sensors | 1.69 [1.64, 1.76] | 1.86 [1.79, 1.93] |
+| length certified / ordinary, 9 lost sensors | 1.78 [1.70, 1.87] | 1.94 [1.86, 2.03] |
+| **Theorem 6 (b):** target covered whatever one silent sensor reports | 54.9 [46.6, 63.1] | 45.7 [38.0, 53.4] |
+| target covered whatever two silent sensors report | 53.2 [45.3, 61.0] | 44.8 [37.4, 52.1] |
+| length for one silent sensor / ordinary interval of all sensors, no fault | 0.52 [0.37, 0.72] | 0.42 [0.29, 0.62] |
+| length for two silent sensors / ordinary interval, no fault | 0.76 [0.56, 1.02] | 0.65 [0.46, 0.91] |
+| one artificial fault, interval for one silent sensor: covered | 66.2 [57.9, 74.5] | 59.0 [50.6, 67.3] |
+| ordinary interval of all sensors under the most harmful single false reading | 41.5 [34.1, 48.8] | 28.3 [22.1, 34.5] |
+
+Nominal 90% intervals without a certificate, without a fault and under the most harmful single false reading: UPT's density 75.4 [71.9, 78.9] and 24.6 [19.3, 30.0]; matched transformers 80.2 [77.3, 83.0] and 35.6 [30.1, 41.1]; transformers trained on faults 75.0 [71.3, 78.8] and 36.4 [31.1, 41.7].
+
+*Seen only after these results:* with silent failures the certificate often gives no interval at all, because no set of sensors is consistent with the calibration. If the calibration is representative and at most k readings are false, this happens with probability 2a at most (Theorem 6). It happened in 0.1% of the reports without a fault in part D
+(k = 1, a = .05) and in 29% here, most often for the rivers (83, 62 and 44% of the reports of ca_flow, gb_level and de_level). Where an interval was given, it covered 93% of the targets (mean of the groups 90.6% [86.8, 94.5]); with k = 2: 23% without an interval, 93% covered. The certificate for silent failures therefore mostly says that it cannot answer when its condition is violated, while
+ordinary intervals are given for every report and cover 82%. This is an observation, not a planned result.
+
+### Outcome of item 2 (the chosen numbers of the silent mode), 27 December 2026, 00:28 (IST)
+
+96 development windows. If one of the numbers (chance of a failure before the first report, of a failure and of a recovery per report, width of the density of false readings) is halved or doubled, or if 4, 8 or 32 instead of 16 sets are answered, the CRPS with 0, 1 and 3 faulty sensors changes by at most 0.3%.
+
+### Outcome of item 4 (certified diagnosis), 27 December 2026, 00:28 (IST)
+
+`diagnose.py` ran once on every second window with enough complete rows. **The theorem is not contradicted:** 0.7 to 1.8% of the reports contain an error (a sensor named wrongly or a wrong number) for a = .05, where at most 10% are guaranteed, and 1.9 to 4.3% for a = .1 (at most 20%). The rule is thus careful. Its price: about half of the false readings are named with one faulty sensor and
+about a third with three (K = 2); of the largest ones, more than five standard deviations off, up to 96%.
+
+| a | K | faulty sensors | reports with an error (guarantee at most 200a) | alarms | false readings named | by size <1 / 1-2 / 2-3 / 3-5 / >5 SD |
+|---|---|---|---|---|---|---|
+| 0.05 | 1 | 0 | 1.8 [1.6, 2.1] | 0.1 | - | - |
+| 0.05 | 1 | 1 | 1.5 [1.2, 1.7] | 0.3 | 47.9 | 20 / 48 / 66 / 74 / 91 |
+| 0.05 | 1 | 2 | 1.4 [1.1, 1.7] (*) | 7.3 | 32.5 | 11 / 27 / 37 / 45 / 58 |
+| 0.05 | 1 | 3 | 1.4 [1.1, 1.7] (*) | 14.1 | 21.4 | 6 / 19 / 27 / 30 / 45 |
+| 0.05 | 2 | 0 | 1.2 [1.0, 1.4] | 0.0 | - | - |
+| 0.05 | 2 | 1 | 0.9 [0.7, 1.1] | 0.0 | 40.2 | 14 / 39 / 56 / 62 / 87 |
+| 0.05 | 2 | 2 | 0.8 [0.6, 1.0] | 0.0 | 38.3 | 13 / 35 / 47 / 59 / 82 |
+| 0.05 | 2 | 3 | 0.7 [0.5, 1.0] (*) | 2.3 | 29.5 | 8 / 27 / 40 / 45 / 71 |
+| 0.1 | 1 | 0 | 4.3 [3.8, 4.8] | 0.2 | - | - |
+| 0.1 | 1 | 1 | 3.6 [3.2, 4.1] | 1.1 | 56.4 | 26 / 59 / 76 / 86 / 96 |
+| 0.1 | 1 | 2 | 3.6 [3.1, 4.2] (*) | 10.9 | 36.9 | 14 / 34 / 44 / 48 / 59 |
+| 0.1 | 1 | 3 | 3.4 [2.8, 3.9] (*) | 20.5 | 23.5 | 8 / 21 / 29 / 33 / 40 |
+| 0.1 | 2 | 0 | 3.0 [2.6, 3.4] | 0.0 | - | - |
+| 0.1 | 2 | 1 | 2.3 [2.0, 2.7] | 0.0 | 51.4 | 21 / 51 / 72 / 83 / 96 |
+| 0.1 | 2 | 2 | 2.1 [1.8, 2.4] | 0.1 | 49.8 | 19 / 49 / 67 / 76 / 94 |
+| 0.1 | 2 | 3 | 1.9 [1.6, 2.3] (*) | 3.9 | 38.7 | 13 / 37 / 52 / 60 / 79 |
+
+(*) more faulty sensors than K; the reports may contain more than K false readings, for which only the alarm is guaranteed.
+
+*Laboratory* (nothing is guaranteed there, because the reports come after the calibration; 950 complete reports, `results/lab_diagnosis.json`). With a = .05 and K = 2, 98, 89 and 13% of the false readings are named in reports with one, two and three of them; in 81% of the reports with three an alarm is given instead. 0.01% of the true readings are named as false.
+
+### Outcome of item 5 with the calibration first, 27 December 2026, 00:28 (IST)
+
+351 windows in 60 groups. With nine lost sensors the memory lowers the error of both by 11%. (The prediction of at least a fifth was made for calibration rows between the reports, and it was met there; with the calibration first, the development windows had shown 9 to 10%.) As expected, there is no difference
+between UPT and the matched transformers.
+
+| ratio | 0 lost | 3 lost | 6 lost | 9 lost | networks as units, 9 lost |
+|---|---|---|---|---|---|
+| UPT / matched | 1.000 [0.973, 1.027] | 1.004 [0.980, 1.028] | 0.994 [0.972, 1.015] | 0.993 [0.977, 1.009] | 0.988 [0.971, 1.005], 7 |
+| UPT with memory / matched | 0.975 [0.946, 1.004] | 0.961 [0.934, 0.988] | 0.929 [0.903, 0.955] | 0.885 [0.862, 0.909] | 0.885 [0.851, 0.920], 12 |
+| matched with memory / matched | 0.973 [0.964, 0.983] | 0.959 [0.949, 0.970] | 0.936 [0.922, 0.949] | 0.893 [0.876, 0.909] | 0.896 [0.873, 0.919], 12 |
+| UPT, memory columns always used / matched | 0.990 [0.957, 1.025] | 0.971 [0.937, 1.005] | 0.937 [0.901, 0.974] | 0.885 [0.852, 0.920] | 0.887 [0.837, 0.940], 11 |
+| matched, memory columns always used / matched | 0.978 [0.960, 0.998] | 0.961 [0.940, 0.982] | 0.931 [0.906, 0.957] | 0.883 [0.856, 0.911] | 0.887 [0.852, 0.924], 11 |
+| target interpolated in time, no sensor / matched | 1.902 [1.642, 2.203] | 1.810 [1.579, 2.075] | 1.672 [1.476, 1.894] | 1.420 [1.287, 1.567] | 1.426 [1.136, 1.788], 0 |
+| UPT with memory / matched with memory | 1.001 [0.977, 1.026] | 1.001 [0.978, 1.025] | 0.993 [0.972, 1.014] | 0.992 [0.973, 1.011] | 0.988 [0.968, 1.009], 8 |
+| UPT with memory / UPT | 0.975 [0.961, 0.989] | 0.957 [0.942, 0.973] | 0.934 [0.918, 0.952] | 0.891 [0.873, 0.910] | 0.896 [0.864, 0.929], 12 |
+| UPT, memory columns always used / matched, memory columns always used | 1.012 [0.988, 1.037] | 1.010 [0.986, 1.035] | 1.006 [0.983, 1.030] | 1.002 [0.977, 1.029] | 0.999 [0.975, 1.025], 7 |
+| UPT with memory / target interpolated in time, no sensor | 0.512 [0.441, 0.596] | 0.531 [0.460, 0.612] | 0.555 [0.488, 0.633] | 0.623 [0.562, 0.692] | 0.621 [0.483, 0.799], 12 |
+| matched / target interpolated in time, no sensor | 0.526 [0.454, 0.609] | 0.552 [0.482, 0.633] | 0.598 [0.528, 0.678] | 0.704 [0.638, 0.777] | 0.701 [0.559, 0.880], 12 |
+| matched with memory / target interpolated in time, no sensor | 0.512 [0.442, 0.593] | 0.530 [0.461, 0.609] | 0.560 [0.493, 0.635] | 0.628 [0.567, 0.696] | 0.628 [0.495, 0.798], 12 |
+
+Coverage of central 90% intervals in percent for 0, 3, 6, 9 lost sensors: UPT 81, 79, 77, 72; matched 79, 77, 74, 68; UPT with memory 82, 82, 82, 81; matched with memory 81, 81, 81, 80; UPT, memory columns always used 81, 81, 81, 79; matched, memory columns always used 81, 81, 81, 80; target interpolated in time, no sensor 67, 67, 67, 67.
+
+### Outcome of the comparison with TabICLv2 on the twelve networks, 27 December 2026, 00:28 (IST)
+
+176 windows in 60 groups. TabICLv2 is given its strongest form, a context of its own for every set of readings. **On networks that neither has seen, no difference between UPT (1.8 million weights) and TabICLv2 (28.5 million) can be shown when all failures are announced:** the intervals contain one with 0, 3, 6 and 9 lost sensors (the last one, 0.970 [0.949, 0.992], does not if the networks are the units). On development windows
+of the networks on which UPT was trained it had been 18% ahead of this form with all sensors and 6% with nine lost ones; with all sensors nothing is left of that lead here. When failures are silent, UPT is more accurate than TabICLv2 with the classical detector, by 4, 6 and 9% with one, two and three faulty sensors of the learned kinds and by 5, 11 and 29% with one, three and five of the
+unseen kinds. Compared with TabICLv2 that is told which readings are false, UPT that is not told shows no difference with up to three faulty sensors (intervals contain one); with five, TabICLv2 is 9% more accurate. UPT also protects TabICLv2: with its imagined rows, the error of TabICLv2 falls by 31 and 44% (three faults of the learned kinds, five of the unseen kinds), and by 9 and 27% compared with the detector.
+
+| condition | ratio | 95% interval, groups | networks as units, better |
+|---|---|---|---|
+| five kinds, faulty: 0 | UPT, not told / TabICLv2, takes all readings as true | 1.018 [0.983, 1.055] | 1.004 [0.963, 1.048], 5 |
+| five kinds, faulty: 0 | UPT, not told / TabICLv2 with the classical detector | 0.988 [0.957, 1.021] | 0.980 [0.943, 1.019], 8 |
+| five kinds, faulty: 0 | UPT, not told / TabICLv2, told | 1.018 [0.983, 1.055] | 1.004 [0.963, 1.048], 5 |
+| five kinds, faulty: 0 | UPT, not told / TabICLv2 protected by UPT | 1.004 [0.976, 1.033] | 0.993 [0.960, 1.026], 7 |
+| five kinds, faulty: 0 | TabICLv2 protected by UPT / takes all readings as true | 1.014 [0.999, 1.030] | 1.012 [0.997, 1.027], 5 |
+| five kinds, faulty: 0 | TabICLv2 protected by UPT / with the classical detector | 0.985 [0.968, 1.001] | 0.987 [0.967, 1.007], 8 |
+| five kinds, faulty: 1 | UPT, not told / TabICLv2, takes all readings as true | 0.843 [0.785, 0.904] | 0.860 [0.786, 0.942], 10 |
+| five kinds, faulty: 1 | UPT, not told / TabICLv2 with the classical detector | 0.958 [0.925, 0.992] | 0.953 [0.925, 0.982], 10 |
+| five kinds, faulty: 1 | UPT, not told / TabICLv2, told | 1.028 [0.995, 1.061] | 1.014 [0.974, 1.056], 4 |
+| five kinds, faulty: 2 | UPT, not told / TabICLv2, takes all readings as true | 0.758 [0.701, 0.819] | 0.772 [0.691, 0.863], 12 |
+| five kinds, faulty: 2 | UPT, not told / TabICLv2 with the classical detector | 0.941 [0.908, 0.975] | 0.941 [0.902, 0.981], 9 |
+| five kinds, faulty: 2 | UPT, not told / TabICLv2, told | 1.025 [0.989, 1.062] | 1.011 [0.970, 1.054], 5 |
+| five kinds, faulty: 3 | UPT, not told / TabICLv2, takes all readings as true | 0.683 [0.627, 0.743] | 0.713 [0.623, 0.817], 12 |
+| five kinds, faulty: 3 | UPT, not told / TabICLv2 with the classical detector | 0.908 [0.875, 0.941] | 0.908 [0.882, 0.935], 12 |
+| five kinds, faulty: 3 | UPT, not told / TabICLv2, told | 1.032 [0.996, 1.069] | 1.016 [0.972, 1.061], 5 |
+| five kinds, faulty: 3 | UPT, not told / TabICLv2 protected by UPT | 0.993 [0.969, 1.017] | 0.981 [0.949, 1.014], 8 |
+| five kinds, faulty: 3 | TabICLv2 protected by UPT / takes all readings as true | 0.688 [0.633, 0.748] | 0.727 [0.629, 0.840], 12 |
+| five kinds, faulty: 3 | TabICLv2 protected by UPT / with the classical detector | 0.914 [0.890, 0.940] | 0.926 [0.901, 0.951], 12 |
+| unseen kinds, faulty: 1 | UPT, not told / TabICLv2, takes all readings as true | 0.849 [0.790, 0.913] | 0.873 [0.795, 0.959], 11 |
+| unseen kinds, faulty: 1 | UPT, not told / TabICLv2 with the classical detector | 0.947 [0.914, 0.981] | 0.945 [0.914, 0.977], 11 |
+| unseen kinds, faulty: 1 | UPT, not told / TabICLv2, told | 1.019 [0.983, 1.057] | 1.006 [0.965, 1.049], 5 |
+| unseen kinds, faulty: 3 | UPT, not told / TabICLv2, takes all readings as true | 0.649 [0.593, 0.711] | 0.676 [0.571, 0.801], 12 |
+| unseen kinds, faulty: 3 | UPT, not told / TabICLv2 with the classical detector | 0.889 [0.848, 0.932] | 0.897 [0.859, 0.936], 11 |
+| unseen kinds, faulty: 3 | UPT, not told / TabICLv2, told | 1.031 [0.991, 1.073] | 1.016 [0.972, 1.062], 6 |
+| unseen kinds, faulty: 5 | UPT, not told / TabICLv2, takes all readings as true | 0.550 [0.489, 0.617] | 0.590 [0.487, 0.714], 12 |
+| unseen kinds, faulty: 5 | UPT, not told / TabICLv2 with the classical detector | 0.710 [0.626, 0.805] | 0.747 [0.630, 0.885], 12 |
+| unseen kinds, faulty: 5 | UPT, not told / TabICLv2, told | 1.097 [1.047, 1.150] | 1.105 [1.040, 1.173], 2 |
+| unseen kinds, faulty: 5 | UPT, not told / TabICLv2 protected by UPT | 0.974 [0.947, 1.002] | 0.969 [0.942, 0.997], 8 |
+| unseen kinds, faulty: 5 | TabICLv2 protected by UPT / takes all readings as true | 0.565 [0.503, 0.633] | 0.608 [0.499, 0.741], 12 |
+| unseen kinds, faulty: 5 | TabICLv2 protected by UPT / with the classical detector | 0.729 [0.645, 0.824] | 0.770 [0.648, 0.915], 11 |
+| announced, lost: 3 | UPT / TabICLv2, both told | 1.010 [0.960, 1.062] | 0.998 [0.927, 1.074], 7 |
+| announced, lost: 3 | two matched transformers / TabICLv2, told | 1.006 [0.953, 1.061] | 0.986 [0.917, 1.061], 8 |
+| announced, lost: 6 | UPT / TabICLv2, both told | 1.017 [0.969, 1.067] | 0.998 [0.927, 1.073], 6 |
+| announced, lost: 6 | two matched transformers / TabICLv2, told | 1.035 [0.981, 1.091] | 1.014 [0.944, 1.088], 5 |
+| announced, lost: 9 | UPT / TabICLv2, both told | 0.969 [0.929, 1.010] | 0.970 [0.949, 0.992], 10 |
+| announced, lost: 9 | two matched transformers / TabICLv2, told | 1.004 [0.960, 1.050] | 0.998 [0.973, 1.024], 8 |
