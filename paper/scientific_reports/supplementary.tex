@@ -27,7 +27,7 @@
 \hypersetup{bookmarksdepth=2}
 \begin{document}
 
-\title[Supplementary Information]{Supplementary Information for: Universal pool transformers answer every pattern of sensor failures with one joint density}
+\title[Supplementary Information]{Supplementary Information for: One joint density protects virtual sensors against announced and silent sensor failures}
 
 \author[1]{\fnm{Saptarshi} \sur{Halder}}
 
@@ -49,7 +49,7 @@
 
 \maketitle
 
-\noindent This Supplementary Note has thirteen sections, which the main text cites by their numbers. Theorems 1 to 4 have the same numbers as in the main text.
+\noindent This Supplementary Note has sixteen sections, which the main text cites by their numbers. Theorems 1 to 6 have the same numbers as in the main text.
 
 % Sections 1 to 7 of the Supplementary Note: definitions, theorems and proofs.
 \section{Notation}\label{sn:notation}
@@ -507,7 +507,7 @@ The transition matrix $K$ is a product of one $2\times2$ matrix per sensor, so t
 
 \paragraph{All sets at once.} The weights need the density of the readings for all $2{,}048$ sets. The sensors are added one after the other, and each set needs one rank-one update of the posterior of the hidden factors of every world. For $48$ reports this takes about half a second on one processor core. The $16$ most probable sets of every report are answered.
 
-\paragraph{Check with a known law.} For the law of Fig.~2 of the main text, all $256$ sets of failed sensors can be weighed with the true law, which gives the best answer that is not told. A pool of eight Gaussian worlds was trained on complete rows with three seeds and examined at seven stages of the training, each with $8{,}000$ reports. [silent-si]
+\paragraph{Check with a known law.} For the law of Fig.~2 of the main text, all $256$ sets of failed sensors can be weighed with the true law, which gives the best answer that is not told. A pool of eight Gaussian worlds was trained on complete rows with three seeds and examined at seven stages of the training, each with $8{,}000$ reports. Every sensor fails with probability $0.15$. In the first setting, the false readings follow the law that the predictor assumes, so $\Delta=0$. In the second one, the sensors fail twice as often, and the false readings are normal with a standard deviation of $0.5$ around the mean of the true readings plus one. The predictor keeps its assumptions, and $\Delta$ is $4.2$ nats. All three parts of the theorem hold in both settings at every stage, also before the training, where $J$ is as large as $14.3$ nats. At the end of the training, $J$ lies between $0.0018$ and $0.0021$ nats. The excess loss over the best answer that is not told is then between $0.0001$ and $0.0010$ nats in the first setting and between $0.32$ and $0.33$ nats in the second one. In the first setting, being told is worth $0.15$ nats, while the missing information about the sensors is $1.47$ nats.
 
 \section{Theorem 6: intervals that hold whatever the sensors do}\label{sn:certificate}
 
@@ -835,7 +835,7 @@ where $M_q$ and $M_k$ are trained matrices with $32$ rows, $d_{ik}^2$ is the dis
 \paragraph{Networks.} Supplementary Table~\ref{tab:s-networks} lists the seven networks. Negative values, which make up less than $0.2\%$ of the air-quality records and do not occur in the discharge records, were treated as missing. The columns on repeated values show why peaked predictions matter: on river gauges, most targets take a value that already occurs among the $48$ calibration rows, because discharge is reported with few digits and changes slowly.
 
 \begin{table}[ht]
-\caption{\label{tab:s-networks}The seven sensor networks and the windows of the two tests.}
+\caption{\label{tab:s-networks}The seven sensor networks and the windows of the first two tests.}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}llrrrrrrrr@{}}
@@ -860,7 +860,7 @@ The first test lies between 10 September and 12 October 2026, the second between
 \end{minipage}
 \end{table}
 
-\paragraph{Source periods and targets.} Training windows come from 1 March to 30 June 2026 for the river networks, from 1 May 2025 to 31 March 2026 for the weather networks and from 1 January 2025 to 31 March 2026 for the air-quality networks. The neighbours of a target were computed on the same periods. The $48$ test targets of each network were drawn with a fixed seed among the sensors that had not been test targets in any earlier experiment. They are never used as targets during development or training, although their readings can appear among the inputs of other targets. Both tests use the same targets.
+\paragraph{Source periods and targets.} Training windows come from 1 March to 30 June 2026 for the river networks, from 1 May 2025 to 31 March 2026 for the weather networks and from 1 January 2025 to 31 March 2026 for the air-quality networks. The neighbours of a target were computed on the same periods. The $48$ test targets of each network were drawn with a fixed seed among the sensors that had not been test targets in any earlier experiment. They are never used as targets during development or training, although their readings can appear among the inputs of other targets. The first two tests use the same targets.
 
 \paragraph{Reporting steps.} The gauges report discharge in steps of $0.01$ cubic feet per second below $10$ cubic feet per second and with three significant digits above. The German weather service reports pressure in steps of $0.1$ hPa and temperature in steps of $0.1$ $^\circ$C. The air-quality networks report more digits than the instruments resolve, and a step of $0.1$ $\mu$g\,m$^{-3}$ is used for them. This value is a convention of this study.
 
@@ -936,6 +936,14 @@ CRPS on development windows relative to one matched transformer that was trained
 
 \paragraph{Added after the design had been fixed.} The following analyses do not belong to the protocol of the second test. (a) The checks of the primary comparisons in Section~\ref{sn:second}, among them the permutation test. (b) TabICLv2 on the second test. (c) One reader with three densities, the log loss of these densities for lost readings, $64$ instead of $16$ imagined rows with the even spread, and imagined readings for other predictors. (d) Failures in groups, queries after the calibration, further training for such queries, and one larger transformer. The plan for each of these four was written down before its runs. The analyses under (c) and (d) use development windows only. The three networks that were trained for (d) have no part in the second test, and no network of the second test was trained, changed or chosen after its data had been downloaded.
 
+\subsection{Silent failures, certified intervals and the third test}
+
+\paragraph{Choices on development windows.} Two things were added after the second test, answers without knowledge of the failures and certified intervals. No network was changed for them. The settings of the first, three probabilities, the width of the density of false readings and the $16$ answered sets, were chosen on $64$ development windows with faults that lasted for the whole window. The scores hardly depend on them. The memory from report to report was added next. On 96 development windows with the faults of Section~\ref{sn:third}, UPT recognized 76 to 79\% of the false readings with it and 61 to 64\% without it. In these windows, the CRPS of UPT was 0.970, 0.926 and 0.909 relative to the two transformers trained on faults with one, two and three faulty sensors, and 0.991, 0.991 and 0.998 relative to the two that are told. For the certified intervals, the factor one half in front of the misfit was chosen on $40$ development windows. On 124 such windows and with $\alpha=0.05$, the intervals held for all $2{,}048$ patterns at once in 97.7\% of the reports, and whatever one or two silent sensors report in 95.7 and 95.5\%. In a first version of this experiment, only the reports and not the calibration rows had been restricted to instants with all readings, so that the two were not exchangeable. This was noticed while the proof was written, and the experiment was corrected and repeated before the protocol was published.
+
+\paragraph{Protocol.} The protocol of the third test, with the systems, the eleven primary comparisons, the statistics, the scripts and the data of the days on which stations and inputs were chosen, was published in the code repository on 26 December 2026 at 04:59 UTC. The data of the test days were downloaded between 04:59 and 05:05 UTC, and the data, their checksums and those of the windows were published at 05:07 UTC, before the scoring began. Three remarks on the data were written down at the same time. The New York feed ends on 11 December and the Indian feed on 22 December. The Indian record has gaps. Four German water levels have the impossible value of $99{,}999$ cm. One of them is an input of one report in one window. It stays in the data, because the programs were not to be changed after the download, and the primary comparisons are repeated without this window.
+
+\paragraph{Added after the scoring of the third test.} (a) A second computation of the primary comparisons and of the certified shares by an independent program, which also leaves out one network at a time and flips the sign of whole groups or networks at random. This program was written before the results were known. (b) The laboratory with systems that are told exactly which readings count as false, and the count of readings that are distrusted early (Section~\ref{sn:third}). [third-added]
+
 % Section 11 of the Supplementary Note: detailed results of the second test.
 \section{Second test: detailed results}\label{sn:second}
 
@@ -943,7 +951,36 @@ This section reports the test of the final version on the days from 13 October t
 
 \paragraph{Systems.} The three seeds of UPT consist of one writer and one reader each. Their counterparts are averages of the free answers of two matched transformers: seeds one and two, two and three, and three and one. Both sides then average two networks and have about the same number of weights, $1.81$ million for UPT and $1.76$ million for two matched transformers. A single larger transformer is examined below, on the development windows. The scores of the three seeds are averaged. A further pair of a writer and a reader was trained without removed sensors. It is compared with the average of the matched transformers of the seeds one and two, which were trained with up to eight lost sensors.
 
-\paragraph{Primary comparisons.} Table~1 of the main text gives the primary comparisons. Supplementary Table~\ref{tab:s-nets2} repeats them for every network. With nine lost sensors, UPT is more accurate than two matched transformers on all seven networks, and all seven intervals lie below one. For air pressure and air temperature it is more accurate under all four conditions. On the rivers there is no significant difference with up to three lost sensors. UPT that never saw a failure is more accurate than its counterpart for air pressure and 0.5 to 2.7\% less accurate on the rivers. On the other three networks the two differ by at most 0.6\%.
+\paragraph{Primary comparisons.} Supplementary Table~\ref{tab:s-second} repeats the primary comparisons of Table~1 of the main text with their $P$ values, and Supplementary Table~\ref{tab:s-nets2} gives them for every network. With nine lost sensors, UPT is more accurate than two matched transformers on all seven networks, and all seven intervals lie below one. For air pressure and air temperature it is more accurate under all four conditions. On the rivers there is no significant difference with up to three lost sensors. UPT that never saw a failure is more accurate than its counterpart for air pressure and 0.5 to 2.7\% less accurate on the rivers. On the other three networks the two differ by at most 0.6\%.
+
+\begin{table}[ht]
+\caption{\label{tab:s-second}Primary comparisons of the second test.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{$P$ value} & UPT better \\
+\cmidrule(lr){4-5}
+Lost sensors & CRPS ratio & $99.55\%$ interval & $t$ test & Signed rank & in groups \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{UPT and two matched transformers, all trained with up to eight lost sensors}} \\
+0 & 0.999 & [0.993, 1.005] & $0.669$ & $0.620$ & 62 of 112 \\
+3 & 0.996 & [0.990, 1.002] & $0.061$ & $0.023$ & 73 of 112 \\
+6 & 0.989 & [0.983, 0.996] & $3.5\times10^{-6}$ & $5.2\times10^{-6}$ & 74 of 112 \\
+9 & 0.961 & [0.949, 0.974] & $1.0\times10^{-14}$ & $2.4\times10^{-18}$ & 104 of 112 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{UPT that never saw a failure, and two matched transformers trained with up to eight lost sensors}} \\
+0 & 1.003 & [0.996, 1.010] & $0.285$ & $0.472$ & 57 of 112 \\
+3 & 1.005 & [0.998, 1.013] & $0.034$ & $0.065$ & 54 of 112 \\
+6 & 1.012 & [1.003, 1.020] & $2.2\times10^{-4}$ & $2.8\times10^{-6}$ & 28 of 112 \\
+9 & 0.999 & [0.990, 1.009] & $0.875$ & $0.026$ & 42 of 112 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+CRPS of UPT divided by the CRPS of the other system. Values below one mean that UPT is more accurate. The intervals have a joint level of $95\%$ for the eleven planned comparisons. $P$ values are two-sided and not corrected.
+\end{minipage}
+\end{table}
 
 \begin{table}[ht]
 \caption{\label{tab:s-nets2}Second test: primary comparisons on every network.}
@@ -1044,6 +1081,37 @@ Means over the groups. CRPS in percent of the standard deviation of the calibrat
 \end{minipage}
 \end{table}
 
+\paragraph{What each part contributes.} Supplementary Table~\ref{tab:s-parts} takes UPT apart. The reader brings accuracy when all sensors work, the writer after failures. The writer alone has a CRPS that is $3.4\%$ higher than that of one matched transformer with all sensors and $4.8\%$ lower with nine lost sensors. Imagined readings make the reader $4.0\%$ more accurate with nine lost sensors than its own free answers. The average of the two is as good as the better part under every condition, and better than both parts with up to six lost sensors. Mosaic states pay off after failures. The new writer has the same CRPS as that of UPT-G with all sensors, and a CRPS that is $4.3\%$ lower with nine lost sensors.
+
+The tie has a small price left. When the imagined answers are replaced by the free answers of the same reader, the CRPS is $0.4$ and $0.6\%$ lower with three and six lost sensors. With none it is the same, and with nine it is $0.3\%$ higher.
+
+\begin{table}[ht]
+\caption{\label{tab:s-parts}What each part of UPT contributes.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}lrccrrrr@{}}
+\toprule
+ & Weights & Failures in & Answers & \multicolumn{4}{c}{CRPS by number of lost sensors} \\
+\cmidrule(l){5-8}
+System & (millions) & training & tied & 0 & 3 & 6 & 9 \\
+\midrule
+One matched transformer & 0.88 & yes & no & 1 & 1 & 1 & 1 \\
+Two matched transformers & 1.76 & yes & no & 0.991 & 0.991 & 0.991 & 0.989 \\
+Writer alone & 0.92 & yes & yes & 1.034 & 1.017 & 0.994 & 0.952 \\
+Reader with imagined readings & 1.81 & yes & yes & 1.001 & 0.995 & 0.989 & 0.960 \\
+UPT (writer and reader) & 1.81 & yes & yes & 0.990 & 0.987 & 0.980 & 0.951 \\
+Writer and free answers & 1.81 & yes & no & 0.990 & 0.984 & 0.974 & 0.953 \\
+One matched transformer & 0.88 & no & no & 1.003 & 1.031 & 1.118 & 1.305 \\
+UPT (writer and reader) & 1.81 & no & yes & 0.994 & 0.997 & 1.002 & 0.990 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Second test. CRPS relative to one matched transformer that was trained with up to eight lost sensors, for the mean score of three seeds; the last two rows belong to one seed. Supplementary Table~\ref{tab:s-pairs} gives the intervals.
+\end{minipage}
+\end{table}
+
 \paragraph{Further comparisons.} Supplementary Table~\ref{tab:s-pairs} compares the parts of UPT with each other and with one or two matched transformers. The comparison of UPT with the average of the writer and the free answers shows the price of the tie. It is 0.4 and 0.6\% of the CRPS with three and six lost sensors, less than $0.1\%$ with none, and with nine the tied version is not worse. The protocol had called the tie free of charge where the interval of the primary comparison ends below $1.01$. This holds under all four conditions.
 
 The writer alone did not repeat its result on the development windows. There, after $3{,}000$ training steps, it had been $1.8\%$ more accurate than the matched transformer with all sensors. In the second test, after $10{,}000$ steps, it is 3.4\% less accurate. The advantage of UPT over one matched transformer with all sensors is also smaller, 1.0 instead of 3.3\%. The data do not show whether the longer training or the later season is the reason.
@@ -1088,7 +1156,7 @@ Ratio of the CRPS of two systems; the number after $\pm$ is half the width of th
 \end{minipage}
 \end{table}
 
-\paragraph{Checks added after the scoring.} The eight ratios and intervals of Table~1 were computed a second time by an independent program, with the same result. A permutation test, which exchanges the two systems at random in whole groups, gives $P=0.675$, $0.062$, $5.0\times10^{-5}$ and $5.0\times10^{-5}$ for UPT trained with failures and zero, three, six and nine lost sensors, and $P=0.292$, $0.033$, $2.5\times10^{-4}$ and $0.874$ for UPT that never saw a failure. The scoring used the $256$ components with the largest weights. This shortens only the answer of the writer, which has $735$ components. With all of them, the CRPS of UPT changes by at most 0.03\%, as computed on four queries of one window per group. The averages of three networks, which were scored on every third target, have up to $2{,}199$ components. With all of them, their CRPS changes by at most 0.2\%. The value $5\times10^{-5}$ is the smallest one that $20{,}000$ permutations can give. In 39 windows all calibration targets are equal. Without these windows, all ratios stay the same to four digits. When one of the seven networks is left out, the ratio with nine lost sensors lies between 0.958 and 0.968 for UPT trained with failures, and the ratio with six lost sensors between 1.007 and 1.017 for UPT that never saw one.
+\paragraph{Checks added after the scoring.} The eight ratios and intervals of Supplementary Table~\ref{tab:s-second} were computed a second time by an independent program, with the same result. A permutation test, which exchanges the two systems at random in whole groups, gives $P=0.675$, $0.062$, $5.0\times10^{-5}$ and $5.0\times10^{-5}$ for UPT trained with failures and zero, three, six and nine lost sensors, and $P=0.292$, $0.033$, $2.5\times10^{-4}$ and $0.874$ for UPT that never saw a failure. The scoring used the $256$ components with the largest weights. This shortens only the answer of the writer, which has $735$ components. With all of them, the CRPS of UPT changes by at most 0.03\%, as computed on four queries of one window per group. The averages of three networks, which were scored on every third target, have up to $2{,}199$ components. With all of them, their CRPS changes by at most 0.2\%. The value $5\times10^{-5}$ is the smallest one that $20{,}000$ permutations can give. In 39 windows all calibration targets are equal. Without these windows, all ratios stay the same to four digits. When one of the seven networks is left out, the ratio with nine lost sensors lies between 0.958 and 0.968 for UPT trained with failures, and the ratio with six lost sensors between 1.007 and 1.017 for UPT that never saw one.
 
 The weights of the groups matter for UPT that never saw a failure. The protocol gives every group the same weight. If every window counts equally instead, the rivers provide 64\% of the data. The ratios are then 1.000, 0.999, 0.993 and 0.955 for UPT trained with failures, and 1.008, 1.013, 1.023 and 1.008 for UPT that never saw one. If every network counts equally, they are 0.996, 0.994, 0.987 and 0.961, and 0.998, 1.001, 1.005 and 0.993.
 
@@ -1215,7 +1283,7 @@ CRPS on $550$ development windows by the number of randomly lost sensors, relati
 \end{minipage}
 \end{table}
 
-\paragraph{Failures in groups.} Both tests removed sensors at random, and anew for every query. Real failures often hit similar sensors together and last for a while. The development windows were therefore scored again with the same lost sensors in all queries of a window. In one variant, the sensors whose readings are correlated most with the target over the calibration rows are lost first. In the other, a sensor drawn at random is lost together with the sensors that are most similar to it. No network was trained for such failures. They cost more than random failures. With nine lost sensors, the CRPS of the matched transformer is 133\% higher than without a failure when the most informative sensors are lost and 111\% higher when a block is lost, compared with 71\% for random failures (Supplementary Table~\ref{tab:s-groups}). The lead of UPT over this transformer grows at the same time. With three, six and nine lost sensors, it is 4.6, 6.6 and 6.0\% when the most informative sensors are lost and 4.1, 6.1 and 6.9\% for a block, compared with 2.9, 3.3 and 5.5\% for random failures. Both parts of UPT contribute to this. With six lost sensors, the writer alone is 6.6 and 6.0\% more accurate than the matched transformer in the two variants, compared with 2.9\% for random failures. Imagined readings make the reader 4.9 and 4.3\% more accurate than its free answers, compared with 1.5\%. About one percentage point of the lead is due to the average of two networks, as the comparison of two matched transformers with one shows (Supplementary Table~\ref{tab:s-pairs}). UPT that never saw a failure also stays ahead of the transformer that was trained on random failures, whereas the free answers of its own reader become up to 38\% worse.
+\paragraph{Failures in groups.} Both tests removed sensors at random, and anew for every query. Real failures often hit similar sensors together and last for a while. The development windows were therefore scored again with the same lost sensors in all queries of a window. In one variant, the sensors whose readings are correlated most with the target over the calibration rows are lost first. In the other, a sensor drawn at random is lost together with the sensors that are most similar to it. No network was trained for such failures (Supplementary Fig.~\ref{fig:s-operation}a). They cost more than random failures. With nine lost sensors, the CRPS of the matched transformer is 133\% higher than without a failure when the most informative sensors are lost and 111\% higher when a block is lost, compared with 71\% for random failures (Supplementary Table~\ref{tab:s-groups}). The lead of UPT over this transformer grows at the same time. With three, six and nine lost sensors, it is 4.6, 6.6 and 6.0\% when the most informative sensors are lost and 4.1, 6.1 and 6.9\% for a block, compared with 2.9, 3.3 and 5.5\% for random failures. Both parts of UPT contribute to this. With six lost sensors, the writer alone is 6.6 and 6.0\% more accurate than the matched transformer in the two variants, compared with 2.9\% for random failures. Imagined readings make the reader 4.9 and 4.3\% more accurate than its free answers, compared with 1.5\%. About one percentage point of the lead is due to the average of two networks, as the comparison of two matched transformers with one shows (Supplementary Table~\ref{tab:s-pairs}). UPT that never saw a failure also stays ahead of the transformer that was trained on random failures, whereas the free answers of its own reader become up to 38\% worse.
 
 \begin{table}[ht]
 \caption{\label{tab:s-groups}Failures in groups.}
@@ -1256,7 +1324,7 @@ CRPS on $550$ development windows. ``Matched'' is the matched transformer traine
 \end{minipage}
 \end{table}
 
-\paragraph{Queries after the calibration.} In training and in both tests, the $96$ instants of a window are divided into calibration rows and queries at random. In operation, the calibration comes first. The same $96$ instants of every development window were therefore put in the order of time: the first $48$ became the calibration rows and the last $48$ the queries. This is harder for every method. The mean of the target then moves by 1.6 to 1.8 standard deviations of the calibration targets on the rivers and for air pressure, and by 0.6 for PM$_{2.5}$ (medians over the windows). With a random division it moves by 0.1 to 0.2. Every method becomes much worse. In the units of the target, the CRPS of the matched transformer is 2.4 times as large as with the random division when all sensors work, and 2.0 times with nine lost sensors (Supplementary Table~\ref{tab:s-later}). UPT is again more accurate than the matched transformer, by 4.6\% with all sensors and 3.2\% with nine lost ones, but this lead comes from air pressure alone. On the other three networks the two differ by less than $2\%$, and with nine lost sensors UPT is the less accurate one. The intervals are also too narrow. On the rivers, the central $90\%$ intervals of the two systems contain only 61 to 73\% of the targets.
+\paragraph{Queries after the calibration.} In training and in both tests, the $96$ instants of a window are divided into calibration rows and queries at random. In operation, the calibration comes first. The same $96$ instants of every development window were therefore put in the order of time: the first $48$ became the calibration rows and the last $48$ the queries. This is harder for every method (Supplementary Fig.~\ref{fig:s-operation}b,c). The mean of the target then moves by 1.6 to 1.8 standard deviations of the calibration targets on the rivers and for air pressure, and by 0.6 for PM$_{2.5}$ (medians over the windows). With a random division it moves by 0.1 to 0.2. Every method becomes much worse. In the units of the target, the CRPS of the matched transformer is 2.4 times as large as with the random division when all sensors work, and 2.0 times with nine lost sensors (Supplementary Table~\ref{tab:s-later}). UPT is again more accurate than the matched transformer, by 4.6\% with all sensors and 3.2\% with nine lost ones, but this lead comes from air pressure alone. On the other three networks the two differ by less than $2\%$, and with nine lost sensors UPT is the less accurate one. The intervals are also too narrow. On the rivers, the central $90\%$ intervals of the two systems contain only 61 to 73\% of the targets.
 
 No network had been trained for this use. The training windows were divided at random too, so a query usually lay between calibration rows. The writer and the matched transformer were therefore trained for $1{,}000$ further steps on windows of the source periods in the order of time, and scored again on the same development windows. This plan was written down before the training as well, and no other setting was tried. The CRPS of the matched transformer falls by 11 to 12\% and that of UPT by 7 to 9\%, depending on the number of lost sensors. On the rivers, the intervals now contain 85 to 87\% of the targets. Networks for this use should thus be trained for it. UPT is then 1.4\% more accurate than the matched transformer with all sensors. With three, six and nine lost sensors the two do not differ significantly, and on the rivers in Washington UPT is the less accurate one. The lead of UPT in the two tests does therefore not carry over to later queries.
 
@@ -1310,9 +1378,106 @@ The same instants of $550$ development windows as in Supplementary Table~\ref{ta
 \end{minipage}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_operation.pdf}
+\caption{\label{fig:s-operation}Conditions closer to operation. Results on $550$ development windows of four networks; vertical lines are $95\%$ intervals over $92$ groups. (a) CRPS of UPT relative to the matched transformer when sensors are lost at random, anew for every query, and when the same sensors are missing in the whole window: those most correlated with the target first, or a block of similar sensors. (b) CRPS of the matched transformer and UPT when calibration rows and queries are divided at random, when all queries come after the calibration, and for the same queries after further training on windows in the order of time. The CRPS of the matched transformer with the random division is one, separately for all sensors and for nine lost ones. (c) Share of the targets inside the central $90\%$ interval, averaged over zero, three, six and nine lost sensors. The grey line marks $90\%$.}
+\end{figure}
+
 \paragraph{Test of the scripts.} Before the data were downloaded, the final networks were scored on every sixtieth development window to test the scripts from end to end. The targets of these windows were training targets of the final networks in earlier months. Nothing was chosen from the outcome, and the values are not part of the results. They are stored with the code.
 
-% missing part si_third
+\section{Third test: new networks, silent failures and certified intervals}\label{sn:third}
+
+This section reports the third test. Its protocol, its programs and the data of the days on which stations and inputs were chosen were published in the code repository on 26 December 2026, before any value of the test days had been downloaded. UPT is the final version of the second test with its first random seed, unchanged. The only networks that were trained for this test are two rivals that learn from artificial faults. Their training was finished before the download as well.
+
+\paragraph{Networks.} Supplementary Table~\ref{tab:s-third-nets} lists the twelve networks. They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was dropped because its service has no data after June 2026, and New York took its place. The days from 26 November to 2 December 2026 (for the wind farms, 27 October to 2 November) decided on the sensors. A network consists of the stations with readings on at least $80\%$ of the time grid, at most $240$ of them, drawn at random. From these, $24$ targets were drawn at random among the stations with at least ten different values. The inputs of a target are the eleven other sensors with the largest absolute correlation with it on these days. A sensor that repeats more than half of the target's readings is the same instrument under another name and was left out. River flow and fine particles are used as $\log(1+x)$, the other quantities in their physical units.
+
+[table-third-nets]
+
+\paragraph{Windows.} The test days are 3 to 23 December 2026, and 3 to 23 November for the wind farms, whose metered output is published three to four weeks later. The first seven networks of the table have readings every $30$ minutes and windows of three days, the other five hourly readings and windows of seven days. A window has $48$ calibration rows and $48$ reports at random instants at which the target was measured, and the reports are put in the order of time. Readings that are missing in the record stay missing. Unlike in the first two tests, no further calibration readings are removed. A window is left out if the target was measured at fewer than $96$ instants or shows fewer than five different values in the calibration rows. Of $1{,}536$ planned windows, $[windows3]$ remain, in $[groups3]$ groups of network and period. Most of the others belong to New York, whose record ends on 11 December.
+
+\paragraph{Artificial faults.} In each window, zero, one, two or three sensors become faulty. Each of them works until an instant that is drawn uniformly from the window, and from then on it fails in one of five ways, drawn with equal probability\cite{ni2009faults,sharma2010faults}. All sizes are in calibration standard deviations of the sensor.
+\begin{enumerate}[(a)]
+\item It repeats its last reading.
+\item It is shifted by a constant between one and three, up or down.
+\item It drifts by $0.05$ to $0.2$ per report, up or down.
+\item It becomes noisy, with Gaussian noise of a standard deviation between one and two.
+\item It shows spikes: every third report on average is off by three to ten, up or down.
+\end{enumerate}
+The calibration rows stay healthy. All systems see the same reports. For announced failures, zero, three, six or nine sensors are lost per report, as in the first two tests.
+
+\paragraph{Systems.} UPT computes the weights of all $2{,}048$ sets of failed sensors as described in Section~\ref{sn:silent}. It is compared with two matched transformers with different seeds, whose answers are averaged and which together have about as many weights. They are used in the following ways.
+\begin{enumerate}[(a)]
+\item They take all readings as true (\emph{trusting}).
+\item They are told which readings are false, and these are masked.
+\item They are trained for $3{,}000$ further steps on the source periods with silent faults of the same five kinds and sizes as in the test, and are told nothing.
+\item A classical detector works in front of them. It predicts every reading from the other trusted ones with the closed-form Gaussian model of the window, drops the reading with the largest error if it exceeds three standard deviations, and repeats this until no reading is dropped.
+\item Their answers under the most probable sets of failed sensors are averaged with the weights of UPT, or with the weights that the closed-form Gaussian model gives in place of the written density.
+\end{enumerate}
+Three variants of UPT show what its parts contribute: it judges every report alone (\emph{without memory}), it is told which readings are false, or it takes all readings as true.
+
+\paragraph{Primary comparisons.} Supplementary Table~\ref{tab:s-third} gives the eleven primary comparisons. The intervals on its left side take the groups as units and describe further periods of these twelve networks. Those on its right side take the networks as units and describe further networks of this kind. [third-primary]
+
+[table-third]
+
+\paragraph{All systems.} Supplementary Tables~\ref{tab:s-third-silent} and~\ref{tab:s-third-announced} list the scores of all systems. [third-all]
+
+[table-third-silent]
+
+[table-third-announced]
+
+\paragraph{Kinds of faults.} Supplementary Table~\ref{tab:s-third-kinds} separates the five kinds. [third-kinds]
+
+[table-third-kinds]
+
+\paragraph{Which readings are recognized.} UPT gives every reading a probability of being false, the total weight of the sets that contain its sensor. Supplementary Table~\ref{tab:s-third-diagnosis} counts a false reading as recognized if this probability exceeds one half. [third-diagnosis]
+
+[table-third-diagnosis]
+
+\paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has [cert-mean] on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. [third-certificate]
+
+[table-certificate]
+
+\paragraph{The laboratory.} The Intel Berkeley Research Lab published the readings of $54$ sensors from February to April 2004\cite{bodik2004lab}. For every sensor and half hour, the last reading and the voltage of its battery were kept. The voltage is an independent witness of the failures. From 5 to 9 March, $51$ sensors were read in at least $60\%$ of the half hours and never sent with less than $2.4$ volts. Each of them served as a target once. Its inputs are the eleven other sensors with the largest absolute correlation on these days. The $48$ calibration rows were drawn at random from the half hours of these days in which the target and all inputs were read. All systems were calibrated once and then ran through all half hours of 10 to 21 March in the order of time. A report is scored if the target was read and sent with at least $2.4$ volts. A reading is called false if its voltage was lower and it differs by more than five degrees from the median of the healthy sensors. The systems that are told drop every reading that was not sent with at least $2.4$ volts. An earlier method of this project was developed on these data with the faulty readings removed. The networks of UPT never saw them.
+
+Supplementary Table~\ref{tab:s-lab} gives the results. UPT recognizes 99.2\% of the 13{,}271 false readings and distrusts 1.8\% of the readings with a healthy battery. The classical detector recognizes 99.2\% and distrusts 5.1\%. Without memory, UPT recognizes 98.8\% and distrusts 0.5\%, so the memory brings no gain here. If more readings are false than a certified interval allows for, it mostly raises an alarm.
+
+The voltage is an imperfect witness. Of the 179{,}327 inputs of the scored reports, 17{,}412 were sent with a low voltage, and 12{,}361 of these are still within five degrees of the median. For 7{,}317 further inputs, the voltage is not recorded. The systems that are told in Supplementary Table~\ref{tab:s-lab} drop all of them. In a check that was added after the scoring, the two matched transformers and UPT were told exactly which readings count as false and kept all others. In reports with a false input, UPT that is not told is still more accurate than these transformers, by 13\% ($95\%$ interval 6 to 19\%), and more accurate than UPT that is told in this way, by 10\% (4 to 16\%). A limit of five degrees comes too late for a sensor whose battery fails gradually. UPT gives every reading a weight and lowers it earlier. The record has no voltage of sensor $28$ in these days. This sensor cannot be scored as a target, and the systems that are told by the voltage never use it. Without the 14 targets that have it as an input, the ratio of UPT to the transformers that are told by the voltage is 0.93 for all reports and 0.82 for those with a false input.
+
+\begin{table}[ht]
+\caption{\label{tab:s-lab}The laboratory whose batteries ran down.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+False inputs in a report & 0 & 1 & 2 & 3 or more \\
+Reports & $13{,}963$ & $1{,}888$ & $1{,}162$ & $277$ \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{CRPS (standard deviations of the calibration targets)}} \\
+UPT, not told & 0.083 & 0.074 & 0.116 & 0.100 \\
+UPT, without memory & 0.082 & 0.074 & 0.113 & 0.100 \\
+UPT, told & 0.083 & 0.082 & 0.132 & 0.213 \\
+UPT, trusting & 0.082 & 0.242 & 0.456 & 0.766 \\
+Matched, told & 0.087 & 0.085 & 0.140 & 0.218 \\
+Matched, trained on faults & 0.088 & 0.111 & 0.167 & 0.265 \\
+Matched, with a detector & 0.095 & 0.084 & 0.124 & 0.119 \\
+Matched, trusting & 0.085 & 0.604 & 1.358 & 2.762 \\
+Matched, weights of UPT & 0.086 & 0.076 & 0.119 & 0.105 \\
+Matched, Gaussian weights & 0.103 & 0.086 & 0.111 & 0.100 \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Targets covered by certified intervals (\%), $\alpha=0.05$; in brackets: alarms (\%)}} \\
+All readings taken as true & 93 (0) & 77 (0) & 76 (0) & 69 (0) \\
+One reading may be false & 99 (0) & 97 (0) & 42 (54) & 6 (94) \\
+Two readings may be false & 100 (0) & 99 (0) & 97 (0) & 75 (25) \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Means over the targets that have such reports. The systems that are told drop every reading that was sent with less than $2.4$ volts. The certified intervals were computed for every eighth report with all readings (774, 88, 72 and 16 reports).
+\end{minipage}
+\end{table}
+
+[third-remarks]
 
 % Section 12 of the Supplementary Note: detailed results of the first test.
 \section{First test: detailed results}\label{sn:results}

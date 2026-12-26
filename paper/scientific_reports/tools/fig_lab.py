@@ -19,13 +19,21 @@ C = {s: z['scores'][:, 0].astype(float) for s, z in Z.items()}; mean = lambda s,
 r = {s: mean(s, 'upt', w['known']) / mean(s, 'pair_trust', w['known']) for s, w in D.items() if w['known'].any()}; order = sorted(r, key=r.get); S = int(sys.argv[3]) if len(sys.argv) > 3 else order[len(order) // 2]; w, z = D[S], Z[S]
 print('target', S, 'ratio', round(r[S], 3), 'of', len(r), 'targets; inputs', w['inputs'], 'false readings', int(bad[S].sum()), 'reports', int(w['known'].sum()))
 
-fig = plt.figure(figsize=(W * MM, 84 * MM)); a, b, c = [fig.add_axes(q) for q in ([.085, .6, .53, .335], [.085, .2, .53, .335], [.715, .2, .275, .735])]
-t = w['time'].astype('datetime64[s]').astype('O'); X = w['X'][lab.NS:]; ever = bad[S].any(0); LOW = '#b9b9b9'
+fig = plt.figure(figsize=(W * MM, 80 * MM)); a, b, c = [fig.add_axes(q) for q in ([.085, .622, .53, .355], [.085, .185, .53, .365], [.715, .185, .275, .79])]
+full = np.arange(w['time'][0], w['time'][-1] + 1, np.timedelta64(1800, 's')); at = np.searchsorted(full, w['time']); assert (full[at] == w['time']).all(); t = full.astype('datetime64[s]').astype('O')
+
+
+def line(v):
+    """Values on the full grid of half hours: no line is drawn across a gap in the record."""
+    o = np.full((len(full), *np.shape(v)[1:]), np.nan); o[at] = v; return o
+
+
+X = line(w['X'][lab.NS:]); ever = bad[S].any(0); LOW = '#b9b9b9'
 for j in np.argsort(ever):
     a.plot(t, X[:, j], color=INK if ever[j] else LOW, lw=.9 if ever[j] else .7, zorder=3 if ever[j] else 2)
 a.set_ylim(0, 132); a.set_yticks([0, 40, 80, 120]); grid(a); a.set_ylabel('inputs (°C)'); a.tick_params(labelbottom=False)
 a.legend([plt.Line2D([], [], color=INK, lw=1), plt.Line2D([], [], color=LOW, lw=1)], ['inputs whose battery runs down', 'other inputs'], loc='upper left', fontsize=6.2, handlelength=1.8, labelspacing=.3, borderaxespad=.2)
-Y = np.where(w['known'], w['Y'][lab.NS:], np.nan); ok = w['known']; P = {k: z['shown'][i] for i, k in enumerate(lab.SHOW)}; g = lambda v: np.where(ok, v, np.nan)
+Y = line(np.where(w['known'], w['Y'][lab.NS:], np.nan)); P = {k: z['shown'][i] for i, k in enumerate(lab.SHOW)}; g = lambda v: line(np.where(w['known'], v, np.nan))
 b.fill_between(t, g(P['upt'][1]), g(P['upt'][2]), color=JOINT, alpha=.22, lw=0, zorder=2)
 b.plot(t, g(P['pair_trust'][0]), color=FREE, lw=1, zorder=3); b.plot(t, g(P['upt'][0]), color=JOINT, lw=1.3, zorder=4); b.plot(t, Y, color=INK, lw=.8, zorder=5, ls=(0, (1, 1)))
 v = np.concatenate([g(P[k][0]) for k in ('upt', 'pair_trust')] + [Y]); v = v[np.isfinite(v)]; b.set_ylim(np.floor(v.min() - 1), np.ceil(v.max() + .32 * (v.max() - v.min()))); grid(b); b.set_ylabel('target (°C)')
@@ -40,6 +48,6 @@ for s, st, _ in L:
     c.plot(K, [np.nanmean([mean(q, s, use(q, k)) for q in D]) for k in K], color=JOINT if s == 'upt' else FREE, zorder=4 if s == 'upt' else 3, **st)
 c.set_yscale('log'); c.minorticks_off(); c.set_ylim(.055, 9); c.set_yticks([.1, .3, 1, 3]); c.set_yticklabels(['0.1', '0.3', '1', '3']); c.set_xticks(K); c.set_xticklabels(['0', '1', '2', '3+']); c.set_xlim(-.2, 3.2); grid(c); c.set_xlabel('false inputs in a report'); c.set_ylabel('CRPS (standard deviations)')
 c.legend([plt.Line2D([], [], color=JOINT if s == 'upt' else FREE, **st) for s, st, _ in L], [q for *_, q in L], loc='upper left', fontsize=6.2, handlelength=2.2, labelspacing=.3, borderaxespad=.1)
-for ax, l, x, d in ((a, 'a', -.115, 1.02), (b, 'b', -.115, 1.02), (c, 'c', -.27, 1.01)):
-    ax.text(x, d, f'({l})', transform=ax.transAxes, ha='left', va='bottom', fontsize=8, fontweight='bold', color=INK)
+for x, y, l in ((.35, .583, 'a'), (.35, .055, 'b'), (.8525, .055, 'c')):
+    fig.text(x, y, f'({l})', ha='center', va='center' if l == 'a' else 'top', fontsize=8, fontweight='bold', color=INK)
 save(fig, NAME)

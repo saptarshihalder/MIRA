@@ -208,4 +208,6 @@ V.update(floor_pmin=big(min(d['params'] for d in one)), floor_pmax=big(max(d['pa
 V['floor_exact'] = f(next(d for d in X0 if d['d'] == 1.)['floor_exact']); print('floor', {k: v for k, v in V.items() if k.startswith('floor_') or 'lifted' in k})
 from second_test import values
 V.update(values(R, dict(f=f, pv=pv, big=big, table=table, NET=NET, span=span)))
+from third_test import values3
+V.update(values3(R, dict(f=f, pv=pv, big=big, table=table, span=span), R.parents[2] / 'data_snapshots' / 'third'))
 (HERE / 'values.json').write_text(json.dumps(V, indent=1, ensure_ascii=False), encoding='utf-8'); print(len(V), 'values;', {k: v for k, v in V.items() if k.startswith('pat')})

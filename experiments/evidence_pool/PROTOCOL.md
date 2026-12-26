@@ -631,7 +631,7 @@ Three remarks, all written before any system was scored. (1) The feed of the New
 18 December, target 9598e4cb). No system is told about it. It stays in the data as it is, because the programs are not changed after the download. Inputs are limited to 20 calibration standard deviations
 by the rule that has been used in all tests (`data.standardize`). The primary comparisons are repeated without this window as a check.
 
-## After the scoring of the laboratory (part E), 26 December 2026, 10:49 (IST)
+## After the scoring of the laboratory (part E), 26 December 2026, 10:48 (IST)
 
 `lab.py` ran from 10:30 to 10:43, after the push of the protocol. **One error of the script was found.** The record has the temperatures of sensor 28 but not its voltage in this period, so none of its
 readings can be called healthy, and as a target it has no report that can be scored. The function `certified` did not expect this, and the program stopped with an error message. The function now returns empty arrays in
@@ -669,3 +669,15 @@ Share of targets inside the certified intervals, in brackets the share of alarms
 | two readings may be false | 100% (0%) | 99% (0%) | 97% (0%) | 75% (25%) |
 
 If more readings are false than the interval allows for, it mostly raises an alarm. The guarantee does not hold here, because the reports come after the calibration.
+
+**A further check of the laboratory, added after the scoring (26 December 2026, 11:05).** The systems that are told in the table above drop every reading with a low or unknown voltage. `check_lab.py` tells the two matched transformers and UPT
+exactly which readings count as false (sent with less than 2.4 volts and more than five degrees from the median of the healthy sensors) and lets them keep all others. No network is changed, and the scores of the table are not computed again.
+
+| UPT, not told, divided by | all reports | no false input | with a false input |
+|---|---|---|---|
+| two matched transformers, told by the voltage | 0.930 [0.889, 0.973] | 0.965 [0.931, 1.001] | 0.816 [0.739, 0.901] |
+| two matched transformers, told exactly | 0.948 [0.898, 1.001] | 0.976 [0.938, 1.016] | 0.874 [0.809, 0.945] |
+| UPT, told exactly | 0.987 [0.951, 1.025] | 1.009 [0.974, 1.045] | 0.899 [0.838, 0.964] |
+
+UPT is thus more accurate without this knowledge than with it when an input is false. The reason seems to be that the limit of five degrees comes too late for a sensor whose battery fails gradually: when a reading is one to five degrees away from the
+median, UPT, which never sees a voltage, distrusts it in 36.7% of 3,989 cases if the battery is low and in 3.2% of 43,141 cases if it is not.

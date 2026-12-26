@@ -1,0 +1,59 @@
+\section{Third test: new networks, silent failures and certified intervals}\label{sn:third}
+
+This section reports the third test. Its protocol, its programs and the data of the days on which stations and inputs were chosen were published in the code repository on 26 December 2026, before any value of the test days had been downloaded. UPT is the final version of the second test with its first random seed, unchanged. The only networks that were trained for this test are two rivals that learn from artificial faults. Their training was finished before the download as well.
+
+\paragraph{Networks.} Supplementary Table~\ref{tab:s-third-nets} lists the twelve networks. They were chosen by one criterion, an open service that delivers the days needed without an account. One candidate, road traffic in England, was dropped because its service has no data after June 2026, and New York took its place. The days from 26 November to 2 December 2026 (for the wind farms, 27 October to 2 November) decided on the sensors. A network consists of the stations with readings on at least $80\%$ of the time grid, at most $240$ of them, drawn at random. From these, $24$ targets were drawn at random among the stations with at least ten different values. The inputs of a target are the eleven other sensors with the largest absolute correlation with it on these days. A sensor that repeats more than half of the target's readings is the same instrument under another name and was left out. River flow and fine particles are used as $\log(1+x)$, the other quantities in their physical units.
+
+@@table_third_nets@@
+
+\paragraph{Windows.} The test days are 3 to 23 December 2026, and 3 to 23 November for the wind farms, whose metered output is published three to four weeks later. The first seven networks of the table have readings every $30$ minutes and windows of three days, the other five hourly readings and windows of seven days. A window has $48$ calibration rows and $48$ reports at random instants at which the target was measured, and the reports are put in the order of time. Readings that are missing in the record stay missing. Unlike in the first two tests, no further calibration readings are removed. A window is left out if the target was measured at fewer than $96$ instants or shows fewer than five different values in the calibration rows. Of $1{,}536$ planned windows, $@@windows3@@$ remain, in $@@groups3@@$ groups of network and period. Most of the others belong to New York, whose record ends on 11 December.
+
+\paragraph{Artificial faults.} In each window, zero, one, two or three sensors become faulty. Each of them works until an instant that is drawn uniformly from the window, and from then on it fails in one of five ways, drawn with equal probability\cite{ni2009faults,sharma2010faults}. All sizes are in calibration standard deviations of the sensor.
+\begin{enumerate}[(a)]
+\item It repeats its last reading.
+\item It is shifted by a constant between one and three, up or down.
+\item It drifts by $0.05$ to $0.2$ per report, up or down.
+\item It becomes noisy, with Gaussian noise of a standard deviation between one and two.
+\item It shows spikes: every third report on average is off by three to ten, up or down.
+\end{enumerate}
+The calibration rows stay healthy. All systems see the same reports. For announced failures, zero, three, six or nine sensors are lost per report, as in the first two tests.
+
+\paragraph{Systems.} UPT computes the weights of all $2{,}048$ sets of failed sensors as described in Section~\ref{sn:silent}. It is compared with two matched transformers with different seeds, whose answers are averaged and which together have about as many weights. They are used in the following ways.
+\begin{enumerate}[(a)]
+\item They take all readings as true (\emph{trusting}).
+\item They are told which readings are false, and these are masked.
+\item They are trained for $3{,}000$ further steps on the source periods with silent faults of the same five kinds and sizes as in the test, and are told nothing.
+\item A classical detector works in front of them. It predicts every reading from the other trusted ones with the closed-form Gaussian model of the window, drops the reading with the largest error if it exceeds three standard deviations, and repeats this until no reading is dropped.
+\item Their answers under the most probable sets of failed sensors are averaged with the weights of UPT, or with the weights that the closed-form Gaussian model gives in place of the written density.
+\end{enumerate}
+Three variants of UPT show what its parts contribute: it judges every report alone (\emph{without memory}), it is told which readings are false, or it takes all readings as true.
+
+\paragraph{Primary comparisons.} Supplementary Table~\ref{tab:s-third} gives the eleven primary comparisons. The intervals on its left side take the groups as units and describe further periods of these twelve networks. Those on its right side take the networks as units and describe further networks of this kind. @@third_primary@@
+
+@@table_third@@
+
+\paragraph{All systems.} Supplementary Tables~\ref{tab:s-third-silent} and~\ref{tab:s-third-announced} list the scores of all systems. @@third_all@@
+
+@@table_third_silent@@
+
+@@table_third_announced@@
+
+\paragraph{Kinds of faults.} Supplementary Table~\ref{tab:s-third-kinds} separates the five kinds. @@third_kinds@@
+
+@@table_third_kinds@@
+
+\paragraph{Which readings are recognized.} UPT gives every reading a probability of being false, the total weight of the sets that contain its sensor. Supplementary Table~\ref{tab:s-third-diagnosis} counts a false reading as recognized if this probability exceeds one half. @@third_diagnosis@@
+
+@@table_third_diagnosis@@
+
+\paragraph{Certified intervals.} Theorem~\ref{thm:s-certificate} was tested on every second window, such that all targets take their turn. To make calibration rows and reports exchangeable, only instants were used at which all eleven sensors were read. A window needs at least $39$ such calibration rows, and it has @@cert_mean@@ on average. Six reports were drawn at random from the complete ones. For two of them, all $2{,}048$ patterns of lost sensors were checked. For all six, it was checked whether the target is covered whatever one or two sensors report. For the intervals without a certificate, the most harmful single false reading was searched among $275$ candidates, eleven sensors and $25$ values from $-6$ to $6$ calibration standard deviations. Supplementary Table~\ref{tab:s-certificate} gives the results. @@third_certificate@@
+
+@@table_certificate@@
+
+\paragraph{The laboratory.} The Intel Berkeley Research Lab published the readings of $54$ sensors from February to April 2004\cite{bodik2004lab}. For every sensor and half hour, the last reading and the voltage of its battery were kept. The voltage is an independent witness of the failures. From 5 to 9 March, $51$ sensors were read in at least $60\%$ of the half hours and never sent with less than $2.4$ volts. Each of them served as a target once. Its inputs are the eleven other sensors with the largest absolute correlation on these days. The $48$ calibration rows were drawn at random from the half hours of these days in which the target and all inputs were read. All systems were calibrated once and then ran through all half hours of 10 to 21 March in the order of time. A report is scored if the target was read and sent with at least $2.4$ volts. A reading is called false if its voltage was lower and it differs by more than five degrees from the median of the healthy sensors. The systems that are told drop every reading that was not sent with at least $2.4$ volts. An earlier method of this project was developed on these data with the faulty readings removed. The networks of UPT never saw them.
+
+Supplementary Table~\ref{tab:s-lab} gives the results. @@third_lab@@
+
+@@table_lab@@
+
+@@third_remarks@@

@@ -87,4 +87,22 @@ if $P -c 'import tabicl' 2>/dev/null; then                                    # 
 fi
 once readers $P readers.py --summary results/readers --out results/readers.json
 # TabPFN-3.5 (modal_tabpfn.py) needs a licence key; analyze_second.py is repeated when its scores are there
+# the third test (PROTOCOL.md, 26 December 2026, 10:28): silent failures, certified intervals, twelve new networks, a laboratory. Everything but the further training runs on processors.
+once silent_training train q_                                                                                 # the rivals: the matched transformers, trained further on silent faults
+have g_joint_s1 f_plain_s1 f_plain_s2 q_plain_s1 q_plain_s2
+four() { local n=$1 i; shift; for i in 0 1 2 3; do OMP_NUM_THREADS=1 once ${n}_$i "$@" --part $i/4 & done; wait; for i in 0 1 2 3; do [ -f runs/${n}_$i.ok ] || { echo "$n is not complete, stopped"; exit 1; }; done; }
+for s in 0 1 2; do once silent_theory_$s $P theory/silent.py --seed $s --out results/theory/silent_$s.jsonl; done
+cat results/theory/silent_[0-2].jsonl > results/theory/silent.jsonl
+for k in choice test; do [ -f ../../data_snapshots/third/us_wave_$k.npz ] || once fetch_third_$k $P fetch_third.py --part $k --out ../../data_snapshots/third; done
+once third_windows $P third.py --part test --out third_panels
+T=ca_flow,gb_level,de_level,us_tide,gb_wind,at_humid,us_speed,in_pm25,us_ozone,se_wind,us_dew,us_wave
+four third_score $P score_third.py --panels third_panels --out results/third
+once third_analysis $P analyze_third.py --scores results/third --out results/third/analysis.json
+four third_certificate $P certify.py --panels third_panels --nets $T --out results/third_certificate --every 2
+once third_certificate_analysis $P analyze_third.py --certificate results/third_certificate --out results/third_certificate/analysis.json
+once third_example $P example_certificate.py --panels third_panels --folder results/third_certificate         # the report of Figure 6, chosen by a rule
+once third_check $P check_third.py --scores results/third --certificate results/third_certificate --out results/third/check.json
+four lab $P lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab
+once lab_summary $P lab.py --summary results/lab --out results/lab.json
+once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json
 echo "all steps finished"

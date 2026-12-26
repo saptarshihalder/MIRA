@@ -33,7 +33,7 @@ def prose(s):
 
 words = lambda s: len(re.findall(r"[A-Za-z0-9][A-Za-z0-9,.'\-]*", prose(s)))
 tabs = re.findall(r'\\label\{(tab:[^}]+)\}', fill('\n'.join(read(p) for p in SUPP)))                 # Supplementary Tables in the order of their numbers
-V['num_pairs'] = str(tabs.index('tab:s-pairs') + 1)
+V |= {'num_' + t[6:].replace('-', '_'): str(i) for i, t in enumerate(tabs, 1) if t.startswith('tab:s-')}                       # tab:s-pairs -> num_pairs, for the main text
 V |= {'sec_' + l: str(i) for i, l in enumerate(re.findall(r'\\section\{[^\n]*\}\\label\{sn:([^}]+)\}', '\n'.join(read(p) for p in SUPP)), 1)}     # numbers of the sections of the Supplementary Note, for the main text
 bib = set(re.findall(r'@\w+\{([^,]+),', (R / 'references.bib').read_text(encoding='utf-8')))
 bad = []
@@ -46,7 +46,7 @@ for out, parts in (('main', MAIN), ('supplementary', SUPP)):
     p = prose(s[s.find('\\maketitle'):])
     chk['first person'] = sorted(set(re.findall(r'\b(?:we|our|us|I|my|your|you|ours)\b', p, flags=re.I)) - {'US', 'i', 'Us'})
     chk['question marks'] = [p[max(0, i - 40):i + 1].replace('\n', ' ') for i in [m.start() for m in re.finditer(r'\?', p)]]
-    chk['unnumbered equations'] = len(re.findall(r'\\\[|\$\$|\\begin\{(?:align|equation|gather)\*\}|\\nonumber|\\notag', s))
+    chk['unnumbered equations'] = len(re.findall(r'(?<!\\)\\\[|\$\$|\\begin\{(?:align|equation|gather)\*\}|\\nonumber|\\notag', s))
     chk['missing figures'] = [g for g in re.findall(r'\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}', s) if not (R / g).exists()]
     for k, v in chk.items():
         if v:

@@ -29,6 +29,7 @@ JOBS += [(f'g_joint_s{s}', 'joint', f'{F2} {s}', MOSAIC) for s in (1, 2, 3)] + [
 L = '--steps 1000 --val-every 1000 --dev --seed 1 --lr 5e-4 --later --start'                 # further training on windows whose calibration rows come before the queries
 JOBS += [('l_joint', 'joint', f'{L} runs/n_any', MOSAIC), ('l_plain', 'plain', f'{L} runs/a_plain', {})]
 JOBS += [('b_plain', 'plain', '--steps 3000 --val-every 1000 --dev --seed 1', dict(layers=8))]                       # one matched transformer with about as many weights as UPT
+JOBS += [(f'q_plain_s{s}', 'plain', f'--steps 3000 --val-every 1000 --lr 5e-4 --drop none --seed {s} --silent --start runs/f_plain_s{s}', {}) for s in (1, 2)]            # the rivals of the third test: further training on silent faults
 
 
 def go(j):

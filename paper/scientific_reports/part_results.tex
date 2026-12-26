@@ -1,45 +1,49 @@
-\subsection{A first test and its lesson}\label{sec:first}
+\subsection{Two tests on later data}\label{sec:second}
 
-Seven public sensor networks serve as the test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all seven. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants. Its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
+Seven public sensor networks served as the first test bed. They measure river flow in three states of the USA, air pressure and air temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. One set of weights serves all of them. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-A first version of the network, UPT-G, had Gaussian worlds only and no reader. Tested once, on $@@windows_all@@$ windows from September and October 2026 (Supplementary Note, Section~@@sec_results@@), it was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer. On failures that training had not shown, UPT-G did better than its counterpart, but this lead depended on the random seed and shrank with longer training. The tie had a price.
-
-Its cause lies in the density of the readings, from which equation~\eqref{eq:bayes} computes the weight of every world. On two river networks, @@rep_read_lo@@ and @@rep_read_hi@@\% of all readings repeat a value that the gauge has already shown in the window. Gaussian worlds cannot give an exact repetition a probability of its own, but mosaic states can. Theorem~\ref{thm:imagine} offers a second remedy: to protect the free network instead of replacing it. Both changes were developed on windows from before 10 September 2026.
-
-\subsection{A second test on later data}\label{sec:second}
-
-The final version was tested once on new days, from 13 October to 23 December 2026. Its networks, eleven primary comparisons and all scripts were published before these data were downloaded. Three of the comparisons, with TabPFN-3.5, could not be carried out (see Methods). The test has $@@windows2@@$ windows in $@@groups2@@$ groups of network and period. Every query is asked four times: with all sensors, and after three, six or nine of eleven sensors are lost at random. Because UPT consists of two networks, it is compared with the average of two matched transformers with different seeds, which has about as many weights.
+A first version, UPT-G, had Gaussian worlds only and no reader. It was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but its CRPS was @@pct_plain_3@@ to @@pct_plain_0@@\% higher than that of the matched transformer (Supplementary Note, Section~@@sec_results@@). The cause was the density of the readings: on two river networks, @@rep_read_lo@@ and @@rep_read_hi@@\% of all readings repeat a value that the gauge has already shown in the window, and Gaussian worlds cannot give an exact repetition a probability of its own. The mosaic states and the reader were added for this reason.
 
 @@res_second@@
 
-@@table_second@@
+@@table_both@@
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_second.pdf}
-\caption{\textbf{Second test, 13 October to 23 December 2026.} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Bands are $95\%$ intervals over the $@@groups2@@$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
+\caption{\textbf{Second test: the networks of the training, on later days.} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Bands are $95\%$ intervals over the $@@groups2@@$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
 \end{figure}
 
-\subsection{Failures that training never showed}\label{sec:unseen}
+\subsection{New networks and silent failures}\label{sec:third}
 
-A network will meet failures that its training did not contain. The strictest case is a training without any failure. Another writer and another reader were therefore trained on queries from which no sensor was removed. By Theorem~\ref{thm:imagine}, this can be enough if the density has learned how the readings depend on each other. The two networks were compared with matched transformers trained with up to eight lost sensors. @@res_never@@
-
-\subsection{Conditions closer to operation}\label{sec:operation}
-
-@@res_operation@@
+@@res_third@@
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_operation.pdf}
-\caption{\textbf{Conditions closer to operation.} Results on $@@wr_windows@@$ development windows of four networks; vertical lines are $95\%$ intervals over $@@wr_groups@@$ groups. (a) CRPS of UPT relative to the matched transformer when sensors are lost at random, anew for every query, and when the same sensors are missing in the whole window: those most correlated with the target first, or a block of similar sensors. (b) CRPS of the matched transformer and UPT when calibration rows and queries are divided at random, when all queries come after the calibration, and for the same queries after further training on windows in the order of time. The CRPS of the matched transformer with the random division is one, separately for all sensors and for nine lost ones. (c) Share of the targets inside the central $90\%$ interval, averaged over zero, three, six and nine lost sensors. The grey line marks $90\%$.}\label{fig:operation}
+\includegraphics[width=\textwidth]{figures/fig_third.pdf}
+\caption{\textbf{Third test: twelve sensor networks that had no part in the training.} (a) Silent faults. CRPS relative to two matched transformers that are told which readings are false (line at one), by the number of faulty sensors. No other system is told. Bands are $95\%$ intervals over the $@@groups3@@$ groups; the axis is broken. (b) CRPS of UPT divided by that of two transformers that were trained on faults of the same kinds, on every network, for one and three faulty sensors. (c) CRPS of UPT divided by that of two matched transformers for announced failures. Lines in (b) and (c) are $95\%$ intervals over the groups of the network, and diamonds are means over all groups.}\label{fig:third}
+\end{figure}
+
+\subsection{Intervals under the worst failure}\label{sec:worst}
+
+@@res_certificate@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_certificate.pdf}
+\caption{\textbf{Certified intervals.} (a) One report of the third test while its most informative sensor reports a false value of any size. The certified interval allows for one false reading. The report was chosen by a rule: it has the median length of the certified interval relative to an ordinary one. (b) Share of the reports whose target is covered in the worst case, with $95\%$ intervals over the groups: under all $2{,}048$ patterns of lost sensors at once, or under the most harmful value that one sensor or two sensors can report. Theorem~\ref{thm:certificate} guarantees $90\%$ for the certified intervals. (c) Length of the certified intervals relative to ordinary intervals of the same density, for zero to nine sensors that are known to be lost and for one or two silent sensors.}\label{fig:certificate}
+\end{figure}
+
+\subsection{A laboratory whose batteries ran down}\label{sec:lab}
+
+@@res_lab@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_lab.pdf}
+\caption{\textbf{Real failures that nobody reported.} Temperature sensors in the Intel Berkeley Research Lab. (a) The eleven inputs of one virtual sensor while batteries run down. (b) Its measured temperature, the median prediction of UPT with its $90\%$ interval, and the median prediction of two matched transformers that take all readings as true. Of all targets, the one with the median ratio of the two errors is shown. (c) CRPS by the number of false inputs in a report, averaged over the targets. Only the transformers told by the voltage know the state of the batteries. Gaps are gaps in the record.}\label{fig:lab}
 \end{figure}
 
 \subsection{What each part contributes}\label{sec:parts}
 
-@@res_parts2@@
-
-@@table_parts@@
-
-@@res_readers@@
-
-Two additions were tried on development windows and left out (Supplementary Note, Section~@@sec_data@@). A critic that weights the imagined rows, trained for example with a regression on hidden features as in joint-embedding predictive architectures\cite{assran2023ijepa}, lowers the CRPS by at most @@critic_best@@\%. Pulling the hidden features of a damaged query towards those of the complete one improves the matched transformer by @@teach_plain_lo@@ to @@teach_plain_hi@@\%, but not the writer, whose joint density already ties the two answers together. @@res_time2@@
+@@res_parts3@@

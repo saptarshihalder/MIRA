@@ -2,8 +2,8 @@
 
 Two designs were tested, each once, on windows that lie after all design decisions, and the final design a second time in twelve new sensor networks. `UPT-G` is the design of the first test (Gaussian
 worlds only, windows from 10 September to 12 October 2026). `UPT` is the final design (a writer with mosaic states and a reader that
-answers imagined complete rows, windows from 13 October to 23 December 2026). `PROTOCOL.md` holds the plan of both tests with its
-dated amendments; the section on the second test was pushed before its data were downloaded.
+answers imagined complete rows, windows from 13 October to 23 December 2026). `PROTOCOL.md` holds the plan of the three tests with its
+dated amendments; the sections on the second and the third test were pushed before their data were downloaded.
 
 | Final design and second test | Purpose |
 |---|---|
@@ -32,6 +32,8 @@ dated amendments; the section on the second test was pushed before its data were
 | `fetch_third.py`, `third.py` | download of twelve new sensor networks, the test windows |
 | `score_third.py`, `certify.py`, `analyze_third.py` | the single scoring, the certified intervals and the statistics |
 | `lab.py` | real silent failures: 54 temperature sensors in a laboratory whose batteries ran down in 2004 |
+| `check_third.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares; the laboratory with systems that are told exactly which readings are false |
+| `example_certificate.py` | the report of Figure 6, chosen by a rule |
 | `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |
 
 | First test | Purpose |
