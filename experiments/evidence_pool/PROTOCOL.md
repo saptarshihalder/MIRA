@@ -691,3 +691,31 @@ Both analyses are descriptive (95% intervals). They change none of the primary c
    `score_third.py` and `certify.py` are then run without any change: announced failures, silent faults, certified intervals. The certified intervals have no guarantee here, because calibration rows
    and reports are not exchangeable. On the development windows of the first networks, UPT had no clear lead under this condition (`results/later.json`), and the 90% intervals of all systems were too short.
 2. *The chosen numbers of the silent mode* (`settings.py`), on development windows only: each number is halved and doubled, and 4, 8 or 32 instead of 16 sets are answered.
+
+## Planned after the scoring of the twelve networks had finished, 26 December 2026, 14:20 (IST), before any of its results was read
+
+*Order of events.* The scoring ran from 10:37 to 13:39 (IST). It was stopped once, at 12:19, when five networks were complete, because of a time limit of the machine, and started again
+for the other seven with the same program and the same seeds. The scores lie in files. Until this section was pushed, nobody had read more of them than the number of windows; the
+analysis program had not been started.
+
+The three analyses are descriptive (95% intervals). They change none of the primary comparisons and none of the systems. The hypotheses are written down here so that they can fail.
+
+3. *Silent faults of kinds that no network has seen* (`unseen.py`). The rivals `pair_trained` have learned the five kinds of faults of part B; the batteries of the laboratory failed in another way.
+   Six further kinds are put into the reports of every second window: readings that arrive 3 to 12 reports late, sensors that report under each other's names, a wrong gain, a shift that grows
+   faster and faster, a common shift of all faulty sensors from the same report on, and constant error codes. One kind is drawn per window; 1, 3 or 5 of the 11 sensors fail. Systems and scores
+   are those of the silent part. On 96 development windows, UPT's CRPS divided by that of the transformers trained on faults was .954 [.929, .980], .889 [.839, .943] and
+   .792 [.718, .874]; by that of transformers with a classical detector .967, .925 and .670; by that of transformers that are told .991, 1.016 and 1.048 (first version of the program; in it, a
+   late or exchanged reading that was missing counted as the mean). Hypothesis: with five faulty sensors, UPT's error is at least a fifth lower than that of the transformers trained on faults.
+4. *Certified diagnosis* (`diagnose.py`, Theorem 6, part (c)). If at most k readings of a report are false, every sensor that belongs to no consistent set of P - k sensors is named as false. With
+   probability at least 1 - 2a, no sensor is named wrongly and no wrong number of false readings is reported, for all k up to K at once. A set is consistent if the largest misfit of its readings, each
+   compared with the others of the set, is not stranger than in the calibration rows. Every second window, K = 1 and 2, a = .05 and .1, faults of part B in 0 to 3 sensors. On 124
+   development windows with a = .05 and K = 1, the share of reports with an error was 1.6 to 1.8% (guarantee: at most 10%), and 57% of the false readings were named if one sensor was
+   faulty, 93% of those that were off by more than 5 standard deviations. A 95% interval of the share of errors above 2a would contradict the theorem. The same for the laboratory, where
+   nothing is guaranteed because the reports come after the calibration.
+5. *Remembered readings as further sensors* (`memory.py`). UPT and its rivals answer every report by itself. In the second test and here, calibration rows lie between the reports, and
+   on development windows with nine lost sensors the target could be predicted just as well from its own calibration values before and after the report, without any sensor (.90 [.80, 1.02] times the error of the
+   matched transformers). The number of columns of the tables is free. Every sensor and the target therefore get one further column, the value that their own readings at other instants
+   predict; no network is trained again. Both UPT and the matched transformers are given these columns, and the answers with and without them are averaged. The windows are those of item 1, in both
+   orders of time (calibration rows between the reports, and before them). On 48 development windows, the CRPS relative to the matched transformers without memory was, for 0, 3, 6 and 9 lost sensors,
+   .99, .95, .90 and .74 for UPT with memory and .97, .95, .90 and .75 for the matched transformers with memory; with the calibration first 1.03, 1.01, .98 and .90, and 1.02, 1.00, .98 and .91.
+   Hypothesis: with nine lost sensors and calibration rows between the reports, the memory lowers the error of both by at least a fifth. No difference between the two is expected.

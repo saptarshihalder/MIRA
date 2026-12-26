@@ -113,9 +113,19 @@ once third_later_analysis $P analyze_third.py --scores results/third_later --out
 four third_later_certificate $P certify.py --panels later_third_panels --nets $T --out results/third_later_certificate
 once third_later_certificate_analysis $P analyze_third.py --certificate results/third_later_certificate --out results/third_later_certificate/analysis.json
 once third_later_compare $P later_third.py --panels third_panels --later later_third_panels --out results/third_later/compare.json
+four third_unseen $P unseen.py --panels third_panels --out results/third_unseen --every 2                         # silent faults of kinds that no network has seen
+once third_unseen_analysis $P unseen.py --out results/third_unseen --summary results/third_unseen/analysis.json
+four third_diagnosis $P diagnose.py --panels third_panels --nets $T --out results/third_diagnosis --every 2       # false sensors are named, with a guaranteed rate of wrong names
+once third_diagnosis_analysis $P diagnose.py --out results/third_diagnosis --summary results/third_diagnosis/analysis.json
+four third_memory $P memory.py --panels third_panels --out results/third_memory --every 4                         # remembered readings as further sensors
+once third_memory_analysis $P memory.py --out results/third_memory --summary results/third_memory/analysis.json
+four third_later_memory $P memory.py --panels later_third_panels --out results/third_later_memory --every 1
+once third_later_memory_analysis $P memory.py --out results/third_later_memory --summary results/third_later_memory/analysis.json
 four settings $P settings.py --panels dev_third_panels --out results/settings
 once settings_summary $P settings.py --out results/settings --summary results/settings.json
 four lab $P lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab
 once lab_summary $P lab.py --summary results/lab --out results/lab.json
 once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json
+once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
+once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json
 echo "all steps finished"
