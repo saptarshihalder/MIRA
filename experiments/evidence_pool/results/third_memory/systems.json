@@ -1,0 +1,28 @@
+{
+ "runs": {
+  "writer": "runs/g_joint_s1",
+  "one": "runs/f_plain_s1",
+  "two": "runs/f_plain_s2",
+  "trained_one": "runs/q_plain_s1",
+  "trained_two": "runs/q_plain_s2",
+  "gauss": "closed"
+ },
+ "systems": [
+  "upt",
+  "pair",
+  "upt_memory",
+  "pair_memory",
+  "upt_columns",
+  "pair_columns",
+  "past"
+ ],
+ "lost": [
+  0,
+  3,
+  6,
+  9
+ ],
+ "block": 8,
+ "least": 12,
+ "every": 4
+}

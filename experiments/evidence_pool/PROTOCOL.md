@@ -972,3 +972,28 @@ True readings under conditions that the calibration does not contain are thus pa
 
 As planned, no gain of the new over the earlier silent mode is seen here. From 12 March, UPT did not use 60% of the false calibration readings and 1.7% of the true ones; it recognized 89% of the false readings in the reports and called 3.6% of the true ones false (earlier mode 60% and 1.8%).
 The central 90% intervals contained 88% of the targets (UPT), 88% (transformers trained on this situation), 85% (those of part B).
+
+### Outcome of item 5 (memory), calibration rows between the reports, 26 December 2026, 18:00 (IST)
+
+354 windows in 60 groups; ratios of the CRPS with 95% intervals over the groups; the last column gives the ratio with the twelve networks as units and the number of networks in which the first system is more accurate.
+
+| ratio | 0 lost | 3 lost | 6 lost | 9 lost | networks as units, 9 lost |
+|---|---|---|---|---|---|
+| UPT / matched | 0.997 [0.988, 1.005] | 0.991 [0.982, 1.001] | 0.988 [0.977, 0.999] | 0.969 [0.955, 0.984] | 0.975 [0.953, 0.997], 10 |
+| UPT with memory / matched | 0.957 [0.944, 0.970] | 0.925 [0.910, 0.940] | 0.866 [0.845, 0.887] | 0.694 [0.662, 0.727] | 0.715 [0.652, 0.785], 12 |
+| matched with memory / matched | 0.952 [0.943, 0.962] | 0.922 [0.910, 0.934] | 0.863 [0.845, 0.881] | 0.700 [0.672, 0.729] | 0.720 [0.663, 0.782], 12 |
+| UPT, memory columns always used / matched | 0.977 [0.958, 0.997] | 0.936 [0.914, 0.959] | 0.852 [0.822, 0.884] | 0.616 [0.573, 0.663] | 0.646 [0.557, 0.749], 11 |
+| matched, memory columns always used / matched | 0.961 [0.944, 0.978] | 0.915 [0.895, 0.935] | 0.831 [0.803, 0.860] | 0.599 [0.556, 0.645] | 0.629 [0.544, 0.728], 11 |
+| target interpolated in time, no sensor / matched | 1.136 [1.077, 1.198] | 1.050 [0.998, 1.103] | 0.913 [0.864, 0.964] | 0.616 [0.568, 0.668] | 0.641 [0.542, 0.757], 11 |
+| UPT with memory / matched with memory | 1.005 [0.997, 1.012] | 1.004 [0.995, 1.012] | 1.004 [0.994, 1.014] | 0.991 [0.980, 1.002] | 0.994 [0.975, 1.013], 7 |
+| UPT with memory / UPT | 0.960 [0.950, 0.970] | 0.933 [0.921, 0.946] | 0.876 [0.858, 0.894] | 0.716 [0.689, 0.743] | 0.734 [0.678, 0.794], 12 |
+| UPT, memory columns always used / matched, memory columns always used | 1.017 [1.008, 1.027] | 1.024 [1.013, 1.035] | 1.026 [1.014, 1.037] | 1.029 [1.015, 1.042] | 1.027 [1.010, 1.045], 1 |
+| UPT with memory / target interpolated in time, no sensor | 0.842 [0.801, 0.886] | 0.881 [0.841, 0.923] | 0.948 [0.907, 0.991] | 1.126 [1.077, 1.177] | 1.117 [1.021, 1.221], 3 |
+| matched / target interpolated in time, no sensor | 0.880 [0.835, 0.928] | 0.953 [0.906, 1.002] | 1.096 [1.038, 1.157] | 1.623 [1.496, 1.760] | 1.561 [1.321, 1.845], 1 |
+| matched with memory / target interpolated in time, no sensor | 0.838 [0.797, 0.882] | 0.878 [0.839, 0.919] | 0.945 [0.905, 0.987] | 1.136 [1.084, 1.191] | 1.124 [1.023, 1.235], 3 |
+
+Coverage of central 90% intervals in percent for 0, 3, 6, 9 lost sensors: UPT 92, 92, 93, 93; matched 91, 91, 91, 90; UPT with memory 94, 94, 94, 95; matched with memory 94, 94, 95, 96; UPT, memory columns always used 93, 93, 93, 92; matched, memory columns always used 94, 94, 94, 94; target interpolated in time, no sensor 92, 92, 92, 92.
+
+*Hypotheses.* Both are met. With nine lost sensors the memory lowers the error of UPT by 28% [26, 31] and that of the matched transformers by 30% [27, 33], and no difference between the two is seen. *Limits.* The gain comes from the calibration values of the target before and after the report. With nine lost sensors
+these values alone, interpolated in time without any sensor, predict better than both systems with memory (UPT with memory / interpolation 1.126 [1.077, 1.177]); with up to six lost sensors the systems with memory are better. If the memory columns are always used and not averaged with the answers without them, both are as good as the interpolation
+with nine lost sensors, and the matched transformers are 1.7 to 2.9% more accurate than UPT. The condition with the calibration first follows below.
