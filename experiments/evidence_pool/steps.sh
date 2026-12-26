@@ -127,6 +127,8 @@ four third_later_memory $P memory.py --panels later_third_panels --out results/t
 once third_later_memory_analysis $P memory.py --out results/third_later_memory --summary results/third_later_memory/analysis.json
 four settings $P settings.py --panels dev_third_panels --out results/settings
 once settings_summary $P settings.py --out results/settings --summary results/settings.json
+four stress $P stress.py --panels dev_third_panels --out results/stress                                           # fewer calibration rows, and failures during the calibration (development windows)
+once stress_summary $P stress.py --out results/stress --summary results/stress.json
 four lab $P lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab
 once lab_summary $P lab.py --summary results/lab --out results/lab.json
 once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json

@@ -128,6 +128,19 @@ def more3(R, fmt):
     if A:
         v = {k: x['ratio'] for k, x in A['ratio'].items() if not k.startswith('chosen')}; w = [x for k, x in v.items() if 'sets' not in k]; V |= dict(set_windows=str(A['windows']), set_groups=str(A['groups']), set_most=f(100 * max(abs(x - 1) for x in w), 1), set_sets4=f(100 * max(abs(v[f'4 sets|{k}'] - 1) for k in (0, 1, 3)), 1), set_sets32=f(100 * max(abs(v[f'32 sets|{k}'] - 1) for k in (0, 1, 3)), 1))
         k = max((x for x in v if 'sets' not in x), key=lambda x: abs(v[x] - 1)); V |= dict(set_worst=k.split('|')[0], set_worst_faults=k.split('|')[1])
+    A = load('stress.json')
+    if A:
+        Q, D = A['rows'], A['dirty']; V |= dict(st_windows=str(A['windows']), st_groups=str(A['groups'])); pm = lambda v, d=2: f"{f(v['ratio'], d)}$\\,\\pm\\,${f((v['hi'] - v['lo']) / 2, d)}"
+        for k, v in Q.items():
+            x, n, l = k.split('|'); three(f"st_{x.replace('/', '_vs_')}_{n}_{l}", v)
+        for k, v in D.items():
+            c, x, l = k.split('|'); three(f"sd_{c}_{x.replace('/', '_vs_')}_{l}", v)
+        rows = [head(9, 'Fewer calibration rows') , ' & \\multicolumn{4}{c}{UPT / two matched transformers} & \\multicolumn{4}{c}{UPT / UPT with 48 rows} \\\\', '\\cmidrule(lr){2-5}\\cmidrule(l){6-9}', 'Lost sensors & 0 & 3 & 6 & 9 & 0 & 3 & 6 & 9 \\\\'] + [' & '.join([f'{n} rows', *(pm(Q[f'upt/pair|{n}|{l}']) for l in LOST), *((pm(Q[f'upt/48|{n}|{l}']) if n < 48 else '1') for l in LOST)]) for n in (20, 30, 40, 48)]
+        V['table_stress_rows'] = table('tab:s-rows', 'Fewer calibration rows.', 'lrrrrrrrr', rows[1][:-3] + ' \\\\\n' + rows[2] + '\n' + rows[3][:-3], rows[4:], f"Ratio of the CRPS on ${V['st_windows']}$ development windows in {V['st_groups']} groups; the number after $\\pm$ is half the width of the $95\\%$ interval over the groups. The rows are drawn at random from the 48.", 'footnotesize', sep='\\setlength{\\tabcolsep}{4pt}\n')
+        S = [('pair_trust', 'Matched, trusting'), ('pair_trained', 'Matched, trained on faults'), ('pair_detector', 'Matched, with a detector'), ('pair_told', 'Matched, told')]
+        V['table_stress_dirty'] = table('tab:s-dirty', 'Sensors that fail during the calibration.', 'lrrrrrr', ' & \\multicolumn{2}{c}{UPT / system,} & \\multicolumn{2}{c}{UPT / system,} & \\multicolumn{2}{c}{System, false /} \\\\\n & \\multicolumn{2}{c}{healthy calibration} & \\multicolumn{2}{c}{false calibration} & \\multicolumn{2}{c}{healthy calibration} \\\\\n\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(l){6-7}\nFaulty sensors & 1 & 3 & 1 & 3 & 1 & 3',
+                                       [' & '.join(['UPT, not told', '1', '1', '1', '1', *(pm(D[f'cost|upt|{k}']) for k in (1, 3))])] + [' & '.join([n, *(pm(D[f'{c}|upt/{s}|{k}']) for c in ('clean', 'dirty') for k in (1, 3)), *(pm(D[f'cost|{s}|{k}']) for k in (1, 3))]) for s, n in S],
+                                       f"Ratio of the CRPS on the same ${V['st_windows']}$ development windows. One or three sensors fail at a random instant of the window. With a healthy calibration, only the reports after this instant are false; otherwise the calibration rows after it are false as well.", 'footnotesize', sep='\\setlength{\\tabcolsep}{4pt}\n')
     A = load('timing_third.json')
     if A:
         s = lambda x: f(x, 0) if x >= 10 else f(x, 1) if x >= 1 else f(x, 2); V |= {f'tm_{k}': s(v) for k, v in A.items() if isinstance(v, float)} | dict(tm_silent=s(A['weights'] + A['answer']), tm_rows=str(A['rows']), tm_once1=s(A['leave_one_out'] + A['threshold_1']), tm_once2=s(A['leave_one_out'] + A['threshold_2']), tm_oncea=s(A['leave_one_out'] + A['threshold_announced']), tm_once_lo=span([A['leave_one_out'] + A[f'threshold_{k}'] for k in (1, 2, 'announced')], 1)[0], tm_once_hi=span([A['leave_one_out'] + A[f'threshold_{k}'] for k in (1, 2, 'announced')], 1)[1], tm_report_hi=s(max(A[f'interval_{k}'] for k in (1, 2, 'announced'))))

@@ -40,6 +40,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `tabicl_third.py` | TabICLv2, an openly available foundation model for tables, on every eighth window of the third test: with lost sensors, with silent faults, and protected by UPT; added after the primary results had been read |
 | `diagnose.py` | names the false sensors with a guaranteed rate of wrong names (Theorem 6, part (c)); planned before any result of the third test was read |
 | `memory.py` | remembered readings as further sensors: UPT and the matched transformers with the past of every sensor as one more column; planned before any result of the third test was read |
+| `stress.py` | fewer calibration rows, and sensors that fail already during the calibration, on development windows; added after the primary results had been read |
 | `timing_third.py` | times of the silent mode, the certified intervals and the diagnosis on one processor core |
 | `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |
 

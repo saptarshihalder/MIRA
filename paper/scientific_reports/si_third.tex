@@ -10,22 +10,22 @@ This section reports the third test. Its protocol, its programs and the data of 
 \caption{\label{tab:s-third-sources}Sources of the third test and their terms of use.}
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{30mm}p{54mm}p{42mm}@{}}
+\begin{tabular}{@{}p{27mm}p{60mm}p{37mm}@{}}
 \toprule
-Network & Service & Terms of use \\
+Network & Publisher and service & Terms of use \\
 \midrule
-\raggedright River flow, Canada & \raggedright \url{https://wateroffice.ec.gc.ca/} & \raggedright Data Servers End-use Licence of Environment and Climate Change Canada \tabularnewline
-\raggedright River level, England & \raggedright \url{https://environment.data.gov.uk/flood-monitoring/} & \raggedright Open Government Licence 3.0; uses Environment Agency flood and river level data from the real-time data API (Beta) \tabularnewline
-\raggedright Waterway level, Germany & \raggedright \url{https://www.pegelonline.wsv.de/} & \raggedright Data licence Germany, Zero, 2.0 \tabularnewline
-\raggedright Sea level, USA & \raggedright \url{https://tidesandcurrents.noaa.gov/} & \raggedright Public domain \tabularnewline
-\raggedright Output of wind farms, Great Britain & \raggedright \url{https://bmrs.elexon.co.uk/} & \raggedright Contains BMRS data \copyright{} Elexon Limited copyright and database right 2026 \tabularnewline
-\raggedright Relative humidity, Austria & \raggedright \url{https://data.hub.geosphere.at/} & \raggedright CC BY 4.0 \tabularnewline
-\raggedright Speed of road traffic, New York & \raggedright \url{https://data.cityofnewyork.us/d/i4gi-tjb9} & \raggedright NYC Open Data terms of use \tabularnewline
-\raggedright PM$_{2.5}$, India & \raggedright \url{https://openaq.org/} & \raggedright CC BY 4.0 \tabularnewline
-\raggedright Ozone, North America & \raggedright \url{https://www.airnow.gov/} & \raggedright Public; preliminary data that are not fully verified \tabularnewline
-\raggedright Wind speed, Sweden & \raggedright \url{https://opendata.smhi.se/} & \raggedright CC BY 4.0 \tabularnewline
-\raggedright Dew point, US Midwest & \raggedright \url{https://mesonet.agron.iastate.edu/} & \raggedright Public domain \tabularnewline
-\raggedright Wave height, USA & \raggedright \url{https://www.ndbc.noaa.gov/} & \raggedright Public domain \tabularnewline
+\raggedright River flow, Canada & \raggedright Water Survey of Canada, \url{https://wateroffice.ec.gc.ca/} & \raggedright Data Servers End-use Licence of Environment and Climate Change Canada \tabularnewline
+\raggedright River level, England & \raggedright Environment Agency, \url{https://environment.data.gov.uk/flood-monitoring/} & \raggedright Open Government Licence 3.0; uses Environment Agency flood and river level data from the real-time data API (Beta) \tabularnewline
+\raggedright Waterway level, Germany & \raggedright Waterways and Shipping Administration, PEGELONLINE, \url{https://www.pegelonline.wsv.de/} & \raggedright Data licence Germany, Zero, 2.0 \tabularnewline
+\raggedright Sea level, USA & \raggedright NOAA, Center for Operational Oceanographic Products and Services, \url{https://tidesandcurrents.noaa.gov/} & \raggedright Public domain \tabularnewline
+\raggedright Output of wind farms, Great Britain & \raggedright Elexon, BMRS, \url{https://bmrs.elexon.co.uk/} & \raggedright Contains BMRS data \copyright{} Elexon Limited copyright and database right 2026 \tabularnewline
+\raggedright Relative humidity, Austria & \raggedright GeoSphere Austria, \url{https://data.hub.geosphere.at/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Speed of road traffic, New York & \raggedright NYC Department of Transportation, \url{https://data.cityofnewyork.us/d/i4gi-tjb9} & \raggedright NYC Open Data terms of use \tabularnewline
+\raggedright PM$_{2.5}$, India & \raggedright Central Pollution Control Board, through OpenAQ, \url{https://openaq.org/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Ozone, North America & \raggedright AirNow and its partner agencies, \url{https://www.airnow.gov/} & \raggedright Public; preliminary data that are not fully verified \tabularnewline
+\raggedright Wind speed, Sweden & \raggedright Swedish Meteorological and Hydrological Institute, \url{https://opendata.smhi.se/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Dew point, US Midwest & \raggedright Iowa Environmental Mesonet, \url{https://mesonet.agron.iastate.edu/} & \raggedright Public domain \tabularnewline
+\raggedright Wave height, USA & \raggedright NOAA, National Data Buoy Center, \url{https://www.ndbc.noaa.gov/} & \raggedright Public domain \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table}
@@ -114,6 +114,14 @@ Supplementary Table~\ref{tab:s-lab} gives the results. @@third_lab@@
 @@table_lab@@
 
 \paragraph{Settings.} The five numbers of the silent case were chosen on development windows (Methods). To see how much they matter, each of them was halved and doubled on @@set_windows@@ development windows with zero, one and three faulty sensors. @@third_settings@@
+
+\paragraph{Fewer calibration rows and failures during the calibration.} All tests use $48$ calibration rows from healthy sensors. Two conditions that they leave out were examined on the development windows of the settings, after the primary results had been read. @@stress_rows@@
+
+@@table_stress_rows@@
+
+@@stress_dirty@@
+
+@@table_stress_dirty@@
 
 \paragraph{Computing time.} Everything in this section can run on one core of an ordinary processor. @@third_time@@
 

@@ -1411,24 +1411,25 @@ This section reports the third test. Its protocol, its programs and the data of 
 \begin{table}[ht]
 \caption{\label{tab:s-third-nets}The twelve networks of the third test.}
 \centering\footnotesize
-\begin{tabular}{@{}llrrrrrrrr@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
- & & & & \multicolumn{2}{c}{Announced} & \multicolumn{2}{c}{UPT / trained} & \multicolumn{2}{c}{UPT / told} \\
-\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
-Network & Publisher & Stations & Windows & 0 & 9 & 1 & 3 & 1 & 3 \\
+ & & & \multicolumn{2}{c}{Announced} & \multicolumn{2}{c}{UPT / trained} & \multicolumn{2}{c}{UPT / told} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Network & Stations & Windows & 0 & 9 & 1 & 3 & 1 & 3 \\
 \midrule
-River flow, Canada & Water Survey of Canada & 239 & 162 & 1.02 & 0.94 & 1.02 & 0.97 & 1.02 & 1.02 \\
-River level, England & Environment Agency & 240 & 167 & 1.00 & 0.94 & 1.00 & 0.89 & 1.03 & 1.02 \\
-Waterway level, Germany & WSV, PEGELONLINE & 240 & 158 & 1.01 & 1.00 & 0.99 & 0.96 & 1.02 & 1.02 \\
-Sea level, USA & NOAA, CO-OPS & 239 & 168 & 0.97 & 0.97 & 0.87 & 0.79 & 0.97 & 0.97 \\
-Output of wind farms, Great Britain & Elexon, BMRS & 222 & 166 & 0.99 & 0.99 & 1.00 & 0.95 & 1.04 & 1.06 \\
-Relative humidity, Austria & GeoSphere Austria & 240 & 168 & 1.00 & 1.00 & 0.99 & 0.98 & 1.02 & 1.03 \\
-Speed of road traffic, New York & NYC Open Data & 82 & 70 & 1.01 & 0.98 & 1.02 & 1.01 & 1.03 & 1.04 \\
-PM$_{2.5}$, India & CPCB, through OpenAQ & 172 & 72 & 0.99 & 1.00 & 0.97 & 0.95 & 0.99 & 1.00 \\
-Ozone, North America & AirNow & 235 & 69 & 1.00 & 0.98 & 0.97 & 0.95 & 1.01 & 1.02 \\
-Wind speed, Sweden & SMHI & 179 & 72 & 1.00 & 0.99 & 1.00 & 0.99 & 1.01 & 1.02 \\
-Dew point, US Midwest & Iowa Environmental Mesonet & 239 & 72 & 1.01 & 1.00 & 1.00 & 0.98 & 1.02 & 1.03 \\
-Wave height, USA & NOAA, NDBC & 155 & 66 & 1.01 & 0.98 & 0.99 & 0.95 & 1.01 & 1.03 \\
+River flow, Canada & 239 & 162 & 1.02 & 0.94 & 1.02 & 0.97 & 1.02 & 1.02 \\
+River level, England & 240 & 167 & 1.00 & 0.94 & 1.00 & 0.89 & 1.03 & 1.02 \\
+Waterway level, Germany & 240 & 158 & 1.01 & 1.00 & 0.99 & 0.96 & 1.02 & 1.02 \\
+Sea level, USA & 239 & 168 & 0.97 & 0.97 & 0.87 & 0.79 & 0.97 & 0.97 \\
+Output of wind farms, Great Britain & 222 & 166 & 0.99 & 0.99 & 1.00 & 0.95 & 1.04 & 1.06 \\
+Relative humidity, Austria & 240 & 168 & 1.00 & 1.00 & 0.99 & 0.98 & 1.02 & 1.03 \\
+Speed of road traffic, New York & 82 & 70 & 1.01 & 0.98 & 1.02 & 1.01 & 1.03 & 1.04 \\
+PM$_{2.5}$, India & 172 & 72 & 0.99 & 1.00 & 0.97 & 0.95 & 0.99 & 1.00 \\
+Ozone, North America & 235 & 69 & 1.00 & 0.98 & 0.97 & 0.95 & 1.01 & 1.02 \\
+Wind speed, Sweden & 179 & 72 & 1.00 & 0.99 & 1.00 & 0.99 & 1.01 & 1.02 \\
+Dew point, US Midwest & 239 & 72 & 1.01 & 1.00 & 1.00 & 0.98 & 1.02 & 1.03 \\
+Wave height, USA & 155 & 66 & 1.01 & 0.98 & 0.99 & 0.95 & 1.01 & 1.03 \\
 \bottomrule
 \end{tabular}
 
@@ -1442,22 +1443,22 @@ The last six columns give ratios of the CRPS on each network, for the number of 
 \caption{\label{tab:s-third-sources}Sources of the third test and their terms of use.}
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{30mm}p{54mm}p{42mm}@{}}
+\begin{tabular}{@{}p{27mm}p{60mm}p{37mm}@{}}
 \toprule
-Network & Service & Terms of use \\
+Network & Publisher and service & Terms of use \\
 \midrule
-\raggedright River flow, Canada & \raggedright \url{https://wateroffice.ec.gc.ca/} & \raggedright Data Servers End-use Licence of Environment and Climate Change Canada \tabularnewline
-\raggedright River level, England & \raggedright \url{https://environment.data.gov.uk/flood-monitoring/} & \raggedright Open Government Licence 3.0; uses Environment Agency flood and river level data from the real-time data API (Beta) \tabularnewline
-\raggedright Waterway level, Germany & \raggedright \url{https://www.pegelonline.wsv.de/} & \raggedright Data licence Germany, Zero, 2.0 \tabularnewline
-\raggedright Sea level, USA & \raggedright \url{https://tidesandcurrents.noaa.gov/} & \raggedright Public domain \tabularnewline
-\raggedright Output of wind farms, Great Britain & \raggedright \url{https://bmrs.elexon.co.uk/} & \raggedright Contains BMRS data \copyright{} Elexon Limited copyright and database right 2026 \tabularnewline
-\raggedright Relative humidity, Austria & \raggedright \url{https://data.hub.geosphere.at/} & \raggedright CC BY 4.0 \tabularnewline
-\raggedright Speed of road traffic, New York & \raggedright \url{https://data.cityofnewyork.us/d/i4gi-tjb9} & \raggedright NYC Open Data terms of use \tabularnewline
-\raggedright PM$_{2.5}$, India & \raggedright \url{https://openaq.org/} & \raggedright CC BY 4.0 \tabularnewline
-\raggedright Ozone, North America & \raggedright \url{https://www.airnow.gov/} & \raggedright Public; preliminary data that are not fully verified \tabularnewline
-\raggedright Wind speed, Sweden & \raggedright \url{https://opendata.smhi.se/} & \raggedright CC BY 4.0 \tabularnewline
-\raggedright Dew point, US Midwest & \raggedright \url{https://mesonet.agron.iastate.edu/} & \raggedright Public domain \tabularnewline
-\raggedright Wave height, USA & \raggedright \url{https://www.ndbc.noaa.gov/} & \raggedright Public domain \tabularnewline
+\raggedright River flow, Canada & \raggedright Water Survey of Canada, \url{https://wateroffice.ec.gc.ca/} & \raggedright Data Servers End-use Licence of Environment and Climate Change Canada \tabularnewline
+\raggedright River level, England & \raggedright Environment Agency, \url{https://environment.data.gov.uk/flood-monitoring/} & \raggedright Open Government Licence 3.0; uses Environment Agency flood and river level data from the real-time data API (Beta) \tabularnewline
+\raggedright Waterway level, Germany & \raggedright Waterways and Shipping Administration, PEGELONLINE, \url{https://www.pegelonline.wsv.de/} & \raggedright Data licence Germany, Zero, 2.0 \tabularnewline
+\raggedright Sea level, USA & \raggedright NOAA, Center for Operational Oceanographic Products and Services, \url{https://tidesandcurrents.noaa.gov/} & \raggedright Public domain \tabularnewline
+\raggedright Output of wind farms, Great Britain & \raggedright Elexon, BMRS, \url{https://bmrs.elexon.co.uk/} & \raggedright Contains BMRS data \copyright{} Elexon Limited copyright and database right 2026 \tabularnewline
+\raggedright Relative humidity, Austria & \raggedright GeoSphere Austria, \url{https://data.hub.geosphere.at/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Speed of road traffic, New York & \raggedright NYC Department of Transportation, \url{https://data.cityofnewyork.us/d/i4gi-tjb9} & \raggedright NYC Open Data terms of use \tabularnewline
+\raggedright PM$_{2.5}$, India & \raggedright Central Pollution Control Board, through OpenAQ, \url{https://openaq.org/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Ozone, North America & \raggedright AirNow and its partner agencies, \url{https://www.airnow.gov/} & \raggedright Public; preliminary data that are not fully verified \tabularnewline
+\raggedright Wind speed, Sweden & \raggedright Swedish Meteorological and Hydrological Institute, \url{https://opendata.smhi.se/} & \raggedright CC BY 4.0 \tabularnewline
+\raggedright Dew point, US Midwest & \raggedright Iowa Environmental Mesonet, \url{https://mesonet.agron.iastate.edu/} & \raggedright Public domain \tabularnewline
+\raggedright Wave height, USA & \raggedright NOAA, National Data Buoy Center, \url{https://www.ndbc.noaa.gov/} & \raggedright Public domain \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1726,6 +1727,58 @@ Means over the targets that have such reports. The systems that are told drop ev
 \end{table}
 
 \paragraph{Settings.} The five numbers of the silent case were chosen on development windows (Methods). To see how much they matter, each of them was halved and doubled on [set-windows] development windows with zero, one and three faulty sensors. [third settings]
+
+\paragraph{Fewer calibration rows and failures during the calibration.} All tests use $48$ calibration rows from healthy sensors. Two conditions that they leave out were examined on the development windows of the settings, after the primary results had been read. The first is a shorter calibration (Supplementary Table~\ref{tab:s-rows}). With $40$, $30$ and $20$ rows drawn at random from the $48$, the CRPS of UPT with all sensors rises by 6, 13 and 32\%, and with nine lost sensors by 2, 6 and 17\%. The matched transformers lose about as much, and UPT stays at least as accurate as they are. Certified intervals with a guarantee of $90\%$ need at least $19$ complete rows.
+
+\begin{table}[ht]
+\caption{\label{tab:s-rows}Fewer calibration rows.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{UPT / two matched transformers} & \multicolumn{4}{c}{UPT / UPT with 48 rows} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Lost sensors & 0 & 3 & 6 & 9 & 0 & 3 & 6 & 9 \\
+\midrule
+20 rows & 0.96$\,\pm\,$0.03 & 0.98$\,\pm\,$0.03 & 0.99$\,\pm\,$0.03 & 0.99$\,\pm\,$0.02 & 1.32$\,\pm\,$0.07 & 1.32$\,\pm\,$0.06 & 1.27$\,\pm\,$0.05 & 1.17$\,\pm\,$0.03 \\
+30 rows & 0.98$\,\pm\,$0.02 & 0.97$\,\pm\,$0.02 & 0.99$\,\pm\,$0.02 & 0.97$\,\pm\,$0.01 & 1.13$\,\pm\,$0.04 & 1.13$\,\pm\,$0.04 & 1.12$\,\pm\,$0.04 & 1.06$\,\pm\,$0.02 \\
+40 rows & 0.98$\,\pm\,$0.02 & 0.98$\,\pm\,$0.02 & 0.99$\,\pm\,$0.02 & 0.98$\,\pm\,$0.01 & 1.06$\,\pm\,$0.02 & 1.05$\,\pm\,$0.02 & 1.04$\,\pm\,$0.02 & 1.02$\,\pm\,$0.01 \\
+48 rows & 0.98$\,\pm\,$0.01 & 0.97$\,\pm\,$0.02 & 0.99$\,\pm\,$0.02 & 0.99$\,\pm\,$0.01 & 1 & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Ratio of the CRPS on $96$ development windows in 87 groups; the number after $\pm$ is half the width of the $95\%$ interval over the groups. The rows are drawn at random from the 48.
+\end{minipage}
+\end{table}
+
+The second is a sensor that fails during the calibration, so that the calibration rows after this instant are false as well (Supplementary Table~\ref{tab:s-dirty}). This raises the CRPS of UPT by a factor of 1.008 with one and 1.048 with three faulty sensors. The other systems gain from it if they take all readings as true, because the calibration table now shows them the fault. The lead of UPT is then lost. Its CRPS is 0.997 and 1.005 times that of the transformers trained on faults, whereas with a healthy calibration it is 0.979 and 0.916 times. The advantage of UPT under silent faults thus requires a healthy calibration window.
+
+\begin{table}[ht]
+\caption{\label{tab:s-dirty}Sensors that fail during the calibration.}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{UPT / system,} & \multicolumn{2}{c}{UPT / system,} & \multicolumn{2}{c}{System, false /} \\
+ & \multicolumn{2}{c}{healthy calibration} & \multicolumn{2}{c}{false calibration} & \multicolumn{2}{c}{healthy calibration} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Faulty sensors & 1 & 3 & 1 & 3 & 1 & 3 \\
+\midrule
+UPT, not told & 1 & 1 & 1 & 1 & 1.01$\,\pm\,$0.02 & 1.05$\,\pm\,$0.03 \\
+Matched, trusting & 0.86$\,\pm\,$0.07 & 0.65$\,\pm\,$0.09 & 0.98$\,\pm\,$0.02 & 0.99$\,\pm\,$0.02 & 0.89$\,\pm\,$0.06 & 0.69$\,\pm\,$0.09 \\
+Matched, trained on faults & 0.98$\,\pm\,$0.02 & 0.92$\,\pm\,$0.04 & 1.00$\,\pm\,$0.02 & 1.00$\,\pm\,$0.02 & 0.99$\,\pm\,$0.02 & 0.95$\,\pm\,$0.05 \\
+Matched, with a detector & 0.96$\,\pm\,$0.02 & 0.93$\,\pm\,$0.03 & 0.95$\,\pm\,$0.03 & 0.98$\,\pm\,$0.02 & 1.02$\,\pm\,$0.02 & 1.00$\,\pm\,$0.04 \\
+Matched, told & 1.00$\,\pm\,$0.02 & 1.02$\,\pm\,$0.03 & 1.00$\,\pm\,$0.02 & 1.04$\,\pm\,$0.03 & 1.00$\,\pm\,$0.01 & 1.02$\,\pm\,$0.02 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Ratio of the CRPS on the same $96$ development windows. One or three sensors fail at a random instant of the window. With a healthy calibration, only the reports after this instant are false; otherwise the calibration rows after it are false as well.
+\end{minipage}
+\end{table}
 
 \paragraph{Computing time.} Everything in this section can run on one core of an ordinary processor. [third time]
 

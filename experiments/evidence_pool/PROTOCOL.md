@@ -778,7 +778,7 @@ read and before the scoring of the unseen kinds had started. It is therefore a d
 * Reported are the CRPS ratios of UPT to TabICLv2 on the same reports, and those of the protected to the unprotected TabICLv2, with 95% intervals by the groups and by the networks.
 * The program was tried on three development windows. On other development windows, UPT's CRPS had been 18% lower than that of TabICLv2 in this strong form with all sensors and 6% lower with nine lost sensors (`readers.py`).
 
-## After the certified intervals (part D), 26 December 2026, 15:08 (IST)
+## After the certified intervals (part D), 26 December 2026, 15:06 (IST)
 
 `certify.py` ran once, from 13:39 to 15:04, on every second window. Of these 708 windows, 595 in all 60 groups have at least 39 complete calibration rows (47.1 on average) and six complete reports. Shares in percent with
 95% intervals over the groups; ratios of lengths are geometric means.
@@ -808,3 +808,15 @@ trained on faults 91.2 [90.1, 92.2] and 66.0 [63.5, 68.4].
 * Under the worst single false reading, the nominal 90% intervals of every system without a certificate cover the target in 52 to 66% of the reports only, also those of the transformers that were trained on faults.
 * The intervals are shorter relative to ordinary ones than on the development windows (2.2 to 2.5 for lost sensors, 1.84 and 2.31 for one and two silent sensors).
 * `check_third.py` computes the six shares a second time without the functions of `analyze_third.py`, with the same result. The report of Figure 6 was chosen by the rule of `example_certificate.py`: the median length relative to an ordinary interval.
+
+### Added after the results of parts A to D had been read, 15:31: two conditions that the tests leave out (development windows)
+
+`stress.py`, 96 development windows in 87 groups (`dev_third.py`), descriptive, 95% intervals; nothing was chosen from it. (One window has 48 equal calibration targets. The first version of the program divided its scores by a standard deviation of zero;
+the scale of all other programs is used now, and only this window was computed again.)
+
+* *Fewer calibration rows* (20, 30 or 40 of the 48). UPT's CRPS relative to its own with 48 rows, for 0, 3, 6 and 9 lost sensors: 40 rows 1.056, 1.050, 1.044, 1.022; 30 rows 1.134, 1.129, 1.117, 1.062; 20 rows 1.319, 1.315, 1.266, 1.166. The matched transformers lose
+  about as much: UPT / matched is 0.976 to 0.988 with 40 rows, 0.972 to 0.989 with 30 and 0.964 to 0.989 with 20 (48 rows: 0.973 to 0.991).
+* *Sensors that fail during the calibration.* The calibration rows after the failure are false as well. UPT's CRPS is then 1.008 [0.992, 1.024] (one faulty sensor) and 1.048 [1.016, 1.080] (three) times that with a healthy calibration. **Its lead over the transformers
+  trained on faults is lost:** 0.997 [0.980, 1.014] and 1.005 [0.984, 1.027] instead of 0.979 [0.955, 1.004] and 0.916 [0.876, 0.956]. The transformers that take all readings as true gain from the false calibration rows, which show them the fault (0.888 and 0.688 times
+  their CRPS with a healthy calibration), and are as accurate as UPT (0.980 [0.960, 1.001] and 0.991 [0.970, 1.012]). Transformers that are told, also about the calibration rows, are 4% more accurate than UPT with three faulty sensors.
+
