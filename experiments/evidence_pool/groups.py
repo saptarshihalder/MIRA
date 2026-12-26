@@ -21,7 +21,9 @@ confirmed by nobody and is ignored like a false one. The answers are given as in
 tables     log Q(x_S) and log Q(x_S, y) for all sets S of sensors at once
 Chain      the exact filter and smoother over all states
 smooth     which calibration readings are used. Every twelfth of the rows is judged by the density that is written from the others. This is repeated with the readings that are then trusted until no
-           reading changes sides, and among all sets of trusted readings on the way, the one is taken that gives the calibration the largest probability
+           reading changes sides. It begins twice: with the readings that the forward pass of stream.py trusts, and with all readings. The forward pass knows only the first rows at first; where the
+           conditions change slowly, it calls later true readings false, and the judging cannot always correct this. Among all sets of trusted readings on both ways, the one is taken that gives the
+           calibration the largest probability
 """
 import copy, math
 import numpy as np
@@ -128,21 +130,22 @@ class Chain:
 
 
 @torch.no_grad()
-def smooth(J, X, Y, M, chain, passes=5):
-    """X (n, P), Y (n,): calibration rows in the order of time, M (n, P): readings trusted at first (stream.forward) -> trusted readings, log evidence of every row in every state"""
+def smooth(J, X, Y, starts, chain, passes=5):
+    """X (n, P), Y (n,): calibration rows in the order of time, starts: sets of trusted readings (n, P) from which the judging begins -> trusted readings, log evidence of every row in every state"""
     n = len(X); F = stream.FOLDS; seen = np.isfinite(X); out = (np.arange(F)[:, None] + F * np.arange(-(-n // F))) % n; m = n - out.shape[1]; order = np.array([[*np.setdiff1d(np.arange(n), o), *o] for o in out]); best, old = (-math.inf,), []
-    for _ in range(passes + 1):
-        b = stream.window(X[order], Y[order], M[order[:, :m]], m); w = J.write(b); L = [None] * n
-        for i, o in enumerate(out):
-            one, two, z = pair(w[i:i + 1], b['qx'][i:i + 1], b['qnat'][i:i + 1].float(), b['qy'][i:i + 1])
-            for a, t in enumerate(o):
-                L[t] = [v[a] for v in (*one, *two, z)]
-        L = [torch.stack(v) for v in zip(*L)]; C = chain.calibration(L[:3], L[3:6], L[6]); p, total = chain.smooth(C); old.append(M)
-        if total > best[0]:
-            best = total, M, C
-        M = seen & (p.numpy() < .5)
-        if any((M == o).all() for o in old):
-            break
+    for M in starts:
+        for _ in range(passes + 1):
+            if any((M == o).all() for o in old):                                          # from here on, the path is known
+                break
+            b = stream.window(X[order], Y[order], M[order[:, :m]], m); w = J.write(b); L = [None] * n
+            for i, o in enumerate(out):
+                one, two, z = pair(w[i:i + 1], b['qx'][i:i + 1], b['qnat'][i:i + 1].float(), b['qy'][i:i + 1])
+                for a, t in enumerate(o):
+                    L[t] = [v[a] for v in (*one, *two, z)]
+            L = [torch.stack(v) for v in zip(*L)]; C = chain.calibration(L[:3], L[3:6], L[6]); p, total = chain.smooth(C); old.append(M)
+            if total > best[0]:
+                best = total, M, C
+            M = seen & (p.numpy() < .5)
     return best[1:]
 
 
@@ -150,4 +153,4 @@ def smooth(J, X, Y, M, chain, passes=5):
 def weights(J, X, Y, when, n, chain=None):
     """X (n + Q, P), nan where a reading is missing: n calibration rows and Q reports, each in the order of time, at the times `when`; Y: targets, used for the calibration rows only.
     -> table for the networks, written density, log weights of all sets of ignored sensors (1, Q, 2^P), trusted calibration readings, chance that the conditions have changed (Q,)"""
-    chain = chain or Chain(X.shape[1]); M, C = smooth(J, X[:n], Y[:n], stream.forward(J, X[:n], Y[:n]), chain); c = stream.window(X, Y, M, n); w = J.write(c); lw, changed = chain.answer(C, chain.reports(*pair(w, c['qx'], c['qnat'].float())), when[:n], when[n:]); return c, w, lw, M, changed
+    chain = chain or Chain(X.shape[1]); M, C = smooth(J, X[:n], Y[:n], [stream.forward(J, X[:n], Y[:n]), np.isfinite(X[:n])], chain); c = stream.window(X, Y, M, n); w = J.write(c); lw, changed = chain.answer(C, chain.reports(*pair(w, c['qx'], c['qnat'].float())), when[:n], when[n:]); return c, w, lw, M, changed

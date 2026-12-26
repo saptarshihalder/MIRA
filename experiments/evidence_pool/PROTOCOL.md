@@ -1104,3 +1104,13 @@ of the whole window. In the test the rows really are in the order of time, as pl
 on 21 of the scored windows without a fault (ca_flow, gb_level, de_level, gb_wind, at_humid, us_tide; no answer was scored again): the forward pass did not use 22.6% of the true readings, and 15.2% were still not used at the end. The same judge, started from all readings, leaves out 0.03%.
 
 The laboratory (item 8) and the development windows of item 9 have their real order of time. The program of item 9 begins with the same forward pass, however; whether its plan has to be changed is decided on development windows before any of its scores exists.
+
+### Second change of the plan of item 9, 26 December 2026, 22:49 (IST), before any of its scores existed
+
+The outcome of item 6 shows that the forward pass of `stream.py`, which knows only the first eight calibration rows at first, can call many true readings false when the rows are in the order of time, and that the
+later passes do not always correct this. The judging of the calibration rows in `groups.py` began with the same forward pass. It now begins twice, with the readings that the forward pass trusts and with all readings. As before, the set of trusted readings that gives the calibration the largest probability is taken, now among the
+sets on both ways. Constants, networks, windows, comparisons and hypotheses stay as they are. UPT with the silent mode of item 6, a secondary comparison, stays as it was, too.
+The change was tried on development windows only, with the stand-ins and averaged weights. On the 72 windows of the four networks on which the final design had been scored, the CRPS with two beginnings is .980 [.965, .995] times that with one (geometric mean over the windows; 13 better, 5 worse, 54 unchanged, from .71 to 1.03),
+and 0.6% instead of 1.8% of the true calibration readings are not used. On 63 healthy windows of the laboratory (temperature) it is 1.001 [.996, 1.007] (5 better, 5 worse, 53 unchanged). On 24 of the scored windows of item 6 (without a fault, six networks), of which only the calibration rows were looked at again,
+the judge did not use 4.6% of the true readings with one beginning (up to 28% on gb_wind) and 0.4% with two.
+One idea was tried and dropped: a sensor that fails during the calibration could be calibrated again with its rows after the failure. Even when every failure is known, this does not make UPT more accurate (1.00 to 1.04 on 96 development windows, depending on the condition and on the number of rows that are asked for).
