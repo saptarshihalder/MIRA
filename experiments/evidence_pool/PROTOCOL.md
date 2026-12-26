@@ -758,7 +758,22 @@ CRPS relative to two matched transformers that are told and have no fault (left)
 | matched, classical detector | 1.034 | 1.056 | 1.089 | 1.124 | | | | | | |
 | matched, take all readings as true | 1.000 | 1.153 | 1.336 | 1.488 | | | | | | |
 
-UPT recognizes 73 to 75% of the false readings and distrusts 0.5% of the true ones; the classical detector 61 to 62% and 1.7%.
+UPT recognizes 73 to 75% of the false readings and distrusts 0.5% of the true ones; the classical detector 61 to 62% and 1.6 to 1.8%.
 
 *Checks* (`check_third.py`, written before the results). A second computation without the functions of `analyze_third.py` gives the same eleven results with the groups and with the networks as units. Without the window with the impossible German water level no ratio changes by more than 0.0001.
 With one network left out at a time, the ratios stay within A9 0.973 to 0.982, B2 0.953 to 0.977, B3 0.929 to 0.956, C3 1.016 to 1.028. Permutation tests that flip the signs of whole networks: P = 0.0024 (A, nine lost), 0.0005 and 0.0010 (B, two and three faulty).
+
+### Added after these results had been read, 14:45: a foundation model for tables on the twelve networks
+
+The rivals above are transformers of this project. TabICLv2 (28.5 million weights, package tabicl 2.2.1, default settings) is an openly available foundation model for tables. It has never seen the twelve networks, and UPT has
+not either. `tabicl_third.py` runs it on every eighth window (176 windows, all 60 groups) with the reports, lost sensors and faults of parts A to C and of the faults of unseen kinds. This was decided after the results above had been
+read and before the scoring of the unseen kinds had started. It is therefore a description and not a planned comparison, and nothing is chosen from its outcome.
+
+* TabICLv2 is used in its strongest form: for every set of readings that a report offers, it receives a new context, the calibration rows with these sensors only. Missing cells of the calibration rows are completed once by one draw from UPT's
+  density given the other cells and the target of the row. (By default it would replace missing values by column means, which made it much weaker in the second test.)
+* With lost sensors, every eighth report of a window is answered, because each needs a context of its own. With silent faults all 48 reports are answered in three ways: all readings are taken as true, the classical detector drops readings,
+  or the false readings are known and left out.
+* In a fourth way UPT protects it: UPT draws 16 complete rows per report from its density and its weights of all sets of failed sensors, TabICLv2 answers them, and the answers are averaged (no fault, three faults of the learned kinds and five of
+  the unseen kinds).
+* Reported are the CRPS ratios of UPT to TabICLv2 on the same reports, and those of the protected to the unprotected TabICLv2, with 95% intervals by the groups and by the networks.
+* The program was tried on three development windows. On other development windows, UPT's CRPS had been 18% lower than that of TabICLv2 in this strong form with all sensors and 6% lower with nine lost sensors (`readers.py`).

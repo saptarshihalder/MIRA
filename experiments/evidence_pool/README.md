@@ -37,6 +37,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `dev_third.py`, `settings.py` | development windows for these programs, and how much the chosen numbers of the silent mode matter |
 | `later_third.py` | the windows of the third test with the calibration first and all reports later; planned before any result of the third test was read |
 | `unseen.py` | silent faults of six kinds that no network has seen, in 1, 3 or 5 sensors; planned before any result of the third test was read |
+| `tabicl_third.py` | TabICLv2, an openly available foundation model for tables, on every eighth window of the third test: with lost sensors, with silent faults, and protected by UPT; added after the primary results had been read |
 | `diagnose.py` | names the false sensors with a guaranteed rate of wrong names (Theorem 6, part (c)); planned before any result of the third test was read |
 | `memory.py` | remembered readings as further sensors: UPT and the matched transformers with the past of every sensor as one more column; planned before any result of the third test was read |
 | `timing_third.py` | times of the silent mode, the certified intervals and the diagnosis on one processor core |

@@ -115,6 +115,10 @@ once third_later_certificate_analysis $P analyze_third.py --certificate results/
 once third_later_compare $P later_third.py --panels third_panels --later later_third_panels --out results/third_later/compare.json
 four third_unseen $P unseen.py --panels third_panels --out results/third_unseen --every 2                         # silent faults of kinds that no network has seen
 once third_unseen_analysis $P unseen.py --out results/third_unseen --summary results/third_unseen/analysis.json
+if $P -c 'import tabicl' 2>/dev/null; then                                    # TabICLv2 on every eighth window, package tabicl 2.2.1 (added after the primary results)
+  four third_tabicl $P tabicl_third.py --panels third_panels --out results/third_tabicl
+  once third_tabicl_analysis $P tabicl_third.py --out results/third_tabicl --summary results/third_tabicl/analysis.json
+fi
 four third_diagnosis $P diagnose.py --panels third_panels --nets $T --out results/third_diagnosis --every 2       # false sensors are named, with a guaranteed rate of wrong names
 once third_diagnosis_analysis $P diagnose.py --out results/third_diagnosis --summary results/third_diagnosis/analysis.json
 four third_memory $P memory.py --panels third_panels --out results/third_memory --every 4                         # remembered readings as further sensors
