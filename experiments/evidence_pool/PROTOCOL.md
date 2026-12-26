@@ -1040,3 +1040,67 @@ with nine lost sensors, and the matched transformers are 1.7 to 2.9% more accura
    rows (parts A to D and item 1). Without this rule, errors are divided by a standard deviation of almost zero; the level of one English river did not change at all in the first 48 instants. The rule is now applied (`chosen` in `groups_third.py`). It removes 7 of the 353 windows (four of de_level, one each of ca_flow,
    gb_level and at_humid) and leaves 346 windows in the same 60 groups. In the laboratory every target shows at least 35 different values, so nothing changes there. Only the readings of the windows were looked at for this; no window has been scored. `check_operation.py` (pushed at 21:13) computes the primary comparisons a second time
    and also gives every window the same weight, because a window with a quiet calibration otherwise has a large weight in its group. This second number is a check, not a primary result.
+
+### Outcome of item 6 (sensors that fail during the calibration, twelve networks), 26 December 2026, 22:23 (IST)
+
+All 708 windows in 60 groups were scored once, after the plan had been published at 17:14; the last window was finished at 22:08. **Hypotheses (a), (b) and (c) are not met.**
+
+* (a) UPT with the new mode is less accurate than the transformers trained on this situation, under every condition. Primary comparisons, 99% intervals: 1.083 [1.050, 1.118], 1.112 [1.070, 1.155] and 1.099 [1.066, 1.134] with 1, 3 and 5 faulty sensors of the known kinds, 1.117 [1.078, 1.158] and
+  1.127 [1.081, 1.176] with 3 and 5 of the unseen kinds.
+* (b) Without a fault, the new mode's CRPS is 1.064 [1.042, 1.087] times that of the earlier silent mode; the limit was 1.01.
+* (c) With three and five faulty sensors it is 7 to 10% less accurate than the earlier mode.
+
+On the development windows the new mode had been 2.5 to 5.6% more accurate than the transformers trained on this situation with three and five faulty sensors. A second computation (`check_operation.py`) gives the same numbers; the result does not depend on a single network (one left out at a time: 1.068 to 1.146 over all conditions).
+
+| UPT, new mode, divided by | no fault | 1 of 11 | 3 of 11 | 5 of 11 | 3 of 11, unseen kinds | 5 of 11, unseen kinds |
+|---|---|---|---|---|---|---|
+| **transformers trained on this situation, 99% intervals (primary)** | 1.082 [1.049, 1.115] | 1.083 [1.050, 1.118] | 1.112 [1.070, 1.155] | 1.099 [1.066, 1.134] | 1.117 [1.078, 1.158] | 1.127 [1.081, 1.176] |
+| transformers trained on this situation | 1.082 [1.057, 1.107] | 1.083 [1.058, 1.109] | 1.112 [1.080, 1.144] | 1.099 [1.074, 1.125] | 1.117 [1.088, 1.147] | 1.127 [1.092, 1.164] |
+| transformers of part B, trained on faults in the reports | 1.068 [1.043, 1.094] | 1.068 [1.041, 1.095] | 1.090 [1.060, 1.122] | 1.071 [1.042, 1.100] | 1.100 [1.070, 1.131] | 1.113 [1.077, 1.149] |
+| matched transformers with the classical detector | 1.039 [1.016, 1.063] | 1.039 [1.015, 1.064] | 1.057 [1.030, 1.086] | 1.039 [1.013, 1.066] | 1.074 [1.046, 1.103] | 1.084 [1.051, 1.118] |
+| matched transformers, take all readings as true | 1.074 [1.049, 1.099] | 1.069 [1.043, 1.095] | 1.091 [1.061, 1.122] | 1.061 [1.034, 1.089] | 1.104 [1.076, 1.134] | 1.111 [1.076, 1.147] |
+| UPT, earlier silent mode | 1.064 [1.042, 1.087] | 1.064 [1.041, 1.087] | 1.084 [1.058, 1.112] | 1.068 [1.045, 1.092] | 1.084 [1.057, 1.111] | 1.096 [1.064, 1.128] |
+| UPT, told | 1.074 [1.051, 1.098] | 1.076 [1.052, 1.101] | 1.100 [1.069, 1.133] | 1.079 [1.056, 1.103] | 1.079 [1.050, 1.109] | 1.061 [1.026, 1.097] |
+| matched transformers, told | 1.074 [1.049, 1.098] | 1.075 [1.050, 1.100] | 1.102 [1.068, 1.138] | 1.085 [1.058, 1.112] | 1.081 [1.051, 1.113] | 1.070 [1.034, 1.108] |
+| matched transformers, protected by UPT | 1.002 [0.996, 1.009] | 1.002 [0.996, 1.008] | 1.006 [0.998, 1.013] | 1.004 [0.997, 1.012] | 1.010 [1.004, 1.016] | 1.013 [1.005, 1.021] |
+| transformers of part B with the calibration that UPT trusts | 0.964 [0.948, 0.981] | 0.960 [0.940, 0.979] | 0.963 [0.947, 0.979] | 0.939 [0.913, 0.966] | 0.956 [0.937, 0.976] | 0.941 [0.916, 0.966] |
+| networks better of 12, against the transformers trained on this situation | 1 | 1 | 1 | 1 | 0 | 1 |
+| the same with the networks as units | 1.067 [1.029, 1.106] | 1.069 [1.031, 1.109] | 1.091 [1.043, 1.142] | 1.090 [1.047, 1.134] | 1.101 [1.053, 1.151] | 1.108 [1.057, 1.162] |
+
+| other comparisons | no fault | 1 of 11 | 3 of 11 | 5 of 11 | 3 of 11, unseen kinds | 5 of 11, unseen kinds |
+|---|---|---|---|---|---|---|
+| UPT, earlier silent mode / transformers trained on this situation | 1.016 [1.009, 1.023] | 1.018 [1.012, 1.024] | 1.025 [1.016, 1.034] | 1.029 [1.020, 1.038] | 1.031 [1.022, 1.040] | 1.029 [1.020, 1.038] |
+| transformers trained on this situation / those of part B | 0.987 [0.982, 0.993] | 0.986 [0.980, 0.991] | 0.981 [0.976, 0.986] | 0.974 [0.966, 0.981] | 0.985 [0.979, 0.990] | 0.987 [0.981, 0.992] |
+| transformers of part B with the calibration that UPT trusts / without | 1.108 [1.077, 1.140] | 1.113 [1.076, 1.151] | 1.132 [1.094, 1.172] | 1.140 [1.096, 1.186] | 1.151 [1.109, 1.194] | 1.183 [1.131, 1.237] |
+| matched transformers protected by UPT / not protected | 1.071 [1.048, 1.095] | 1.067 [1.042, 1.092] | 1.085 [1.057, 1.113] | 1.056 [1.031, 1.081] | 1.094 [1.067, 1.121] | 1.097 [1.066, 1.129] |
+
+| in percent | 1 of 11 | 3 of 11 | 5 of 11 | 3 of 11, unseen kinds | 5 of 11, unseen kinds |
+|---|---|---|---|---|---|
+| false calibration readings not used / true ones not used | 42 / 10.7 | 43 / 11.2 | 42 / 11.7 | 39 / 10.4 | 34 / 10.7 |
+| false reports recognized / false alarms, new mode | 42 / 11.0 | 44 / 11.6 | 43 / 12.3 | 39 / 10.7 | 35 / 11.1 |
+| the same, earlier silent mode | 6 / 0.5 | 5 / 0.5 | 5 / 0.6 | 1 / 0.5 | 1 / 0.6 |
+
+Coverage of the central 90% intervals in percent (no fault, 1, 3, 5 of 11, 3 and 5 of the unseen kinds): new mode 92/93/93/93/93/93; earlier silent mode 92/92/93/93/92/92; UPT, told 92/93/93/93/93/94; transformers trained on this situation 92/92/92/92/92/92; transformers of part B 91/91/92/92/91/91; matched transformers, take all readings as true 91/92/92/92/92/92.
+
+*The earlier silent mode*, which takes the readings of the calibration rows as true, in the same situation:
+
+| UPT, earlier silent mode, divided by | no fault | 1 of 11 | 3 of 11 | 5 of 11 | 3 of 11, unseen kinds | 5 of 11, unseen kinds |
+|---|---|---|---|---|---|---|
+| transformers trained on this situation | 1.016 [1.009, 1.023] | 1.018 [1.012, 1.024] | 1.025 [1.016, 1.034] | 1.029 [1.020, 1.038] | 1.031 [1.022, 1.040] | 1.029 [1.020, 1.038] |
+| transformers of part B, trained on faults in the reports | 1.003 [0.994, 1.012] | 1.004 [0.995, 1.013] | 1.005 [0.996, 1.015] | 1.002 [0.992, 1.012] | 1.015 [1.006, 1.025] | 1.015 [1.007, 1.023] |
+| matched transformers, take all readings as true | 1.009 [1.002, 1.015] | 1.005 [0.998, 1.012] | 1.006 [0.998, 1.014] | 0.993 [0.984, 1.002] | 1.019 [1.011, 1.027] | 1.014 [1.004, 1.023] |
+| matched transformers with the classical detector | 0.976 [0.967, 0.986] | 0.977 [0.967, 0.987] | 0.975 [0.965, 0.985] | 0.973 [0.963, 0.983] | 0.991 [0.984, 0.999] | 0.989 [0.981, 0.997] |
+| UPT, told | 1.009 [1.005, 1.014] | 1.011 [1.005, 1.018] | 1.015 [1.006, 1.024] | 1.010 [0.996, 1.024] | 0.996 [0.986, 1.006] | 0.968 [0.953, 0.984] |
+
+It is thus about as accurate as the transformers of part B and 2 to 3% less accurate than the transformers trained on this situation.
+
+*Knowing the false readings would not help here.* Divided by the CRPS of the transformers trained on this situation, UPT that is told every false reading, also those in the calibration rows, has 1.007, 1.010 and 1.019 (1, 3 and 5 faulty sensors of the known kinds) and 1.035 and 1.063 (3 and 5 of the
+unseen kinds); matched transformers that are told have 1.008, 1.008, 1.014, 1.033 and 1.053; matched transformers that take all readings as true have 1.013, 1.019, 1.036, 1.012 and 1.015 (quotients of the rows above). With calibration rows between the reports, a part of the calibration shows how a sensor behaves after
+its fault began, and whoever leaves out all false readings gives this away. A mode that leaves out false readings, however well it finds them, therefore cannot be expected to beat the transformers trained on this situation, and no second attempt of this kind is planned for it.
+
+*Why the new mode failed.* It did not use 10 to 12% of the true calibration readings (0.6 to 1.8% on the development windows), and as many of the true readings in the reports. The shares differ between the networks: rivers 18, 19 and 16% (ca_flow, gb_level, de_level), wind in Great Britain 12, humidity 11, waves 10, the other six 1 to 7%.
+The cause is a mistake in the development. The forward pass starts from the first eight calibration rows. The stored development windows (`dev_third_panels`) carry no times, and their calibration rows are in random order; the faults were put in and the rows were judged as if this order were the order of time. Eight rows in random order cover the range
+of the whole window. In the test the rows really are in the order of time, as planned. The standard deviation of a sensor's first eight readings is there .23, .27 and .46 times that of all 48 (medians on ca_flow, gb_level and de_level); on the development windows it is .90 to .94 times. True readings that come later then look false, are not used, and the later passes do not recover from this. This was checked after the scoring
+on 21 of the scored windows without a fault (ca_flow, gb_level, de_level, gb_wind, at_humid, us_tide; no answer was scored again): the forward pass did not use 22.6% of the true readings, and 15.2% were still not used at the end. The same judge, started from all readings, leaves out 0.03%.
+
+The laboratory (item 8) and the development windows of item 9 have their real order of time. The program of item 9 begins with the same forward pass, however; whether its plan has to be changed is decided on development windows before any of its scores exists.
