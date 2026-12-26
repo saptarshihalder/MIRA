@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import modal
 
-CAP, RATE = 18., (.74 + .0473 * 6 + .008 * 24) / 3600                         # US dollars; L4 with 6 cores and 24 GiB
+CAP, RATE = 19.97, (.74 + .0473 * 4 + .008 * 12) / 3600                       # US dollars; L4 with 4 cores and 12 GiB
 app = modal.App('upt-scirep-tabpfn'); vol = modal.Volume.from_name('upt-scirep'); EP = '/repo/experiments/evidence_pool'
 image = modal.Image.debian_slim(python_version='3.11').pip_install('tabpfn==9.1.0', 'numpy', 'pandas', 'scipy', 'scikit-learn')
 if modal.is_local():
@@ -17,16 +17,16 @@ if modal.is_local():
     image = image.add_local_dir(H, EP, ignore=py).add_local_dir(H.parent / 'lifted_cavity', '/repo/experiments/lifted_cavity', ignore=lambda p: p.suffix != '.py')
 
 
-@app.function(image=image, volumes={'/vol': vol}, secrets=[modal.Secret.from_name('custom-secret')], gpu='L4', cpu=6, memory=24576, timeout=3000, scaledown_window=5)
-def run(name, commands, minutes=40):
+@app.function(image=image, volumes={'/vol': vol}, secrets=[modal.Secret.from_name('custom-secret')], gpu='L4', cpu=4, memory=12288, timeout=1500, scaledown_window=2)
+def run(name, commands, minutes=14):
     t0 = time.time(); f = Path('/vol/meter') / f'{int(t0)}_L4_{uuid.uuid4().hex[:8]}.json'; before = sum(json.loads(p.read_text())['usd'] for p in f.parent.glob('*.json'))
     if before + 60 * minutes * RATE > CAP:
         raise RuntimeError(f'spending limit: {before:.2f} US dollars so far')
     put = lambda s: (f.write_text(json.dumps(dict(gpu='L4', minutes=round(s / 60, 1), usd=round((s + 30) * RATE, 4)))), vol.commit()); put(60 * minutes)
-    for k in ('runs', 'results', 'dev_panels', 'second_panels'):
-        if (Path('/vol') / k).exists():
-            shutil.copytree(f'/vol/{k}', f'{EP}/{k}', dirs_exist_ok=True)
-    env = {**os.environ, 'TABPFN_TOKEN': (os.environ.get('tabpfn_auth') or os.environ.get('TABPFN_TOKEN') or '').strip(), 'OMP_NUM_THREADS': '2', 'PYTHONPATH': EP}; Path(f'{EP}/runs').mkdir(exist_ok=True); end = t0 + 60 * minutes
+    for k in ('runs', 'dev_panels', 'second_panels'):
+        if not Path(f'{EP}/{k}').exists():
+            Path(f'{EP}/{k}').symlink_to(f'/vol/{k}')
+    env = {**os.environ, 'TABPFN_TOKEN': (os.environ.get('tabpfn_auth') or os.environ.get('TABPFN_TOKEN') or '').strip(), 'TABPFN_MODEL_CACHE_DIR': '/vol/tabpfn', 'OMP_NUM_THREADS': '2', 'PYTHONPATH': EP}; end = t0 + 60 * minutes
 
     def go(i):
         log = Path(f'/vol/runs/{name}_{i}.log')

@@ -6,6 +6,7 @@ marked as missing (tabpfn), and with 16 imagined complete rows per query that th
 average of the second with the density of the writers, that is, UPT with TabPFN-3.5 as its reader; untied_tabpfn averages the first with it.
 Settings as in the first test: version 9.1.0, model v3.5, 8 ensemble members, random state 0. Every third target of a network is used.
 --check: development windows with their own masks, compared with the stored outputs of TabPFN-3.5.
+--own: only its own answers and their average with the writers (no imagined rows), which a processor can compute as well; --part 0/4: every fourth window.
 """
 import argparse, itertools, time
 from pathlib import Path
@@ -34,24 +35,29 @@ def grouped(p, lo, hi, G=256):
 def main():
     from tabpfn_colab import make_regressor
     ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='second_panels'); ap.add_argument('--prefix', default='second_'); ap.add_argument('--nets', default=','.join(data.NETS)); ap.add_argument('--out', required=True); ap.add_argument('--every', type=int, default=3, help='3: every third target, as in score_second.py --third; otherwise every n-th window')
-    ap.add_argument('--writers', default=','.join(W)); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--limit', type=int, default=None); ap.add_argument('--check', action='store_true'); a = ap.parse_args(); D = 'cuda'; out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    reg = make_regressor(D, 'v3.5'); torch.set_default_device(D); J = [load(r)[0].eval().to(D) for r in a.writers.split(',')]; A = MIX.to(D); need = [(e, f) for e, f in itertools.combinations_with_replacement(range(3), 2) if any(s[e] * s[f] for s in MIX.tolist())]
+    ap.add_argument('--writers', default=','.join(W)); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--limit', type=int, default=None); ap.add_argument('--check', action='store_true')
+    ap.add_argument('--own', action='store_true'); ap.add_argument('--device', default='cuda'); ap.add_argument('--part', default='0/1'); a = ap.parse_args(); D = a.device; out = Path(a.out); out.mkdir(parents=True, exist_ok=True); part, parts = map(int, a.part.split('/'))
+    use = [i for i, r in enumerate(MIX.tolist()) if not (a.own and r[1])]; mix, names = MIX[use], [NAMES[i] for i in use]                          # without the answers to imagined rows
+    reg = make_regressor(D, 'v3.5'); torch.set_default_device(D); J = [load(r)[0].eval().to(D) for r in a.writers.split(',')]; A = mix.to(D); need = [(e, f) for e, f in itertools.combinations_with_replacement(range(3), 2) if any(s[e] * s[f] for s in mix.tolist())]
     for net in a.nets.split(','):
-        d = torch.load(Path(a.panels) / f'{a.prefix}{net}.pt', weights_only=False, map_location='cpu'); q = d['pool']; s = (third(q['keys']) if a.every == 3 else np.arange(0, q['n'], a.every))[:a.limit].tolist(); t = torch.as_tensor(s, device='cpu'); lost = tuple(d['conds']) if a.check else LOST
+        d = torch.load(Path(a.panels) / f'{a.prefix}{net}.pt', weights_only=False, map_location='cpu'); q = d['pool']; s = (third(q['keys']) if a.every == 3 else np.arange(0, q['n'], a.every))[:a.limit]; place = np.arange(len(s))[part::parts]; s = s[part::parts].tolist(); t = torch.as_tensor(s, device='cpu'); lost = tuple(d['conds']) if a.check else LOST
         p = data.panel_pool(d, t); mask = {k: torch.as_tensor(np.asarray(d['conds'][k])[s], dtype=torch.float32, device=D) for k in lost} if a.check or tuple(d['conds']) == LOST else nested_masks(p['qnat']); half = torch.as_tensor(data.step(net, q['qy'][t].double().numpy()) / 2, device=D).double(); O, t0 = [], time.time(); err = []
         for i, j in enumerate(s):
             b = take(p, slice(i, i + 1)); y0, X0 = q['sy'][j].double().numpy(), np.where(q['sm'][j].numpy() > 0, q['sx'][j].double().numpy(), np.nan)
             if np.ptp(y0) == 0:                                                # TabPFN-3.5 is undefined for a constant target
-                O.append(np.full((len(lost), len(NAMES), 4), np.nan, 'float32')); continue
+                O.append(np.full((len(lost), len(names), 4), np.nan, 'float32')); continue
             m = q['sm'][j].double().numpy(); n = m.sum(0).clip(1); x0 = q['sx'][j].double().numpy(); mean = (x0 * m).sum(0) / n; sd = np.maximum(np.sqrt((((x0 - mean) * m) ** 2).sum(0) / n), 1e-4 * (1 + np.abs(mean)))      # from the units of the network back to those of the panel
-            w = pool_worlds([net_.write(b) for net_ in J]); g = torch.Generator(device=D).manual_seed(1000 + i); h = step(b['sx'], b['sm']); own, seen, U = [], [], []
+            w = pool_worlds([net_.write(b) for net_ in J]); g = torch.Generator(device=D).manual_seed(1000 + int(place[i])); h = step(b['sx'], b['sm']); own, seen, U = [], [], []
             for k in lost:
-                qm = mask[k][i:i + 1]; own.append(np.where(qm[0].cpu().numpy() > 0, q['qx'][j].double().numpy(), np.nan)); X = snap(fill(w, b['qx'], qm, a.samples, g).reshape(1, -1, data.P), b, h)[0].double().cpu().numpy() * sd + mean
-                real = np.repeat(own[-1], a.samples, 0); seen.append(np.where(np.isnan(real), X, real)); U.append([v[0] for v in escape(*predictive(w, b['qx'], qm)[:3])])
+                qm = mask[k][i:i + 1]; own.append(np.where(qm[0].cpu().numpy() > 0, q['qx'][j].double().numpy(), np.nan)); U.append([v[0] for v in escape(*predictive(w, b['qx'], qm)[:3])])
+                if a.own:
+                    continue
+                X = snap(fill(w, b['qx'], qm, a.samples, g).reshape(1, -1, data.P), b, h)[0].double().cpu().numpy() * sd + mean
+                real = np.repeat(own[-1], a.samples, 0); seen.append(np.where(np.isnan(real), X, real))
             torch.set_default_device('cpu'); reg.fit(X0, y0); r = reg.predict(np.concatenate(own + seen), output_type='full'); torch.set_default_device(D)
             crit = r['criterion'].to(D).double(); lo = torch.as_tensor(r['logits'], device=D).double(); P = torch.softmax(lo, -1); Q = data.NQ; c, sy = float(p['yloc'][i]), float(p['yscale'][i]); y = q['qy'][j].double().to(D); B = (crit.borders - c) / sy; res = []
             for e, k in enumerate(lost):
-                pt = (P[e * Q:(e + 1) * Q], P[len(lost) * Q + e * Q * a.samples:len(lost) * Q + (e + 1) * Q * a.samples].reshape(Q, a.samples, -1).mean(1)); yy = y[:, None] + half[i][:, None] * torch.tensor([-1., 0., 1.], dtype=torch.float64)
+                pt = (P[e * Q:(e + 1) * Q], P[e * Q:(e + 1) * Q] if a.own else P[len(lost) * Q + e * Q * a.samples:len(lost) * Q + (e + 1) * Q * a.samples].reshape(Q, a.samples, -1).mean(1)); yy = y[:, None] + half[i][:, None] * torch.tensor([-1., 0., 1.], dtype=torch.float64)
                 F = [crit.cdf(torch.log(v.clamp_min(1e-300)), yy) for v in pt]; z, hz = b['qy'][0], (half[i] / sy).float(); u = [v[:, None] for v in U[e]]; cu = lambda v: (u[0][:, 0].exp() * .5 * torch.erfc((u[1][:, 0] - v[:, None]) / (2 * u[2][:, 0]).sqrt())).sum(-1)
                 M = [tuple(v.float() for v in grouped(v, B[:-1], B[1:])) for v in pt] + [prune(*U[e], 256)]; ty = torch.stack([(q_ * absolute(z[:, None] - m_, v_.sqrt())).sum(-1) for q_, m_, v_ in M], -1); G = torch.zeros(Q, 3, 3)
                 for f, l in need:
@@ -66,7 +72,7 @@ def main():
                 print(net, i + 1, 'of', len(s), f'{time.time() - t0:.0f}s', flush=True)
         if a.check:
             v = np.array(err); print(net, 'windows', len(O), f'{(time.time() - t0) / len(O):.2f} s per window | largest difference of the log density {v[:, 0].max():.4f}, median {np.median(v[:, 0]):.5f}, of the mean {v[:, 1].max():.5f} | CRPS from groups / stored CRPS - 1: mean {v[:, 2].mean():+.5f}, largest {np.abs(v[:, 2]).max():.4f}', flush=True)
-        np.savez_compressed(out / f'tabpfn_{net}.npz', systems=np.array([n if n != 'writer_all' else 'writer_check' for n in NAMES]), metrics=np.array(['crps', 'se', 'bin', 'cov']), lost=np.array(lost), keys=np.array([q['keys'][i] for i in s]), scores=np.stack(O)); print(net, len(s), 'windows', f'{time.time() - t0:.0f}s', flush=True)
+        np.savez_compressed(out / (f'tabpfn_{net}.npz' if parts == 1 else f'tabpfn_{net}_{part}.npz'), index=place, systems=np.array([n if n != 'writer_all' else 'writer_check' for n in names]), metrics=np.array(['crps', 'se', 'bin', 'cov']), lost=np.array(lost), keys=np.array([q['keys'][i] for i in s]), scores=np.stack(O)); print(net, len(s), 'windows', f'{time.time() - t0:.0f}s', flush=True)
 
 
 if __name__ == '__main__':
