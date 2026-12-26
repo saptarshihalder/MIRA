@@ -74,7 +74,7 @@ about half a minute.
 `python selftest.py` is the quickest check: about two minutes, no download, no trained network. A small network with random weights writes a density for a made-up table, and the answers for all 2,048 sets of sensors, the
 filters over the sets of failed sensors, the hidden states and the certified intervals are compared with a second way of computing them (covariance matrices, integrals, sums over all histories). It also runs the checks of the proofs.
 
-`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration, `necessity.py`: every rule with the guarantee of Theorem 6 contains such a union, `double.py`: such a guarantee against k silent failures costs as much as one against 2k announced ones, `groups.py`: the hidden states for changing conditions) and the two experiments with a
+`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration, the price of an unknown history and that nobody can lower it for all histories, `necessity.py`: every rule with the guarantee of Theorem 6 contains such a union, `double.py`: such a guarantee against k silent failures costs as much as one against 2k announced ones, `groups.py`: the hidden states for changing conditions) and the two experiments with a
 known law.
 
 `requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on

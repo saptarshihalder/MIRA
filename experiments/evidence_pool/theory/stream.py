@@ -2,7 +2,8 @@
 
 Rows t = 1..T arrive one after the other: readings z_t and, in calibration rows, the target y_t. F_t is the unknown set of false readings of row t, pi a prior on the histories F_1..F_T, Q_t a joint
 density that is written before row t arrives, from anything that arrived before, and u the density of false readings. The mixture over all histories loses at most log 1 / pi(F_1..F_T) more than the one
-who knows the history and uses the same densities, whatever the rows are.
+who knows the history and uses the same densities, whatever the rows are. Nobody can lower this price for all histories: if the series shows its history afterwards, the mean excess losses c of any
+law satisfy sum exp(-c) <= 1, with equality for the mixture; if not, their mean is at least the mutual information of history and series (kraft).
 
     python theory/stream.py                      random densities that change with the past: filter against the sum over all histories, and the bound for every history
     python theory/stream.py --windows 6          the written densities on development windows with failing sensors: price paid and price allowed, in nats per window
@@ -62,6 +63,13 @@ def random(seed, P=2, T=5):
     return abs(q - np.logaddexp.reduce(every)), slack
 
 
+def kraft(seed, H=6, N=40):
+    """H laws on a space of N points and any law q -> sum of exp(-KL(law || q)) for laws on disjoint sets, distance of this sum from one if q is their mixture, and for laws that overlap the mean price of q
+    minus the mutual information"""
+    rng = np.random.default_rng(seed); owner = rng.permutation(np.r_[np.arange(H), rng.integers(H, size=N - H)]); p = np.where(owner == np.arange(H)[:, None], rng.gamma(.5, size=N) + 1e-9, 0.); p /= p.sum(1, keepdims=True); pi = rng.dirichlet(np.ones(H)); q = rng.dirichlet(np.full(N, rng.choice([.3, 1, 10]))); q = .02 * q + .98 * pi @ p if seed % 2 else q
+    kl = lambda a, b: np.where(a > 0, a * np.log(np.where(a > 0, a, 1) / np.maximum(b, 1e-300)), 0.).sum(-1); o = rng.dirichlet(np.full(N, .3), H); return np.exp(-kl(p, q)).sum(), abs(np.exp(-kl(p, pi @ p)).sum() - 1), pi @ kl(o, q) - pi @ kl(o, pi @ o)
+
+
 @torch.no_grad()
 def windows(count, part, parts, k=3):
     """price paid and allowed in development windows with k sensors that fail at a random instant of the window; the densities are written from the readings that stream.py trusts so far"""
@@ -87,6 +95,6 @@ if __name__ == '__main__':
     if a.windows:
         r = windows(a.windows, *map(int, a.part.split('/')))
     else:
-        v = np.array([random(s) for s in range(a.seeds)]); r = dict(streams=a.seeds, histories=4 ** 5, difference=float(v[:, 0].max()), smallest_slack=float(v[:, 1].min())); print(r)
+        v = np.array([random(s) for s in range(a.seeds)]); r = dict(streams=a.seeds, histories=4 ** 5, difference=float(v[:, 0].max()), smallest_slack=float(v[:, 1].min())); k = np.array([kraft(s) for s in range(20 * a.seeds)]); r |= dict(laws=len(k), largest_sum=float(k[:, 0].max()), sum_of_mixtures_minus_one=float(k[:, 1].max()), smallest_price_above_information=float(k[:, 2].min())); print(r)
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True); Path(a.out).write_text(json.dumps(r, indent=1))

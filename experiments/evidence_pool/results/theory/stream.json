@@ -2,5 +2,9 @@
  "streams": 200,
  "histories": 1024,
  "difference": 6.821210263296962e-13,
- "smallest_slack": 0.016958533707917223
+ "smallest_slack": 0.016958533707917223,
+ "laws": 4000,
+ "largest_sum": 0.9995099649632724,
+ "sum_of_mixtures_minus_one": 4.440892098500626e-16,
+ "smallest_price_above_information": 0.17818836556580897
 }

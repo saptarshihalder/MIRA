@@ -120,7 +120,8 @@ def main():
     check('6 interval of ten sensors, change by the reading of the eleventh', differ, 0.); check('6 the union contains the interval of the ten true sensors (1 = always)', float(inside), 1., True); check('6 share of covered targets with a false reading in every report, guarantee', float(np.mean(cover)), 1 - 2 * alpha, True)
 
     # 7 theorems
-    gap, slack = map(np.array, zip(*(price.random(s) for s in range(20)))); check('7 streams: filter against the sum over all histories', gap.max(), 1e-9); check('7 streams: price allowed minus price paid, smallest', slack.min(), 0., True)
+    gap, slack = map(np.array, zip(*(price.random(s) for s in range(20)))); check('7 streams: filter against the sum over all histories', gap.max(), 1e-9); check('7 streams: price allowed minus price paid, smallest', slack.min(), 0., True); k = np.array([price.kraft(s) for s in range(400)])
+    check('7 streams: sum of exp(-price) over all histories, largest', k[:, 0].max(), 1.); check('7 streams: the same sum for a mixture minus one', k[:, 1].max(), 1e-9)
     run = lambda f, *a: subprocess.run([sys.executable, f, *a], cwd=HERE, capture_output=True, text=True); o = run('theory/check_proofs.py'); T = o.stdout; f = lambda s: float(re.search(s + r'\s*(-?[\d.]+(?:e[-+]?\d+)?)', T)[1])
     for name, s, limit, least in (('1 inequality of Theorem 1, smallest difference', r'2\|t\|\):', -1e-12, True), ('Theorem 1: excess losses / floor, smallest', 'random laws:', 1., True), ('Theorem 2: identity', 'identity error', 1e-9, False), ('Theorem 2: J minus the worst excess loss, smallest', r'max_S R_S', 0., True), ('Theorem 3: law of the readings from P + 1 answers', 'worst error', 1e-4, False), ('weights of a pool', 'gate error', 1e-9, False), ('price of a pool, smallest slack', 'smallest slack', 0., True)):
         check('7 ' + name.lstrip('1 '), f(s), limit, least)
