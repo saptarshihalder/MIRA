@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+type: software
+title: "Universal Pool Transformer: code, protocols, data and results of the article \"One joint density protects virtual sensors against announced and silent sensor failures\""
+message: "If you use this work, please cite the article once it is published, and this repository until then."
+authors:
+  - family-names: Halder
+    given-names: Saptarshi
+  - family-names: Das
+    given-names: Poulami
+  - family-names: Agrawal
+    given-names: Poorva
+  - family-names: Ray
+    given-names: Avishek
+  - family-names: Londhe
+    given-names: Gaurav
+repository-code: "https://github.com/saptarshihalder/MIRA"
+keywords:
+  - virtual sensors
+  - sensor failures
+  - missing data
+  - conformal prediction
+  - transformers

@@ -809,7 +809,7 @@ trained on faults 91.2 [90.1, 92.2] and 66.0 [63.5, 68.4].
 * The intervals are shorter relative to ordinary ones than on the development windows (2.2 to 2.5 for lost sensors, 1.84 and 2.31 for one and two silent sensors).
 * `check_third.py` computes the six shares a second time without the functions of `analyze_third.py`, with the same result. The report of Figure 6 was chosen by the rule of `example_certificate.py`: the median length relative to an ordinary interval.
 
-### Added after the results of parts A to D had been read, 15:31: two conditions that the tests leave out (development windows)
+### Added after the results of parts A to D had been read, 15:30: two conditions that the tests leave out (development windows)
 
 `stress.py`, 96 development windows in 87 groups (`dev_third.py`), descriptive, 95% intervals; nothing was chosen from it. (One window has 48 equal calibration targets. The first version of the program divided its scores by a standard deviation of zero;
 the scale of all other programs is used now, and only this window was computed again.)
