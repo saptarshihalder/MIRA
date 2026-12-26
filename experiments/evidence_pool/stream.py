@@ -10,6 +10,9 @@ smooth     the density is written twelve times, each time without every twelfth 
 history    the filter over all sets of failed sensors runs through calibration rows and reports in the order of time.
 
 The reports are then answered as in silent.py, from the density that is written from the trusted readings of all calibration rows.
+
+This mode failed its test on the twelve networks (PROTOCOL.md, item 6): started from the first rows only, it took up to 19% of the true calibration readings of a network for false ones. It is kept because
+items 6 and 8 were scored with it. groups.py replaces it: a second start from all readings, and hidden states for changing conditions.
 """
 import math
 import numpy as np

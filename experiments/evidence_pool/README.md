@@ -65,13 +65,14 @@ dated amendments; the sections on the second and the third test were pushed befo
 
 | Your own data | Purpose |
 |---|---|
-| `apply.py` | UPT for a table of your own, on an ordinary processor: a CSV file with 20 to 48 calibration rows and any number of reports goes in; median, 90% interval, certified interval, alarm and the probability of every reading of being false come out; with `--doubt`, readings of the calibration rows may be false as well (`stream.py`) |
+| `apply.py` | UPT for a table of your own, on an ordinary processor: a CSV file with 20 to 48 calibration rows and any number of reports goes in; median, 90% interval, certified interval, alarm and the probability of every reading of being false come out; with `--doubt`, readings of the calibration rows may be false as well and the conditions may change after the calibration (`groups.py`; no certified interval in this mode) |
 | `example/` | an example: a temperature sensor of the laboratory, whose neighbours fail one after the other (`laboratory.csv`), and what was really measured (`laboratory_truth.csv`, not used by the program) |
 
     python apply.py example/laboratory.csv --target target --out answers.csv
 
-The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`). With the same random numbers it gives exactly the answers of `score_third.py`; the example takes
-about half a minute.
+The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`; with `--doubt` `runs/u_joint`, `runs/u_plain`). With the same random numbers it gives exactly the answers of
+`score_third.py`; the example takes less than a minute. In the example the weather changes after the calibration while the batteries of the neighbours run down. The ordinary 90% interval therefore covers only 77% of the reports with a
+known truth (82% with `--doubt`); the certified interval is given for 84% of them and covers 99% of these.
 
 `python selftest.py` is the quickest check: about two minutes, no download, no trained network. A small network with random weights writes a density for a made-up table, and the answers for all 2,048 sets of sensors, the
 filters over the sets of failed sensors, the hidden states and the certified intervals are compared with a second way of computing them (covariance matrices, integrals, sums over all histories). It also runs the checks of the proofs.

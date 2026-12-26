@@ -1420,3 +1420,29 @@ unseen kinds. Compared with TabICLv2 that is told which readings are false, UPT 
     *Test.* The windows of the twelve networks that part D did not use (702 windows, those with at least 39 complete calibration rows, two complete reports each), a = .05 and .1. (a) The share of reports whose target is covered under all 2,048 sets at once has to be at least 90 and 80%; the statement would be contradicted if a 95% interval lay below. For the intersection
     and for the C_S this is the same event, so (a) repeats part D on new windows. (b) Length of the intersection relative to C_S and to the ordinary interval with 0, 3, 6 and 9 lost sensors (descriptive, 95% intervals over the groups); reports without a finite interval are left out of the ratios and counted.
     *Seen before:* 72 development windows (four networks, writer trained without them). All sets at once were covered in 96 and 91% of the reports; the intersection was .76, .81, .87 and .94 times as long as C_S with 0, 3, 6 and 9 lost sensors (a = .05), and .69, .79, .84 and .92 times (a = .1). For silent failures the same idea brought no clear gain; the rule of part D stays.
+
+### Outcome of item 11 (a sharper certificate from the same event), 27 December 2026, 00:48 (IST)
+
+575 of the 702 windows have at least 39 complete calibration rows and two complete reports (60 groups, 1,150 reports). **(a) is met:** the target is covered under all 2,048 sets of sensors at once in 94.1 [92.6, 95.7]% of the reports for a = .05 (guarantee 90%) and in 87.4 [85.1, 89.8]% for a = .1 (guarantee 80%).
+For the intersections, this is the same event, and the program finds the same reports. **(b) The intersections are shorter than the certified intervals C_S at the same guarantee:** by 25, 20, 13 and 6% with 0, 3, 6 and 9 lost sensors for a = .05, and by 33, 25, 16 and 8% for a = .1. They are empty in 0.3 and 1.2% of the reports (at most 10 and 20% are
+possible); C_S is given there. Every report has a finite interval. The gain is largest where most sensors work, because more subsets have a say.
+
+| a | lost sensors | length C_S / ordinary | length intersection / ordinary | length intersection / C_S | covered (%), ordinary / C_S / intersection |
+|---|---|---|---|---|---|
+| 0.05 | 0 | 2.080 [1.937, 2.234] | 1.558 [1.442, 1.683] | 0.749 [0.735, 0.763] | 94.8 / 98.9 / 94.6 |
+| 0.05 | 3 | 2.105 [1.965, 2.254] | 1.690 [1.573, 1.817] | 0.803 [0.791, 0.816] | 95.1 / 98.8 / 96.3 |
+| 0.05 | 6 | 2.122 [1.984, 2.271] | 1.839 [1.709, 1.979] | 0.866 [0.846, 0.887] | 94.4 / 99.0 / 97.3 |
+| 0.05 | 9 | 2.152 [2.010, 2.304] | 2.018 [1.884, 2.162] | 0.938 [0.928, 0.948] | 94.4 / 99.1 / 98.4 |
+| 0.1 | 0 | 2.120 [1.993, 2.254] | 1.421 [1.327, 1.521] | 0.670 [0.652, 0.689] | 90.0 / 97.7 / 88.5 |
+| 0.1 | 3 | 2.147 [2.014, 2.290] | 1.612 [1.515, 1.715] | 0.751 [0.736, 0.765] | 90.3 / 98.1 / 93.5 |
+| 0.1 | 6 | 2.184 [2.056, 2.320] | 1.836 [1.732, 1.947] | 0.841 [0.830, 0.852] | 89.5 / 98.1 / 96.1 |
+| 0.1 | 9 | 2.236 [2.114, 2.365] | 2.061 [1.942, 2.188] | 0.922 [0.902, 0.942] | 89.9 / 98.7 / 97.8 |
+
+The table averages the logarithms of the lengths of the single reports. Part D compares mean lengths per window; with this measure, the intersection is .756, .804, .860 and .926 times as long as C_S for a = .05 (C_S / ordinary 1.81 to 1.87, part D: 1.76 to 1.82), and .674, .744, .828 and .917 times for a = .1. `check_added.py` repeats shares and lengths
+from the single scores and confirms that no intersection is longer than its C_S and that no window of part D was used again.
+
+### After item 9: no second design for changing conditions, 27 December 2026, 00:48 (IST)
+
+The plan after the failure of item 9 was to look for an improvement on development windows only, and to test it once on windows that item 9 did not use. One idea was tried: UPT's reader has never seen a false reading, its opponent has been trained on them, so UPT's reader was replaced by, or averaged with, one of the opponent's networks (on the raw table, on trusted calibration
+rows, on imagined rows; 12 combinations). On 104 development windows with the calibration first, the present design had .98, .86 and .92 times the opponent's error (no failure, three known faults, five unseen ones) with stand-ins that had not been trained on these four networks, and .97, .90 and .89 times with the final networks. No combination was better by more than one
+percent in more than one of the three conditions. The weakness seen on the twelve networks does not show on the development windows, and a change that is chosen with the test windows would prove nothing. So there is no second design and no second test: under conditions that change after the calibration, with failures at any time, no lead over transformers trained for this situation is claimed.

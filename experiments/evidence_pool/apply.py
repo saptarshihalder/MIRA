@@ -1,7 +1,7 @@
 """UPT for a table of your own: one CSV file in, one CSV file out. Runs on an ordinary processor.
 
     python apply.py example/laboratory.csv --target target --out answers.csv
-    python apply.py example/laboratory.csv --target target --out answers.csv --doubt        # readings of the calibration rows may be false as well (stream.py)
+    python apply.py example/laboratory.csv --target target --out answers.csv --doubt        # readings of the calibration rows may be false, and the conditions may change after the calibration (groups.py)
 
 The table has one row per instant, in the order of time, one column per sensor and one column for the target. Rows with a value of the target are the calibration rows; 20 to 48 are used (48 are
 drawn at random if there are more), and they should be typical of the conditions in which the sensors will run. Rows with an empty target are the reports that are answered. Empty cells are readings
@@ -12,7 +12,8 @@ Output, one row per report:
     certified_low, certified_high an interval that contains the target with a probability of at least 90% although up to --false readings are missing or false, whatever they show (Theorem 6),
                                   as long as reports and calibration rows are exchangeable; empty if more readings are missing, and with --doubt, because the guarantee needs a healthy calibration
     alarm                         1 if no set of sensors is consistent: more readings are false than allowed for, or the conditions have changed
-    false_<sensor>                probability that the reading of this sensor is false
+    changed                       with --doubt: probability that the conditions are no longer those of the calibration
+    false_<sensor>                probability that the reading of this sensor is false; with --doubt: that it is not used
 """
 import argparse, itertools
 import numpy as np
@@ -20,12 +21,12 @@ import pandas as pd
 import torch
 import certificate as C
 import data
+import groups
 import silent
-import stream
 from evaluate import load
 from score_third import ROWS, SETS, half
 
-NETWORKS = ('runs/g_joint_s1', 'runs/f_plain_s1')                                # writer and reader of the third test
+NETWORKS, DOUBT = ('runs/g_joint_s1', 'runs/f_plain_s1'), ('runs/u_joint', 'runs/u_plain')                  # writer and reader of the third test; the same after further training on windows whose calibration comes first
 
 
 def quantiles(e, q, steps=60):
@@ -37,16 +38,18 @@ def quantiles(e, q, steps=60):
 
 
 @torch.no_grad()
-def answer(X, Y, Z, k=1, seed=0, block=64, networks=NETWORKS, when=None):
+def answer(X, Y, Z, k=1, seed=0, block=64, networks=None, when=None):
     """X (n, P), Y (n,): calibration rows; Z (Q, P): reports in the order of time; NaN where nothing arrived; when: times of the calibration rows and of the reports if readings of the calibration
-    rows may be false -> dict of arrays, all in the units of the data"""
-    J, F = (load(r)[0].eval() for r in networks); n, P = X.shape; g = torch.Generator().manual_seed(seed); H, V = silent.Health(), silent.patterns(P); XX, YY, M = np.concatenate((X, Z)), np.concatenate((Y, np.zeros(len(Z)))), np.isfinite(X); cut = [slice(i, i + block) for i in range(0, len(Z), block)]
-    if when is not None:
-        M, e = stream.smooth(J, X, Y, stream.forward(J, X, Y))
-    b = data.attach_anchor(data.standardize(XX[None], YY[None], M[None], n)) if when is None else stream.window(XX, YY, M, n); w = J.write(b); z, there = b['qx'], b['qnat'].float(); lw = torch.cat([H.evidence(w, z[:, i], there[:, i]) for i in cut], 1); lw = H.filter(lw) if when is None else stream.history(lw[0], e, *when); lk, mk = silent.best(lw, V, SETS); out = []
+    rows may be false and the conditions may change -> dict of arrays, all in the units of the data"""
+    J, F = (load(r)[0].eval() for r in networks or (NETWORKS if when is None else DOUBT)); n, P = X.shape; g = torch.Generator().manual_seed(seed); H, V = silent.Health(), silent.patterns(P); XX, YY, M = np.concatenate((X, Z)), np.concatenate((Y, np.zeros(len(Z)))), np.isfinite(X); cut = [slice(i, i + block) for i in range(0, len(Z), block)]
+    if when is None:
+        b = data.attach_anchor(data.standardize(XX[None], YY[None], M[None], n)); w = J.write(b); z, there = b['qx'], b['qnat'].float(); lw = H.filter(torch.cat([H.evidence(w, z[:, i], there[:, i]) for i in cut], 1))
+    else:
+        b, w, lw, M, changed = groups.weights(J, XX, YY, np.concatenate(when), n, groups.Chain(P)); z, there = b['qx'], b['qnat'].float()
+    lk, mk = silent.best(lw, V, SETS); out = []
     for i in cut:
         rows = silent.fill(w, z[:, i], there[:, i], lk[:, i], mk[:, i], ROWS, g)[0]; e = half(silent.answer(w, z[:, i], there[:, i], lk[:, i], mk[:, i]), silent.read([F], b, rows)); out.append(quantiles([t[0] for t in e], (.5, .05, .95)))
-    q = torch.cat(out).numpy() * float(b['yscale'][0]) + float(b['yloc'][0]); R = dict(median=q[:, 0], low=q[:, 1], high=q[:, 2], trusted=M); f = (lw[0].exp() @ (1 - V)).numpy(); R['false'] = np.where(np.isfinite(Z), f, np.nan)
+    q = torch.cat(out).numpy() * float(b['yscale'][0]) + float(b['yloc'][0]); R = dict(median=q[:, 0], low=q[:, 1], high=q[:, 2], trusted=M); f = (lw[0].exp() @ (1 - V)).numpy(); R['false'] = np.where(np.isfinite(Z), f, np.nan); R |= {} if when is None else dict(changed=changed.numpy())
     whole = np.isfinite(X).all(1); R |= {c: np.full(len(Z), np.nan) for c in ('certified_low', 'certified_high', 'alarm')}
     if whole.sum() >= 20 and 0 < k < P and when is None:
         D = C.LeaveOneOut(J, X[whole], Y[whole]); S = torch.tensor([[0. if j in c else 1. for j in range(P)] for c in itertools.combinations(range(P), k)]); t, law = D.silent(S, g); seen = np.isfinite(Z); fill = np.where(seen, Z, X[whole].mean(0))
@@ -61,7 +64,7 @@ def answer(X, Y, Z, k=1, seed=0, block=64, networks=NETWORKS, when=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('table'); ap.add_argument('--target', required=True); ap.add_argument('--out', required=True); ap.add_argument('--false', type=int, default=1, help='missing or false readings that the certified interval allows for'); ap.add_argument('--doubt', action='store_true', help='readings of the calibration rows may be false as well'); ap.add_argument('--seed', type=int, default=0); a = ap.parse_args(); torch.set_num_threads(1)
+    ap = argparse.ArgumentParser(); ap.add_argument('table'); ap.add_argument('--target', required=True); ap.add_argument('--out', required=True); ap.add_argument('--false', type=int, default=1, help='missing or false readings that the certified interval allows for'); ap.add_argument('--doubt', action='store_true', help='readings of the calibration rows may be false, and the conditions may change after the calibration'); ap.add_argument('--seed', type=int, default=0); a = ap.parse_args(); torch.set_num_threads(1)
     T = pd.read_csv(a.table); y = pd.to_numeric(T[a.target], errors='coerce').to_numpy(float); S = T.drop(columns=a.target).apply(pd.to_numeric, errors='coerce'); S = S[[c for c in S if S[c].notna().any() and not c.lower() in ('time', 'date', 'index')]]; cal, rep = np.flatnonzero(np.isfinite(y)), np.flatnonzero(~np.isfinite(y)); rng = np.random.default_rng(a.seed)
     if len(cal) < 20 or not len(rep):
         raise SystemExit(f'{len(cal)} rows with a value of the target (at least 20 are needed) and {len(rep)} rows without (at least one)')

@@ -119,14 +119,25 @@ class Chain:
     def answer(self, C, E, tc, tr):
         """C, E: log evidence of calibration rows (at the times tc) and reports (at tr) -> log weights of all sets of ignored sensors at every report, given all calibration rows and the reports up to it,
         (1, Q, 2^P); chance that the conditions have changed (Q,)"""
-        order = sorted([(t, 0, i) for i, t in enumerate(tc)] + [(t, 1, i) for i, t in enumerate(tr)]); first = min(k for k, o in enumerate(order) if o[1]); later, b = {}, torch.ones(2, self.K, dtype=torch.float64); out = torch.zeros(len(tr), 2 ** self.P, dtype=torch.float64); p = self.first; changed = torch.zeros(len(tr))
+        order = sorted([(t, 0, i) for i, t in enumerate(tc)] + [(t, 1, i) for i, t in enumerate(tr)]); first = min(k for k, o in enumerate(order) if o[1]); later, b = {}, None; out = torch.zeros(len(tr), 2 ** self.P, dtype=torch.float64); p = self.first; changed = torch.zeros(len(tr))
         for k in range(len(order) - 1, first - 1, -1):                                    # what the later calibration rows say about the states
-            _, report, i = order[k]; later[k] = b if report else None; l = b.clamp_min(1e-300).log() + (0 if report else C[i]); b = self.move((l - l.max()).exp(), True)
+            _, report, i = order[k]; later[k] = b if report else None
+            if b is not None or not report:                                               # None: no calibration row comes later
+                l = (0 if b is None else b.clamp_min(1e-300).log()) + (0 if report else C[i]); b = self.move((l - l.max()).exp(), True)
         for k, (_, report, i) in enumerate(order):
             p = self.advance(p, E[i] if report else C[i], k == 0)[0]
             if report:
-                g = p * later[k]; g = g / g.sum(); changed[i] = float(g[1].sum()); [out[i].scatter_add_(0, self.ignored[h], g[h]) for h in (0, 1)]
+                g = p if later[k] is None else p * later[k]; g = g / g.sum(); changed[i] = float(g[1].sum()); [out[i].scatter_add_(0, self.ignored[h], g[h]) for h in (0, 1)]
         return out.clamp_min(1e-300).log()[None].float(), changed
+
+
+class Reports:
+    """The log evidence of the reports in every state, made when it is asked for: 2.8 megabytes per report with 11 sensors"""
+    def __init__(self, chain, w, z, there, block=64):
+        v = [pair(w, z[:, i:i + block], there[:, i:i + block]) for i in range(0, z.shape[1], block)]; self.chain, self.z = chain, torch.cat([a[2] for a in v]); self.one, self.two = ([torch.cat([a[k][0] for a in v]), None, torch.cat([a[k][2] for a in v])] for k in (0, 1))
+
+    def __getitem__(self, i):
+        i = slice(i, i + 1); return self.chain.reports(*([a[0][i], None, a[2][i]] for a in (self.one, self.two)), self.z[i])[0]
 
 
 @torch.no_grad()
@@ -153,4 +164,4 @@ def smooth(J, X, Y, starts, chain, passes=5):
 def weights(J, X, Y, when, n, chain=None):
     """X (n + Q, P), nan where a reading is missing: n calibration rows and Q reports, each in the order of time, at the times `when`; Y: targets, used for the calibration rows only.
     -> table for the networks, written density, log weights of all sets of ignored sensors (1, Q, 2^P), trusted calibration readings, chance that the conditions have changed (Q,)"""
-    chain = chain or Chain(X.shape[1]); M, C = smooth(J, X[:n], Y[:n], [stream.forward(J, X[:n], Y[:n]), np.isfinite(X[:n])], chain); c = stream.window(X, Y, M, n); w = J.write(c); lw, changed = chain.answer(C, chain.reports(*pair(w, c['qx'], c['qnat'].float())), when[:n], when[n:]); return c, w, lw, M, changed
+    chain = chain or Chain(X.shape[1]); M, C = smooth(J, X[:n], Y[:n], [stream.forward(J, X[:n], Y[:n]), np.isfinite(X[:n])], chain); c = stream.window(X, Y, M, n); w = J.write(c); lw, changed = chain.answer(C, Reports(chain, w, c['qx'], c['qnat'].float()), when[:n], when[n:]); return c, w, lw, M, changed
