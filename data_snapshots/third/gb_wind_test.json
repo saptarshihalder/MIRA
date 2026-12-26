@@ -1,0 +1,18 @@
+{
+ "quantity": "output of wind farms",
+ "place": "Great Britain",
+ "unit": "MWh per half hour",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "BMRS data licence (Elexon)",
+ "fetched": "2026-12-26 05:00:34 UTC",
+ "first": "2026-11-03T00:00:00",
+ "last": "2026-11-23T23:30:00",
+ "rows": 1008,
+ "asked": 222,
+ "stations": 222,
+ "stations_with_data": 222,
+ "observed": 1.0,
+ "digest": "e4e48280c5a978a7"
+}

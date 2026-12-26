@@ -1,0 +1,18 @@
+{
+ "quantity": "waterway level",
+ "place": "Germany",
+ "unit": "cm",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "Data licence Germany - Zero - 2.0",
+ "fetched": "2026-12-26 05:00:49 UTC",
+ "first": "2026-12-03T00:00:00",
+ "last": "2026-12-23T23:30:00",
+ "rows": 1008,
+ "asked": 240,
+ "stations": 240,
+ "stations_with_data": 240,
+ "observed": 0.996031746031746,
+ "digest": "7ecf59906dfd0870"
+}

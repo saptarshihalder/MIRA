@@ -607,3 +607,26 @@ by their size; coverage of the central 90% intervals; the price of not being tol
 All results are reported whatever they show. The scripts `fetch_third.py`, `third.py`, `faults.py`, `silent.py`, `certificate.py`, `score_third.py`, `certify.py`, `lab.py` and `analyze_third.py` are pushed with this
 section. The design is not changed after the data have been downloaded. If a script turns out to contain an error, the error, its correction and the results before and after it are
 reported here.
+
+**Data as downloaded, 26 December 2026, 10:29 to 10:35 (IST), before the scoring.** The table gives for every network the stations with data, the share of the station-instants with a
+reading, the digest of the values (`{network}_test.json`), the windows built by `third.py` and their digest. There are 1,410 windows of 1,536 planned ones in 60 groups of network and period.
+
+| network | quantity | stations | % read | digest of the values | windows | groups | digest of the windows |
+|---|---|---|---|---|---|---|---|
+| ca_flow | river flow, Canada | 239 of 240 | 97.1 | ce196dbbbd063b63 | 162 of 168 | 7 | 90be63f5da9c5ffa |
+| gb_level | river level, England | 240 of 240 | 99.8 | fa894c865e42a1c5 | 167 of 168 | 7 | 8fed4b8679a6d6f3 |
+| de_level | waterway level, Germany | 240 of 240 | 99.6 | 7ecf59906dfd0870 | 158 of 168 | 7 | 91124672f77816a5 |
+| us_tide | sea level, United States | 239 of 239 | 99.7 | 082ede5f265fdf18 | 168 of 168 | 7 | 47be98acbe2a021a |
+| gb_wind | output of wind farms, Great Britain | 222 of 222 | 100.0 | e4e48280c5a978a7 | 166 of 168 | 7 | f457a05667ab3b26 |
+| at_humid | relative humidity, Austria | 240 of 240 | 99.8 | b0d94f5a14e28951 | 168 of 168 | 7 | 576c71951e488043 |
+| us_speed | speed of road traffic, New York City | 82 of 82 | 39.6 | 7e54d56115761757 | 70 of 168 | 3 | 3bfa857da747afff |
+| in_pm25 | fine particles, India | 172 of 172 | 81.4 | 84707887bacbf294 | 72 of 72 | 3 | b049bf477c9ad60f |
+| us_ozone | ozone, North America | 235 of 240 | 91.4 | 0fa9e1799925fe38 | 69 of 72 | 3 | 566a64b0368f902f |
+| se_wind | wind speed, Sweden | 179 of 179 | 99.6 | e30b5e0095672ce2 | 72 of 72 | 3 | 6fb85a8ea5de4a83 |
+| us_dew | dew point, Midwest of the United States | 239 of 240 | 96.4 | c153c4ba3302df32 | 72 of 72 | 3 | 4e6617f3ab372f70 |
+| us_wave | wave height, oceans and lakes around the United States | 155 of 155 | 97.5 | 27912053cc157c56 | 66 of 72 | 3 | aee3f2bd190f48ec |
+
+Three remarks, all written before any system was scored. (1) The feed of the New York speeds ends on 11 December, so only three of its seven periods can be used. (2) The Indian feed has gaps, and it ends on
+22 December. (3) Four readings of the German water levels are 99,999 cm, an impossible value that a station reports at a single instant between two normal ones. One of them is an input of one report in one of the windows (15 to
+18 December, target 9598e4cb). No system is told about it. It stays in the data as it is, because the programs are not changed after the download. Inputs are limited to 20 calibration standard deviations
+by the rule that has been used in all tests (`data.standardize`). The primary comparisons are repeated without this window as a check.

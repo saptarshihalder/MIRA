@@ -1,0 +1,18 @@
+{
+ "quantity": "speed of road traffic",
+ "place": "New York City",
+ "unit": "mph",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "NYC Open Data terms of use",
+ "fetched": "2026-12-26 04:59:29 UTC",
+ "first": "2026-12-03T00:00:00",
+ "last": "2026-12-23T23:30:00",
+ "rows": 1008,
+ "asked": 82,
+ "stations": 82,
+ "stations_with_data": 82,
+ "observed": 0.3957970383275261,
+ "digest": "7e54d56115761757"
+}

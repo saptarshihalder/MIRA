@@ -1,0 +1,18 @@
+{
+ "quantity": "wind speed",
+ "place": "Sweden",
+ "unit": "m/s",
+ "transform": "raw",
+ "grid": "h",
+ "days": 7,
+ "licence": "CC BY 4.0 (SMHI)",
+ "fetched": "2026-12-26 04:59:45 UTC",
+ "first": "2026-12-03T00:00:00",
+ "last": "2026-12-23T23:00:00",
+ "rows": 504,
+ "asked": 179,
+ "stations": 179,
+ "stations_with_data": 179,
+ "observed": 0.9955440276669327,
+ "digest": "e30b5e0095672ce2"
+}

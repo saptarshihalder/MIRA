@@ -1,0 +1,18 @@
+{
+ "quantity": "sea level",
+ "place": "United States",
+ "unit": "m",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "public domain (NOAA)",
+ "fetched": "2026-12-26 04:59:35 UTC",
+ "first": "2026-12-03T00:00:00",
+ "last": "2026-12-23T23:30:00",
+ "rows": 1008,
+ "asked": 239,
+ "stations": 239,
+ "stations_with_data": 239,
+ "observed": 0.9969906023776317,
+ "digest": "082ede5f265fdf18"
+}

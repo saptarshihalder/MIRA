@@ -1,0 +1,18 @@
+{
+ "quantity": "river level",
+ "place": "England",
+ "unit": "m",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "Open Government Licence v3.0",
+ "fetched": "2026-12-26 05:05:04 UTC",
+ "first": "2026-12-03T00:00:00",
+ "last": "2026-12-23T23:30:00",
+ "rows": 1008,
+ "asked": 240,
+ "stations": 240,
+ "stations_with_data": 240,
+ "observed": 0.998181216931217,
+ "digest": "fa894c865e42a1c5"
+}
