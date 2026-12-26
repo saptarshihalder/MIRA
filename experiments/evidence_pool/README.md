@@ -13,7 +13,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `train.py` | training; `colab/remote_final.py` lists the exact commands of all networks of the paper |
 | `fetch_second.py`, `second.py`, `describe_second.py` | download of the new days, the test windows, their description |
 | `score_second.py`, `analyze_second.py` | the single scoring of the second test and its statistics |
-| `tabpfn_second.py`, `modal_tabpfn.py` | TabPFN-3.5 on every third target of the second test (planned; not carried out, because its licence key is rejected) |
+| `tabpfn_second.py`, `modal_tabpfn.py` | TabPFN-3.5 on every third target of the second test (planned; carried out on 26 December 2026 with a renewed licence key, `--join` puts the parts together) |
 | `check_second.py`, `exact_second.py` | second computation of the primary comparisons and further checks; the CRPS with all components of the mixtures; added after the scoring |
 | `tabicl_second.py`, `modal_tabicl.py` | TabICLv2 on every third target of the second test, by itself and with imagined readings, added after the scoring |
 | `variants.py`, `fill_in.py` | one reader with several writers on development windows, and how well each of them fills in lost readings; one matched transformer with twice as many blocks (`results/variants/larger`); added after the design was fixed |

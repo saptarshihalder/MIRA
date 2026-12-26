@@ -6,7 +6,8 @@ marked as missing (tabpfn), and with 16 imagined complete rows per query that th
 average of the second with the density of the writers, that is, UPT with TabPFN-3.5 as its reader; untied_tabpfn averages the first with it.
 Settings as in the first test: version 9.1.0, model v3.5, 8 ensemble members, random state 0. Every third target of a network is used.
 --check: development windows with their own masks, compared with the stored outputs of TabPFN-3.5.
---own: only its own answers and their average with the writers (no imagined rows), which a processor can compute as well; --part 0/4: every fourth window.
+--own: only its own answers and their average with the writers (no imagined rows), which a processor can compute as well; --part 0/4: every fourth window;
+--join <folder>: put the parts in this folder together, one file for each network in --out, where analyze_second.py reads them.
 """
 import argparse, itertools, time
 from pathlib import Path
@@ -31,12 +32,21 @@ def grouped(p, lo, hi, G=256):
     q = add(p); m = add(p * mid) / q.clamp_min(1e-30); v = add(p * (mid ** 2 + w ** 2 / 12)) / q.clamp_min(1e-30) - m ** 2; return q, torch.where(q > 0, m, 0.), torch.where(q > 0, v, 1.).clamp_min(1e-10)
 
 
+def join(folder, out):
+    for net in data.NETS:
+        z = [np.load(f) for f in sorted(Path(folder).glob(f'tabpfn_{net}_[0-9]*.npz'))]; i = np.concatenate([v['index'] for v in z]); o = np.argsort(i); assert (i[o] == np.arange(len(i))).all(), net
+        np.savez_compressed(Path(out) / f'tabpfn_{net}.npz', **{k: z[0][k] for k in ('systems', 'metrics', 'lost')}, keys=np.concatenate([v['keys'] for v in z])[o], scores=np.concatenate([v['scores'] for v in z])[o]); print(net, len(i), 'windows')
+
+
 @torch.no_grad()
 def main():
-    from tabpfn_colab import make_regressor
     ap = argparse.ArgumentParser(); ap.add_argument('--panels', default='second_panels'); ap.add_argument('--prefix', default='second_'); ap.add_argument('--nets', default=','.join(data.NETS)); ap.add_argument('--out', required=True); ap.add_argument('--every', type=int, default=3, help='3: every third target, as in score_second.py --third; otherwise every n-th window')
     ap.add_argument('--writers', default=','.join(W)); ap.add_argument('--samples', type=int, default=16); ap.add_argument('--limit', type=int, default=None); ap.add_argument('--check', action='store_true')
-    ap.add_argument('--own', action='store_true'); ap.add_argument('--device', default='cuda'); ap.add_argument('--part', default='0/1'); a = ap.parse_args(); D = a.device; out = Path(a.out); out.mkdir(parents=True, exist_ok=True); part, parts = map(int, a.part.split('/'))
+    ap.add_argument('--own', action='store_true'); ap.add_argument('--device', default='cuda'); ap.add_argument('--part', default='0/1'); ap.add_argument('--join', default=''); a = ap.parse_args()
+    if a.join:
+        return join(a.join, a.out)
+    from tabpfn_colab import make_regressor
+    D = a.device; out = Path(a.out); out.mkdir(parents=True, exist_ok=True); part, parts = map(int, a.part.split('/'))
     use = [i for i, r in enumerate(MIX.tolist()) if not (a.own and r[1])]; mix, names = MIX[use], [NAMES[i] for i in use]                          # without the answers to imagined rows
     reg = make_regressor(D, 'v3.5'); torch.set_default_device(D); J = [load(r)[0].eval().to(D) for r in a.writers.split(',')]; A = mix.to(D); need = [(e, f) for e, f in itertools.combinations_with_replacement(range(3), 2) if any(s[e] * s[f] for s in mix.tolist())]
     for net in a.nets.split(','):

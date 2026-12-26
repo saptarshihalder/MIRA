@@ -87,7 +87,7 @@ if $P -c 'import tabicl' 2>/dev/null; then                                    # 
   once tabicl_second $P tabicl_second.py --summary results/second --out results/second/tabicl.json
 fi
 once readers $P readers.py --summary results/readers --out results/readers.json
-# TabPFN-3.5 (modal_tabpfn.py) needs a licence key; analyze_second.py is repeated when its scores are there
+# TabPFN-3.5 needs a licence key and a graphics card: modal_tabpfn.py, then tabpfn_second.py --join <folder of the parts> --out results/second and analyze_second.py once more
 # the third test (PROTOCOL.md, 26 December 2026, 10:28): silent failures, certified intervals, twelve new networks, a laboratory. Everything but the further training runs on processors.
 once silent_training train q_                                                                                 # the rivals: the matched transformers, trained further on silent faults
 have g_joint_s1 f_plain_s1 f_plain_s2 q_plain_s1 q_plain_s2

@@ -413,6 +413,7 @@ paired t test over the 112 groups:
 By the rule above, UPT is more accurate than two matched transformers with 6 and 9 lost sensors, UPT that never saw a failure is less
 accurate than its counterpart with 6 lost sensors, and the tie is free of charge at all four numbers of lost sensors. B was not carried
 out, because there is no new licence key. TabPFN-3.5 as the reader of UPT_all, a planned secondary analysis, is missing for the same reason.
+(B was carried out on 26 December 2026, after the owner of the key had renewed it; the outcome is in the section "Comparisons B of the second test" near the end of this file.)
 
 The following was added after the design had been fixed. It is not part of the plan above, and nothing was chosen from its outcome:
 
@@ -1114,3 +1115,30 @@ The change was tried on development windows only, with the stand-ins and average
 and 0.6% instead of 1.8% of the true calibration readings are not used. On 63 healthy windows of the laboratory (temperature) it is 1.001 [.996, 1.007] (5 better, 5 worse, 53 unchanged). On 24 of the scored windows of item 6 (without a fault, six networks), of which only the calibration rows were looked at again,
 the judge did not use 4.6% of the true readings with one beginning (up to 28% on gb_wind) and 0.4% with two.
 One idea was tried and dropped: a sensor that fails during the calibration could be calibrated again with its rows after the failure. Even when every failure is known, this does not make UPT more accurate (1.00 to 1.04 on 96 development windows, depending on the condition and on the number of rows that are asked for).
+
+### Comparisons B of the second test: UPT against TabPFN-3.5, 27 December 2026, 00:04 (IST)
+
+The plan of the second test (above) contains three primary comparisons of UPT_all with TabPFN-3.5, which could not be computed because the licence key was rejected. The owner of the key renewed it on 26 December 2026. TabPFN-3.5 was then
+scored once, from 23:52 to 00:02, on the windows of the plan (every third target, 1,773 windows). Its settings are those of the first test. On twelve development windows its answers were equal to the stored ones of the first test
+(largest difference of the log density and of the mean: 0.0000). `tabpfn_second.py` had got options for its own answers only and for the work in parts (commit f076d12, before the run); the score of a window does not depend on them. The scores of UPT are the ones of 25 December 2026.
+Three windows with a constant target in the calibration are left out, as planned.
+
+CRPS ratios with 99.55% intervals (eleven comparisons, as planned) and the P values of the two-sided paired t test over the 112 groups; 1,770 windows:
+
+| lost sensors | B: UPT_all / TabPFN-3.5 | groups with the lower error | networks as units (7): ratio, 95% interval, better |
+|---|---|---|---|
+| 0 | 0.941 [0.922, 0.960], P = 4.5e-14 | 93 of 112 | 0.925 [0.863, 0.992], 7 of 7 |
+| 3 | 0.934 [0.912, 0.956], P = 1.7e-13 | 97 of 112 | 0.919 [0.844, 1.001], 7 of 7 |
+| 6 | 0.906 [0.879, 0.935], P = 2.3e-15 | 107 of 112 | 0.893 [0.793, 1.006], 7 of 7 |
+| 9 (secondary, 95% interval) | 0.857 [0.831, 0.883] | 112 of 112 | 0.848 [0.718, 1.002], 7 of 7 |
+
+By the rule of the plan, UPT is more accurate than TabPFN-3.5 with 0, 3 and 6 lost sensors. What belongs to this outcome:
+
+* Part of the lead comes from the training data and not from the design. The three matched transformers together, trained on the same data as UPT, have 0.941, 0.938, 0.915 and 0.895 times the error of TabPFN-3.5. With all sensors they are as good as UPT_all;
+  only with six and nine lost sensors is UPT_all ahead of them. TabPFN-3.5 was trained on artificial tables, while the networks of UPT were trained on earlier data of these seven sensor networks.
+* One UPT (mean of the scores of the three seeds) has 0.946, 0.939, 0.911 and 0.860 times the error of TabPFN-3.5.
+* The lead is largest for air pressure (0.787, 0.750, 0.670, 0.571) and smallest for river flow with all sensors (0.984). Without one network at a time the ratios stay between 0.929 and 0.957, 0.923 and 0.954, 0.897 and 0.933, 0.846 and 0.891.
+* Squared error: 0.912, 0.904, 0.869 and 0.835. Coverage of the central 90% interval: UPT 93.3, 93.6, 94.0 and 94.3%, TabPFN-3.5 89.3, 91.5, 93.2 and 94.2%.
+* Check: the ratios, intervals and P values were computed a second time without the functions of `analyze_second.py`, with equal results. All 3,617 values of the analysis of 25 December are unchanged.
+
+TabPFN-3.5 as the reader of UPT_all, a planned secondary analysis, is still missing. TabICLv2 had been added to the second test because TabPFN-3.5 could not be run; its results stay as they are.
