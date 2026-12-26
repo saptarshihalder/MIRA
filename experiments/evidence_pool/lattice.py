@@ -59,7 +59,7 @@ def window(J, X, Y, seed):
 
 def summary(folder, out):
     from analyze_third import read, share
-    A, G, N = read(folder, [n for n in (*NETS, 'usgs_ny', 'usgs_wa', 'dwd_p', 'aurn_pm25') if list(Path(folder).glob(f'{n}_[0-9]*.npz'))]); res = dict(windows=len(G), groups=len(set(G)), per_network={n: int((N == n).sum()) for n in dict.fromkeys(N)}, whole={}, hit={}, length={}, empty={}); print(res['windows'], 'windows,', res['groups'], 'groups')
+    A, G, N = read(folder, [n for n in (*NETS, 'usgs_ny', 'usgs_wa', 'dwd_p', 'aurn_pm25') if list(Path(folder).glob(f'{n}_[0-9]*.npz'))]); res = dict(windows=len(G), groups=len(set(G)), per_network={n: int((N == n).sum()) for n in dict.fromkeys(N)}, whole={}, hit={}, length={}, without={}, empty={}); print(res['windows'], 'windows,', res['groups'], 'groups')
     from analyze_second import interval
     for a in ALPHA:
         for k in ('whole', 'whole_inside'):
@@ -68,9 +68,10 @@ def summary(folder, out):
         for i, k in enumerate(LOST):
             for r in RULES:
                 res['hit'][f'{r}|{k}|{a}'] = share(A[f'hit|{r}|{a}'][:, :, i].astype(float).mean(1), G)
-            v = {r: np.log(np.maximum(A[f'length|{r}|{a}'][:, :, i].astype(float), 1e-6)).mean(1) for r in RULES}
+            v = {r: A[f'length|{r}|{a}'][:, :, i].astype(float) for r in RULES}; ok = np.all([np.isfinite(x) for x in v.values()], 0); u = ok.any(1); res['without'][f'{k}|{a}'] = int((~ok).sum())      # reports without a finite interval (for example a constant target) are left out of the ratios
+            v = {r: np.log(np.maximum(np.where(ok, x, np.nan), 1e-6))[u] for r, x in v.items()}; v = {r: np.nanmean(x, 1) for r, x in v.items()}
             for p, q in (('all', 'own'), ('inside', 'own'), ('inside', 'all')):
-                m = np.array([(v[p] - v[q])[G == g].mean() for g in sorted(set(G))]); x = dict(zip(('ratio', 'lo', 'hi'), map(float, np.exp(interval(m, .95))))); res['length'][f'{p}/{q}|{k}|{a}'] = x | dict(shorter=float((v[p] < v[q] - 1e-6).mean()))
+                m = np.array([(v[p] - v[q])[G[u] == g].mean() for g in sorted(set(G[u]))]); x = dict(zip(('ratio', 'lo', 'hi'), map(float, np.exp(interval(m, .95))))); res['length'][f'{p}/{q}|{k}|{a}'] = x | dict(shorter=float((v[p] < v[q] - 1e-6).mean()))
             print(f'  {k} lost: length', ' '.join(f"{p} {x['ratio']:.3f} [{x['lo']:.3f}, {x['hi']:.3f}]" for p in ('all/own', 'inside/own', 'inside/all') for x in [res['length'][f'{p}|{k}|{a}']]), '| covered', {r: round(100 * res['hit'][f'{r}|{k}|{a}']['mean'], 1) for r in RULES})
     Path(out).write_text(json.dumps(res, indent=1))
 
