@@ -681,3 +681,13 @@ exactly which readings count as false (sent with less than 2.4 volts and more th
 
 UPT is thus more accurate without this knowledge than with it when an input is false. The reason seems to be that the limit of five degrees comes too late for a sensor whose battery fails gradually: when a reading is one to five degrees away from the
 median, UPT, which never sees a voltage, distrusts it in 36.7% of 3,989 cases if the battery is low and in 3.2% of 43,141 cases if it is not.
+
+## Planned while the scoring of the twelve networks was running, 26 December 2026, 11:15 (IST), before any of its results was read
+
+Both analyses are descriptive (95% intervals). They change none of the primary comparisons and none of the systems.
+
+1. *The calibration first* (`later_third.py`). In the three tests, calibration rows and reports are random instants of a window. In operation the calibration comes first. For every fourth window of the
+   twelve networks, such that all targets take their turn (351 windows), the same 96 instants are put in the order of time: the first 48 are the calibration rows, the last 48 the reports.
+   `score_third.py` and `certify.py` are then run without any change: announced failures, silent faults, certified intervals. The certified intervals have no guarantee here, because calibration rows
+   and reports are not exchangeable. On the development windows of the first networks, UPT had no clear lead under this condition (`results/later.json`), and the 90% intervals of all systems were too short.
+2. *The chosen numbers of the silent mode* (`settings.py`), on development windows only: each number is halved and doubled, and 4, 8 or 32 instead of 16 sets are answered.

@@ -34,6 +34,8 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `lab.py` | real silent failures: 54 temperature sensors in a laboratory whose batteries ran down in 2004 |
 | `check_third.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares; the laboratory with systems that are told exactly which readings are false |
 | `example_certificate.py` | the report of Figure 6, chosen by a rule |
+| `dev_third.py`, `settings.py` | development windows for these programs, and how much the chosen numbers of the silent mode matter |
+| `later_third.py` | the windows of the third test with the calibration first and all reports later; planned before any result of the third test was read |
 | `train.py --silent --start` | further training of the matched transformers on silent faults (`runs/q_plain_s1`, `runs/q_plain_s2`), the rivals in the third test |
 
 | First test | Purpose |

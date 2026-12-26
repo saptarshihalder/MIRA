@@ -93,6 +93,11 @@ have g_joint_s1 f_plain_s1 f_plain_s2 q_plain_s1 q_plain_s2
 four() { local n=$1 i; shift; for i in 0 1 2 3; do OMP_NUM_THREADS=1 once ${n}_$i "$@" --part $i/4 & done; wait; for i in 0 1 2 3; do [ -f runs/${n}_$i.ok ] || { echo "$n is not complete, stopped"; exit 1; }; done; }
 for s in 0 1 2; do once silent_theory_$s $P theory/silent.py --seed $s --out results/theory/silent_$s.jsonl; done
 cat results/theory/silent_[0-2].jsonl > results/theory/silent.jsonl
+once third_dev_windows $P dev_third.py --panels dev_panels --out dev_third_panels                               # the same programs on development windows
+once third_dev_score $P score_third.py --panels dev_third_panels --nets $N --out results/third_dev --part 7/46
+once third_dev_certificate $P certify.py --panels dev_third_panels/certificate --nets $N --out results/third_dev/certificate --part 3/24
+once third_dev_analysis $P analyze_third.py --scores results/third_dev --out results/third_dev/analysis.json
+once third_dev_certificate_analysis $P analyze_third.py --certificate results/third_dev/certificate --out results/third_dev/certificate/analysis.json
 for k in choice test; do [ -f ../../data_snapshots/third/us_wave_$k.npz ] || once fetch_third_$k $P fetch_third.py --part $k --out ../../data_snapshots/third; done
 once third_windows $P third.py --part test --out third_panels
 T=ca_flow,gb_level,de_level,us_tide,gb_wind,at_humid,us_speed,in_pm25,us_ozone,se_wind,us_dew,us_wave
@@ -102,6 +107,14 @@ four third_certificate $P certify.py --panels third_panels --nets $T --out resul
 once third_certificate_analysis $P analyze_third.py --certificate results/third_certificate --out results/third_certificate/analysis.json
 once third_example $P example_certificate.py --panels third_panels --folder results/third_certificate         # the report of Figure 6, chosen by a rule
 once third_check $P check_third.py --scores results/third --certificate results/third_certificate --out results/third/check.json
+once third_later_windows $P later_third.py --panels third_panels --out later_third_panels                        # the calibration first, all reports later
+four third_later_score $P score_third.py --panels later_third_panels --out results/third_later
+once third_later_analysis $P analyze_third.py --scores results/third_later --out results/third_later/analysis.json
+four third_later_certificate $P certify.py --panels later_third_panels --nets $T --out results/third_later_certificate
+once third_later_certificate_analysis $P analyze_third.py --certificate results/third_later_certificate --out results/third_later_certificate/analysis.json
+once third_later_compare $P later_third.py --panels third_panels --later later_third_panels --out results/third_later/compare.json
+four settings $P settings.py --panels dev_third_panels --out results/settings
+once settings_summary $P settings.py --out results/settings --summary results/settings.json
 four lab $P lab.py --data ../../data_snapshots/lab/readings.npz --out results/lab
 once lab_summary $P lab.py --summary results/lab --out results/lab.json
 once lab_check $P check_lab.py --scores results/lab --out results/lab_check.json
