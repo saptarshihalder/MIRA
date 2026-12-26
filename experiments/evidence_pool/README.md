@@ -32,7 +32,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `fetch_third.py`, `third.py` | download of twelve new sensor networks, the test windows |
 | `score_third.py`, `certify.py`, `analyze_third.py` | the single scoring, the certified intervals and the statistics |
 | `lab.py` | real silent failures: 54 temperature sensors in a laboratory whose batteries ran down in 2004 |
-| `check_third.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares; the laboratory with systems that are told exactly which readings are false |
+| `check_third.py`, `check_operation.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares, for failures in the reports and for failures at any time; the laboratory with systems that are told exactly which readings are false |
 | `example_certificate.py` | the report of Figure 6, chosen by a rule |
 | `dev_third.py`, `settings.py` | development windows for these programs, and how much the chosen numbers of the silent mode matter |
 | `later_third.py` | the windows of the third test with the calibration first and all reports later; planned before any result of the third test was read |
@@ -71,7 +71,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 The program needs the trained weights of the writer and the reader (`runs/g_joint_s1`, `runs/f_plain_s1`). With the same random numbers it gives exactly the answers of `score_third.py`; the example takes
 about half a minute.
 
-`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration, `necessity.py`: every rule with the guarantee of Theorem 6 contains such a union) and the two experiments with a
+`theory/` holds the numerical checks of the theorems (`check_hidden.py`: Theorem 3, `imagined.py`: Theorem 4, `check_combined.py`: both together, `silent.py`: Theorem 5, `stream.py`: a stream without a healthy calibration, `necessity.py`: every rule with the guarantee of Theorem 6 contains such a union, `groups.py`: the hidden states for changing conditions) and the two experiments with a
 known law.
 
 `requirements.txt` names the package versions. `steps.sh` runs everything in order and continues after an interruption (`modal_run.py`: on a graphics card of Modal, `modal_cpu.py`: on

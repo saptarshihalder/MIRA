@@ -159,6 +159,7 @@ once third_groups_analysis $P groups_third.py --out results/third_groups --summa
 if [ -f data.txt.gz ]; then once humidity $P lab.py --table data.txt.gz --quantity humidity --data ../../data_snapshots/lab/humidity.npz; fi
 four lab_groups $P groups_third.py --lab ../../data_snapshots/lab/humidity.npz --out results/lab_groups           # the same with the relative humidity of the laboratory
 once lab_groups_summary $P groups_third.py --lab x --out results/lab_groups --summary results/lab_groups.json
+once operation_check $P check_operation.py --out results/operation_check.json                                       # items 6 to 9 computed a second time from the single scores
 once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
 once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json
 echo "all steps finished"
