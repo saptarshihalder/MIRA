@@ -32,6 +32,7 @@ dated amendments; the sections on the second and the third test were pushed befo
 | `fetch_third.py`, `third.py` | download of twelve new sensor networks, the test windows |
 | `score_third.py`, `certify.py`, `analyze_third.py` | the single scoring, the certified intervals and the statistics |
 | `lab.py` | real silent failures: 54 temperature sensors in a laboratory whose batteries ran down in 2004 |
+| `snow.py` | real silent failures at scale: the 919 automatic snow stations of the western United States, readings as sent against the values that the experts left after their review; download, test and statistics in one program |
 | `tabpfn_third.py`, `modal_tabpfn.py` | TabPFN-3.5 on the twelve networks: alone in its strongest form, and as the reader of UPT, with announced failures and with silent faults; it needs a licence key and a graphics card |
 | `lattice.py` | a sharper certificate: all intervals of `certify.py` hold at once, so their intersection over all subsets of the sensors that have arrived holds as well |
 | `check_third.py`, `check_operation.py`, `check_added.py`, `check_lab.py` | second computation of the primary comparisons and of the certified shares, for failures in the reports and for failures at any time; the laboratory with systems that are told exactly which readings are false |

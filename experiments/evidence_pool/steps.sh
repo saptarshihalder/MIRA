@@ -171,4 +171,7 @@ once added_check $P check_added.py --out results/added_check.json               
 once operation_check $P check_operation.py --out results/operation_check.json                                       # items 6 to 9 computed a second time from the single scores
 once lab_diagnosis $P diagnose.py --lab ../../data_snapshots/lab/readings.npz --out results/lab_diagnosis.npz --summary results/lab_diagnosis.json
 once timing_third $P timing_third.py --panels dev_third_panels --out results/timing_third.json
+[ -f ../../data_snapshots/snow/depth.npz ] || once snow_fetch $P snow.py --fetch ../../data_snapshots/snow             # ten winters of the snow stations, as sent and after the review of the experts
+four snow $P snow.py --out results/snow                                                                           # real silent failures in the winters 2023/24 to 2025/26
+once snow_analysis $P snow.py --summary results/snow --out results/snow/analysis.json
 echo "all steps finished"
