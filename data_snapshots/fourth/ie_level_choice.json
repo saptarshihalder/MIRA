@@ -1,0 +1,18 @@
+{
+ "quantity": "river and lake level",
+ "place": "Ireland",
+ "unit": "m",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "waterlevel.ie (Office of Public Works), reuse with reference to waterlevel.ie",
+ "fetched": "2026-12-27 16:10:02 UTC",
+ "first": "2026-11-29T00:00:00",
+ "last": "2026-12-05T23:30:00",
+ "rows": 336,
+ "asked": 420,
+ "stations": 240,
+ "stations_with_data": 240,
+ "observed": 0.9988963293650793,
+ "digest": "faf49ceeadc489ff"
+}

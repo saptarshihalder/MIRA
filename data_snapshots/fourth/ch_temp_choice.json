@@ -1,0 +1,18 @@
+{
+ "quantity": "air temperature",
+ "place": "Switzerland",
+ "unit": "degC",
+ "transform": "raw",
+ "grid": "h",
+ "days": 7,
+ "licence": "open data of MeteoSwiss, with reference to the source",
+ "fetched": "2026-12-27 16:09:39 UTC",
+ "first": "2026-11-29T00:00:00",
+ "last": "2026-12-05T23:00:00",
+ "rows": 168,
+ "asked": 158,
+ "stations": 146,
+ "stations_with_data": 146,
+ "observed": 1.0,
+ "digest": "4d77fe76f3b0098c"
+}

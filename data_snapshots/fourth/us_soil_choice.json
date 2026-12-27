@@ -1,0 +1,18 @@
+{
+ "quantity": "soil moisture at 5 cm",
+ "place": "United States (SCAN)",
+ "unit": "%",
+ "transform": "raw",
+ "grid": "h",
+ "days": 7,
+ "licence": "public domain (USDA NRCS)",
+ "fetched": "2026-12-27 16:09:30 UTC",
+ "first": "2026-11-29T00:00:00",
+ "last": "2026-12-05T23:00:00",
+ "rows": 168,
+ "asked": 208,
+ "stations": 190,
+ "stations_with_data": 190,
+ "observed": 0.999718045112782,
+ "digest": "d458d0e06fba088f"
+}

@@ -1,0 +1,18 @@
+{
+ "quantity": "fine particles",
+ "place": "Finland",
+ "unit": "ug/m3",
+ "transform": "log1p",
+ "grid": "h",
+ "days": 7,
+ "licence": "CC BY 4.0 (Finnish Meteorological Institute)",
+ "fetched": "2026-12-27 16:12:25 UTC",
+ "first": "2026-11-29T00:00:00",
+ "last": "2026-12-05T23:00:00",
+ "rows": 168,
+ "asked": 58,
+ "stations": 55,
+ "stations_with_data": 55,
+ "observed": 0.9977272727272727,
+ "digest": "9b82cdc6217b52bf"
+}

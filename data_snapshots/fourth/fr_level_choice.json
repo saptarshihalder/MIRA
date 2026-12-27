@@ -1,0 +1,18 @@
+{
+ "quantity": "river level",
+ "place": "France",
+ "unit": "mm",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "Licence Ouverte 2.0 (Hub'eau, Vigicrues)",
+ "fetched": "2026-12-27 16:13:54 UTC",
+ "first": "2026-11-29T00:00:00",
+ "last": "2026-12-05T23:30:00",
+ "rows": 336,
+ "asked": 420,
+ "stations": 204,
+ "stations_with_data": 204,
+ "observed": 0.9880806489262371,
+ "digest": "17938ea5aef08ebf"
+}
