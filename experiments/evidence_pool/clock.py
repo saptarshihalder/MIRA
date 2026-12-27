@@ -48,7 +48,7 @@ class ClockNet(PlainNet):
         ax, am, ay = torch.cat((sx, qx * qm), 1), torch.cat((sm, qm), 1), torch.cat((sy, yhat), 1); k = n + Q if self.reports else n; query = (torch.arange(k) >= n).float()[None].expand(B, k)
         pr = pairs(ax, am, ay, ax[:, :k], am[:, :k], ay[:, :k]); ck = clock(T, T[:, :k], query); shut = None
         if self.reports:                                                       # a report reads the sensors of earlier reports; the calibration rows read each other only
-            see = (T[:, :, None] > T[:, None]) & (torch.arange(n + Q) >= n)[None, :, None]; see = torch.where(query[:, None] > 0, see, True); see = see[:, None].expand(B, P + 1, n + Q, k).clone(); see[:, P, :, n:] = False; see[:, :P, :, n:] &= qm.transpose(1, 2)[:, :, None] > 0; shut = torch.where(see, 0., -1e4)
+            see = (T[:, :, None] > T[:, None]) & (torch.arange(n + Q) >= n)[None, :, None]; see = torch.where(query[:, None] > 0, see & (b['alone'][:, None, None] < .5 if 'alone' in b else True), True); see = see[:, None].expand(B, P + 1, n + Q, k).clone(); see[:, P, :, n:] = False; see[:, :P, :, n:] &= qm.transpose(1, 2)[:, :, None] > 0; shut = torch.where(see, 0., -1e4)
         for i, blk in enumerate(self.blocks):
             t = self.block(blk, t, k, blk.pair(pr) + self.tb[i](ck)[:, None], shut)
         hq, hk = self.norm(t[:, n:, P]), self.norm(t[:, :n, P]); o = self.out(hq).reshape(B, Q, 3, self.M); s = vhat.sqrt()[..., None]
