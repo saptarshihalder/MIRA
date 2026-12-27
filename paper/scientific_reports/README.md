@@ -9,7 +9,7 @@ these two files.
 | `si_*.tex` | the Supplementary Note, in the order given in `tools/build.py` |
 | `references.bib` | references (conference papers are stored as `@article`, because `sn-nature.bst` drops the name of the proceedings of `@inproceedings`) |
 | `tools/text.json` | title, abstract and other text that depends on the results |
-| `tools/values.json` | every number of the text and every result table; written by `tools/make_results.py` (with `second_test.py`, `third_test.py`, `third_more.py`, `snow_test.py` and others in the same folder) from `experiments/evidence_pool/results` |
+| `tools/values.json` | every number of the text and every result table; written by `tools/make_results.py` (with `second_test.py`, `third_test.py`, `third_more.py`, `snow_test.py`, `fourth_test.py` and others in the same folder) from `experiments/evidence_pool/results` |
 
     python tools/make_results.py      # result files -> values.json
     python tools/fig_floor.py         # Figure 1; then `fig_patterns.py` (2), `fig_design.py <results/example_second.npz>` (3), `fig_second.py` (4), `fig_third.py` (5), `fig_certificate.py` (6), `fig_lab.py` (7)

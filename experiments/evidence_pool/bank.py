@@ -12,7 +12,7 @@ TIME = dict(t0=(), ou6=(('ou', .03, 6.),), ou30=(('ou', .3, 30.),), ou300=(('ou'
             day=(('day', .3, 500.), ('ou', 1., 300.)), tide=(('tide', 1., 500.), ('ou', .3, 300.)), walk=(('ou', 1., 3000.), ('ou', .1, 3.)), mday=(('m32', 1., 300.), ('day', .3, 500.)))
 NOISE = (1e-6, 1e-4, 3e-3, .03, .2)
 ALL = [(s, t, e) for s in SENS for t in TIME for e in NOISE if not (s == 's0' and t == 't0')]
-# 32 kernels chosen greedily on training windows of the atlas (pick_bank.py): reports right after the calibration, between calibration rows, and later
+# 32 kernels chosen greedily on training windows of the atlas (clock_training/pick_bank.py): reports right after the calibration, between calibration rows, and later
 SPECS32 = [('s1r', 'walk', 1e-06), ('s1r', 'm12', 0.003), ('s30', 'walk', 0.2), ('s1r', 'day', 0.003), ('s1r', 'walk', 0.2), ('s1', 'walk', 1e-06), ('s0', 'ou3k', 1e-06), ('s0', 'm60', 0.0001),
            ('s1r', 'm12', 0.2), ('s1r', 't0', 1e-06), ('s1', 'ou6', 1e-06), ('s0', 'walk', 1e-06), ('s0', 'tide', 1e-06), ('s0', 'ou3k', 0.0001), ('s1', 'ou300', 0.003), ('s0', 'tide', 0.03),
            ('s1r', 'day', 0.03), ('dyn', 'day', 0.03), ('s1', 'walk', 0.2), ('s0', 'day', 0.03), ('s1r', 'day', 0.2), ('s1', 'm12', 0.03), ('s30', 'mday', 0.2), ('s1r', 'm12', 1e-06),

@@ -1,0 +1,113 @@
+{
+ "note": "Development windows of the twelve networks of the third test (development data since 27 December 2026): 154 windows with the calibration rows between the reports (mix), 114 with the calibration first (later), 598 with past data only (roll; the paper's UPT on 177 of them). Ratio of the mean CRPS per network to TabPFN-3.5 with a time column, geometric mean over the twelve networks, for 0, 3, 6 and 9 lost sensors; computed as dev_clock.py does, from cached mixtures of the experts.",
+ "windows": {
+  "mix": 154,
+  "later": 114,
+  "roll": 598,
+  "roll_paper_upt": 177,
+  "roll_tabpfn_without_time": 455
+ },
+ "candidate_A": {
+  "mix": [
+   0.955,
+   0.915,
+   0.83,
+   0.678
+  ],
+  "later": [
+   0.792,
+   0.785,
+   0.768,
+   0.762
+  ],
+  "roll": [
+   0.968,
+   0.945,
+   0.885,
+   0.777
+  ],
+  "mean_log": -0.182
+ },
+ "reader_K": {
+  "mix": [
+   0.959,
+   0.919,
+   0.836,
+   0.688
+  ],
+  "later": [
+   0.784,
+   0.769,
+   0.746,
+   0.733
+  ],
+  "roll": [
+   0.978,
+   0.961,
+   0.904,
+   0.787
+  ]
+ },
+ "R1_colab": {
+  "mix": [
+   0.956,
+   0.916,
+   0.828,
+   0.677
+  ],
+  "later": [
+   0.777,
+   0.769,
+   0.741,
+   0.728
+  ],
+  "roll": [
+   0.967,
+   0.939,
+   0.881,
+   0.776
+  ],
+  "steps": 23250,
+  "parameters": 2946246
+ },
+ "paper_upt": {
+  "mix": [
+   1.078,
+   1.086,
+   1.078,
+   1.18
+  ],
+  "later": [
+   0.857,
+   0.861,
+   0.854,
+   0.872
+  ],
+  "roll": [
+   1.118,
+   1.156,
+   1.126,
+   1.253
+  ]
+ },
+ "tabpfn_without_time": {
+  "mix": [
+   1.066,
+   1.121,
+   1.222,
+   1.419
+  ],
+  "later": [
+   1.001,
+   0.999,
+   0.994,
+   0.999
+  ],
+  "roll_455": [
+   1.046,
+   1.129,
+   1.279,
+   1.468
+  ]
+ }
+}

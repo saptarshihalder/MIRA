@@ -1,0 +1,62 @@
+\section{Fourth test: a clock, and TabPFN-3.5 that knows the time}\label{sn:fourth}
+
+\subsection{Why a fourth test}
+
+In the second and third tests, TabPFN-3.5 received the readings of a row but not its instant. Given the hours since the start of the window as a further column, it becomes considerably stronger. On the windows of the twelve networks of the third test, which serve as development data since 27 December 2026, the UPT of the main tests is clearly less accurate than this TabPFN-3.5 when the calibration rows lie between the reports or only past data may be used, and more accurate when the calibration comes first (Supplementary Table~S@@num_fourth_dev@@, first two rows). This comparison was missing from the earlier tests, and the fourth test supplies it.
+
+\subsection{The clock}
+
+UPT with a clock is described in Methods. Its readers and its writer know the instant of every row, so the joint density becomes $Q(y,x\mid t)$. Because the instant is known for every row, it plays the part of a sensor that never fails: conditioning on it is exact, and each statement of the Results holds given $t$, with every probability and expectation taken given the instants of the window. Supplementary Table~S@@num_fourth_dev@@ shows its development numbers. The reader K alone is already ahead of TabPFN-3.5 with time on average in all twelve conditions. The pool of three readers, the writer and the second Gaussian process, candidate A of the plan, is a little more accurate than K with the calibration rows between the reports and with past data only, and a little less accurate with the calibration first. When only past data may be used and no or three sensors are lost, the lead on the development windows lies within their uncertainty ($95\%$ intervals $0.922$ to $1.019$ and $0.895$ to $1.001$), and the plan stated before the test that a tie there would be reported as a tie.
+
+The atlas on which the networks with a clock were trained holds $330$ networks from five public archives (Supplementary Table~S@@num_clock_atlas@@). None of the networks of any test is among them. Three of the twelve networks of the third test share sites with networks of other quantities in the atlas: the tide stations of the sea-level network, sites of the ozone network and stations of the Swedish wind network. No network of the fourth test shares a service with the atlas.
+
+\begin{table}[ht]
+\caption{\label{tab:s-clock-atlas}Sources of the atlas on which the networks with a clock were trained.}
+\centering\footnotesize
+\begin{tabular}{@{}p{4.6cm}p{4.4cm}rp{2.4cm}@{}}
+\toprule
+Source & Quantities & Networks & Terms of use \\
+\midrule
+Iowa Environmental Mesonet, airport weather reports in $23$ regions & temperature, dew point, humidity, wind, pressure, visibility & $272$ & free use, with credit \\
+U.S.\ Geological Survey, National Water Information System & levels, flow, water temperature, conductance, pH, turbidity & $31$ & public domain \\
+U.S.\ EPA AirNow & ozone, particles, gases, weather at the sites & $18$ & public, preliminary data \\
+NOAA Tides and Currents & air pressure, temperature, wind, water temperature & $4$ & public domain \\
+Swedish Meteorological and Hydrological Institute & weather quantities & $5$ & CC BY 4.0 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Each network holds one quantity in one region over three weeks before September 2026 (folder \texttt{data\_snapshots/atlas} of the repository, with a list of all networks).
+\end{minipage}
+\end{table}
+
+@@table_fourth_dev@@
+
+\subsection{Plan, choice and scoring}
+
+The plan (item 13 of \texttt{PROTOCOL.md}) named the seven networks, the three designs, the rival, the statistics and three candidates for UPT, with the checksums of their frozen weights, and it was published before any reading of the days of the test was downloaded. The rule chose among the candidates on the development windows. The larger reader R1 (Methods), on which candidates B and C depended, had been trained on Colab, but the copies of its weights in two parts did not reach the computer that scored the test, and the authors decided to choose without it. The choice, candidate A, was published before UPT answered any report. TabPFN-3.5 was scored on processors with the program \texttt{score\_fourth.py}, and the statistics were computed a second time from the stored scores by \texttt{check\_fourth.py}, with a largest difference of $10^{-16}$.
+
+\begin{table}[ht]
+\caption{\label{tab:s-fourth-sources}Sources of the seven networks of the fourth test.}
+\centering\footnotesize
+\begin{tabular}{@{}lp{6.4cm}p{3.2cm}@{}}
+\toprule
+Network & Service & Terms of use \\
+\midrule
+River and lake levels, Ireland & Office of Public Works, \url{https://waterlevel.ie} & reuse with reference to waterlevel.ie \\
+River levels, France & Hub'eau, \url{https://hubeau.eaufrance.fr} & Licence Ouverte 2.0 \\
+River flow, Wellington region & Greater Wellington Regional Council, \url{https://hilltop.gw.govt.nz} & open data \\
+Air temperature, Singapore & National Environment Agency, \url{https://data.gov.sg} & Singapore Open Data Licence 1.0 \\
+Soil moisture, United States & USDA NRCS, Soil Climate Analysis Network, \url{https://wcc.sc.egov.usda.gov/awdbRestApi} & public domain \\
+Fine particles, Finland & Finnish Meteorological Institute, \url{https://opendata.fmi.fi} & CC BY 4.0 \\
+Air temperature, Switzerland & MeteoSwiss, \url{https://data.geo.admin.ch} & open data, with reference to the source \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results on each network}
+
+Supplementary Table~S@@num_fourth@@ gives the ratio on each network. With the calibration rows between the reports and no lost sensor, the ratio is below one on all seven networks. With the calibration first, it is above one only in France ($1.03$). With past data only and no lost sensor, it is $0.90$ in Switzerland and Finland, between $0.97$ and $1.01$ in Ireland, France, Singapore and on the soil moisture, and $1.06$ in the Wellington region. With nine lost sensors, its ratio is below one on every network in all three designs.
+
+@@table_fourth_nets@@

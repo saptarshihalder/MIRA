@@ -1,4 +1,4 @@
-"""The calculator inside the reader: exact kriging over the surviving sensors, time and the hour of the day. For every report and every one of 24 kernels, y is a Gaussian process
+"""The calculator inside the reader: exact kriging over the surviving sensors, time and the hour of the day. For every report and every one of the 22 kernels, y is a Gaussian process
    K = l x'x/|S| + r exp(-|x-x'|^2/2|S|) + c M(dt) + d exp(-2 sin^2(pi dt/24) - dt/500) + noise
 whose scale is integrated out; the kernels are weighted by the evidence of the calibration rows under the sensors S of the report, so that every one of the 2,048 patterns gets its own
 exact answer. Nothing is fitted by descent."""

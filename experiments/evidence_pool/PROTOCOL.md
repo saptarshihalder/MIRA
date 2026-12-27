@@ -1648,3 +1648,7 @@ UPT is candidate (A), scored once. CRPS ratio of UPT to TabPFN-3.5 with time: me
 *Per network*, no lost sensor: between the reports all seven below one (0.92 Switzerland, 0.94 soil moisture, 0.95 Finland, 0.96 France and Singapore, 0.97 Wellington, 0.98 Ireland); calibration first from 0.66 (Switzerland) to 1.03 (France); past data only 0.90 (Switzerland, Finland), 0.97 (Ireland), 1.00 (soil moisture), 1.01 (France, Singapore), 1.06 (Wellington).
 
 *Checks*: `check_fourth.py` gives the same ratios and intervals (largest difference 1e-16).
+
+### Note on the wording of the outcome of item 13, 28 December 2026, 02:07 (IST)
+
+"Level" above, for past data only and no lost sensor, means that the interval contains one while "as good as" is not shown either (upper end 1.054, above 1.02); the paper says that the test cannot tell the two systems apart there. The training of the weights in `clock_weights` is described step by step in `clock_training/README.md`, with the scripts as they were run. Nothing in the scores or the statistics has changed.

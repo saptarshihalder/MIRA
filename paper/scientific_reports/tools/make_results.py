@@ -216,4 +216,6 @@ from third_operation import operation, added, theory
 from snow_test import snow
 for part in (operation, added, theory, snow):
     M = part(R, dict(f=f, pv=pv, big=big, table=table, span=span)); assert not set(M) & set(V), sorted(set(M) & set(V)); V.update(M)
+from fourth_test import fourth, extend
+M = fourth(R, dict(f=f, pv=pv, big=big, table=table, span=span)); assert not set(M) & set(V), sorted(set(M) & set(V)); V.update(M); V['table_both'] = extend(V['table_both'], V)
 (HERE / 'values.json').write_text(json.dumps(V, indent=1, ensure_ascii=False), encoding='utf-8'); print(len(V), 'values;', {k: v for k, v in V.items() if k.startswith('pat')})

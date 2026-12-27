@@ -7,7 +7,7 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]; draft = '--draft' in sys.argv
 MAIN = ['front', 'part_intro', 'part_theory', 'part_model', 'part_results', 'part_discussion', 'part_methods', 'part_methods_end', 'back']
-SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_operation', 'si_snow', 'si_results', 'si_earlier', 'si_back']
+SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_operation', 'si_snow', 'si_fourth', 'si_results', 'si_earlier', 'si_back']
 V = {}
 for f in ('values.json', 'text.json'):
     p = R / 'tools' / f

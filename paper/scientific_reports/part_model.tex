@@ -1,19 +1,19 @@
 \subsection{A writer and a reader}\label{sec:model}
 
-UPT consists of two transformers (Fig.~\ref{fig:network}). The first one, the \emph{writer}, reads the calibration table of a window once, here $48$ rows. Its output is not a prediction but a description of the window: a pool of simple densities, called worlds, each with a weight. There are four kinds.
+UPT consists of two transformers (Fig.~\ref{fig:network}). The first, the \emph{writer}, reads the calibration table of a window once, here $48$ rows. Its output is not a prediction but a description of the window: a pool of simple densities, called worlds, each with a weight. The worlds are of four kinds.
 \begin{enumerate}[(a)]
-\item Two \textbf{global worlds}: a Gaussian system in which a few hidden factors move all sensors.
+\item Two \textbf{global worlds}: Gaussian systems in which a few hidden factors move all sensors together.
 \item Forty-eight \textbf{local worlds}: the system is close to the state of one calibration row and can move from there towards other rows.
-\item Forty-eight \textbf{value worlds}: the target repeats its value of one calibration row, while everything else is free.
-\item Forty-eight \textbf{mosaic states}: every sensor repeats an earlier value and chooses the row of this value on its own, as instruments with rounded or slowly changing readings do.
+\item Forty-eight \textbf{value worlds}: the target repeats its value in one calibration row, while everything else is free.
+\item Forty-eight \textbf{mosaic states}: each sensor repeats an earlier value and chooses on its own which row it takes it from, as instruments with rounded or slowly changing readings do.
 \end{enumerate}
 
-A query is answered by conditioning this density on the sensors that work. Each of them casts one vote in every world. The votes are about the hidden state of the world, not about the target, so the floor of Theorem~\ref{thm:floor} does not apply. The weight of a world after the readings are known follows from Bayes' rule,
+A query is answered by conditioning this density on the working sensors. Each of them casts one vote in every world, but the votes concern the hidden state of the world rather than the target, so the floor of Theorem~\ref{thm:floor} does not apply. The weight of a world once the readings are known follows from Bayes' rule,
 \begin{equation}
 \pi_c(x_S)=\frac{\omega_c\,Q_c(x_S)}{\sum_b\omega_b\,Q_b(x_S)} ,
 \label{eq:bayes}
 \end{equation}
-where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In a usual mixture of experts\cite{jacobs1991adaptive}, this weight is a free output of the network. Here it is computed, which keeps all answers consistent.
+where $\omega_c$ is the weight written by the network and $Q_c(x_S)$, the \emph{evidence}, is the density of the surviving readings in world $c$. In an ordinary mixture of experts\cite{jacobs1991adaptive}, this weight is a free output of the network; here it is computed, which keeps all answers consistent.
 
 \begin{figure}[t]
 \centering
@@ -21,6 +21,8 @@ where $\omega_c$ is the weight that the network wrote and $Q_c(x_S)$, the \emph{
 \caption{\textbf{A writer and a reader.} (a) The writer reads the calibration table of a window once (white cells are missing) and writes a joint density of all readings and the target, a pool of $146$ simple densities called worlds. The first three boxes show worlds of each kind for one sensor (horizontal) and the target (vertical); dots are calibration rows. The fourth box shows one mosaic state, the probability that a sensor (line) repeats its value of a calibration row (column). (b) One instant with six lost sensors. The density is conditioned on the surviving readings, and it also draws $16$ complete rows, which the reader answers as if they were real. UPT is the average of both answers. The example is a window of air temperature from the period of the training data, answered by the final networks.}\label{fig:network}
 \end{figure}
 
-The second transformer, the \emph{reader}, is an ordinary network that only sees complete rows. The density imagines the lost readings $16$ times, and the $16$ answers are averaged. The final prediction is the mean of the writer's and the reader's answers. By Theorem~\ref{thm:imagine}, it is the conditional of one joint density for any trained weights of the two networks, up to the random error of the $16$ draws.
+The second transformer, the \emph{reader}, is an ordinary network that only sees complete rows. The density imagines the lost readings $16$ times, the reader answers each completed row, and the $16$ answers are averaged. The final prediction is the mean of the writer's and the reader's answers. By Theorem~\ref{thm:imagine}, it is the conditional of one joint density for any trained weights of the two networks, up to the sampling error of the $16$ draws.
 
-If failures are not announced, the same trained networks are used without any change. UPT computes the weights in equation~\eqref{eq:silent} for all $2{,}048$ sets of failed sensors, carries them from report to report, and averages the answers for the $16$ most probable sets. The total weight of the sets that contain a sensor is the probability that this sensor has failed, so UPT also says which of its sensors it distrusts.
+When failures are not announced, the same trained networks are used unchanged: UPT computes the weights of equation~\eqref{eq:silent} for all $2{,}048$ sets of failed sensors, carries them from report to report, and averages the answers for the $16$ most probable sets. The total weight of the sets that contain a sensor is the probability that it has failed, so UPT also reports which sensors it distrusts.
+
+In the version with a \emph{clock}, used in the fourth test, both networks also know the instant of every row. The density becomes $Q(y,x\mid t)$; because the time never fails, conditioning on it is exact, and every theorem holds given $t$. Each reader also contains an exact Gaussian process over the surviving sensors and time, and UPT pools three such readers with the writer and a second Gaussian process (Methods).

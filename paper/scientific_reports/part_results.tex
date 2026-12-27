@@ -1,8 +1,8 @@
 \subsection{The same networks on later days}\label{sec:second}
 
-The networks were trained on seven public sensor networks for river flow in the USA, air pressure and temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
+The networks were trained on seven public sensor networks that measure river flow in the USA, air pressure and temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. Accuracy is measured by the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-A first version with Gaussian worlds only and without a reader was @@pct_plain_3@@ to @@pct_plain_0@@\% less accurate than the matched transformer (Supplementary Note, Section~@@sec_results@@). The mosaic states and the reader were added therefore.
+A first version with Gaussian worlds only and without a reader was @@pct_plain_3@@ to @@pct_plain_0@@\% less accurate than the matched transformer (Supplementary Note, Section~@@sec_results@@), which is why the mosaic states and the reader were added.
 
 @@res_second@@
 
@@ -23,6 +23,10 @@ A first version with Gaussian worlds only and without a reader was @@pct_plain_3
 \includegraphics[width=\textwidth]{figures/fig_third.pdf}
 \caption{\textbf{Third test: twelve sensor networks that had no part in the training.} (a) Silent faults of the five kinds on which one rival was trained. CRPS relative to two matched transformers that are told which readings are false (line at one), by the number of faulty sensors. No other system is told. (b) The same for six kinds of faults that no network has seen in training; the scale is different. (c) CRPS of UPT, not told, divided by that of the two transformers trained on faults, on every network, for the faults in (a). (d) The same for the faults in (b). (e) CRPS of UPT divided by that of two matched transformers for announced failures. Bands and lines are $95\%$ intervals over the groups of network and period ($@@groups3@@$ in total; (b) and (d) use every second window). Diamonds are means over all groups.}\label{fig:third}
 \end{figure}
+
+\subsection{A clock, and a foundation model that knows the time}\label{sec:fourth}
+
+@@res_fourth@@
 
 \subsection{Intervals under the worst failure}\label{sec:worst}
 
@@ -49,7 +53,3 @@ A first version with Gaussian worlds only and without a reader was @@pct_plain_3
 \subsection{When the calibration comes first}\label{sec:operation}
 
 @@res_operation@@
-
-\subsection{What each part contributes}\label{sec:parts}
-
-@@res_parts3@@

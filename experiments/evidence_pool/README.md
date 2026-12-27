@@ -67,6 +67,11 @@ dated amendments; the sections on the second and the third test were pushed befo
 
 | Your own data | Purpose |
 |---|---|
+| `clock.py`, `clockjoint.py`, `kriging.py`, `bank.py` | the networks with a clock (reader and writer know the instant of every row), the exact Gaussian process inside the readers (22 kernels) and the bank of 32 kernels in the pool |
+| `clock_training/` | the training of the weights in `clock_weights` step by step, with the scripts of the first three stages as they were run, and the choice of the 32 kernels (`pick_bank.py`) |
+| `train_clock.py`, `atlas_windows.py`, `fetch_atlas.py` | training of the networks with a clock on the atlas of 330 networks (`data_snapshots/atlas`, training only); runs on a processor or, with `DEVICE=cuda`, on a graphics processor; `colab/upt_reader.ipynb` trains a larger reader on Colab |
+| `dev_clock.py`, `test_clock.py` | comparison with TabPFN-3.5 given the time on the development windows; checks of the exact Gaussian process and of the order of time |
+| `fetch_fourth.py`, `fourth.py`, `score_fourth.py`, `check_fourth.py` | the fourth test (item 13 of `PROTOCOL.md`): seven new networks, three designs, UPT with a clock (weights in `clock_weights`) against TabPFN-3.5 with time; scores in `results/fourth` |
 | `apply.py` | UPT for a table of your own, on an ordinary processor: a CSV file with 20 to 48 calibration rows and any number of reports goes in; median, 90% interval, certified interval, alarm and the probability of every reading of being false come out; with `--doubt`, readings of the calibration rows may be false as well and the conditions may change after the calibration (`groups.py`; no certified interval in this mode) |
 | `example/` | an example: a temperature sensor of the laboratory, whose neighbours fail one after the other (`laboratory.csv`), and what was really measured (`laboratory_truth.csv`, not used by the program) |
 

@@ -2543,6 +2543,112 @@ Covered targets in percent, mean over the groups, with $95\%$ intervals; then th
 
 \paragraph{Checks.} A second program computed the primary comparisons and the certified shares again from the single scores, with the same result, and found every false reading again in the published data. If one winter, one state or one quantity is left out, the ratio in (a) stays between 0.666 and 0.813, in (b) between 0.938 and 0.968, in (c) between 1.024 and 1.055, and in (d) between 0.910 and 0.983. Permutation tests that exchange the two systems in whole groups give $P=5.0\times10^{-5}$, $0.001$, $0.001$ and $0.004$. The latest winters are still under review. If only targets with an approved final value count, the ratios are 0.787, 0.952, 1.021 and 0.969, and the $95\%$ interval in (d) then contains one (0.934 to 1.005).
 
+\section{Fourth test: a clock, and TabPFN-3.5 that knows the time}\label{sn:fourth}
+
+\subsection{Why a fourth test}
+
+In the second and third tests, TabPFN-3.5 received the readings of a row but not its instant. Given the hours since the start of the window as a further column, it becomes considerably stronger. On the windows of the twelve networks of the third test, which serve as development data since 27 December 2026, the UPT of the main tests is clearly less accurate than this TabPFN-3.5 when the calibration rows lie between the reports or only past data may be used, and more accurate when the calibration comes first (Supplementary Table~S45, first two rows). This comparison was missing from the earlier tests, and the fourth test supplies it.
+
+\subsection{The clock}
+
+UPT with a clock is described in Methods. Its readers and its writer know the instant of every row, so the joint density becomes $Q(y,x\mid t)$. Because the instant is known for every row, it plays the part of a sensor that never fails: conditioning on it is exact, and each statement of the Results holds given $t$, with every probability and expectation taken given the instants of the window. Supplementary Table~S45 shows its development numbers. The reader K alone is already ahead of TabPFN-3.5 with time on average in all twelve conditions. The pool of three readers, the writer and the second Gaussian process, candidate A of the plan, is a little more accurate than K with the calibration rows between the reports and with past data only, and a little less accurate with the calibration first. When only past data may be used and no or three sensors are lost, the lead on the development windows lies within their uncertainty ($95\%$ intervals $0.922$ to $1.019$ and $0.895$ to $1.001$), and the plan stated before the test that a tie there would be reported as a tie.
+
+The atlas on which the networks with a clock were trained holds $330$ networks from five public archives (Supplementary Table~S44). None of the networks of any test is among them. Three of the twelve networks of the third test share sites with networks of other quantities in the atlas: the tide stations of the sea-level network, sites of the ozone network and stations of the Swedish wind network. No network of the fourth test shares a service with the atlas.
+
+\begin{table}[ht]
+\caption{\label{tab:s-clock-atlas}Sources of the atlas on which the networks with a clock were trained.}
+\centering\footnotesize
+\begin{tabular}{@{}p{4.6cm}p{4.4cm}rp{2.4cm}@{}}
+\toprule
+Source & Quantities & Networks & Terms of use \\
+\midrule
+Iowa Environmental Mesonet, airport weather reports in $23$ regions & temperature, dew point, humidity, wind, pressure, visibility & $272$ & free use, with credit \\
+U.S.\ Geological Survey, National Water Information System & levels, flow, water temperature, conductance, pH, turbidity & $31$ & public domain \\
+U.S.\ EPA AirNow & ozone, particles, gases, weather at the sites & $18$ & public, preliminary data \\
+NOAA Tides and Currents & air pressure, temperature, wind, water temperature & $4$ & public domain \\
+Swedish Meteorological and Hydrological Institute & weather quantities & $5$ & CC BY 4.0 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Each network holds one quantity in one region over three weeks before September 2026 (folder \texttt{data\_snapshots/atlas} of the repository, with a list of all networks).
+\end{minipage}
+\end{table}
+
+\begin{table}[ht]
+\caption{\label{tab:s-fourth-dev}Development windows of the fourth test: CRPS ratio to TabPFN-3.5 with time.}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{between the reports} & \multicolumn{4}{c}{calibration first} & \multicolumn{4}{c}{past data only} \\
+Lost sensors & 0 & 3 & 6 & 9 & 0 & 3 & 6 & 9 & 0 & 3 & 6 & 9 \\
+\midrule
+UPT, main tests & 1.078 & 1.086 & 1.078 & 1.180 & 0.857 & 0.861 & 0.854 & 0.872 & 1.118 & 1.156 & 1.126 & 1.253 \\
+TabPFN-3.5, no time$^{a}$ & 1.066 & 1.121 & 1.222 & 1.419 & 1.001 & 0.999 & 0.994 & 0.999 & 1.046 & 1.129 & 1.279 & 1.468 \\
+Reader K, clock & 0.959 & 0.919 & 0.836 & 0.688 & 0.784 & 0.769 & 0.746 & 0.733 & 0.978 & 0.961 & 0.904 & 0.787 \\
+Pool A (test) & 0.955 & 0.915 & 0.830 & 0.678 & 0.792 & 0.785 & 0.768 & 0.762 & 0.968 & 0.945 & 0.885 & 0.777 \\
+Reader R1$^{b}$ & 0.956 & 0.916 & 0.828 & 0.677 & 0.777 & 0.769 & 0.741 & 0.728 & 0.967 & 0.939 & 0.881 & 0.776 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+The twelve networks of the third test, development data since 27 December 2026: 154, 114 and 598 windows (the UPT of the main tests on 177 of the last). Ratio of the mean CRPS per network, geometric mean over the twelve networks; below one means more accurate than TabPFN-3.5 with time. $^{a}$ Past data only: 455 windows. $^{b}$ The larger reader, which was not used in the test.
+\end{minipage}
+\end{table}
+
+\subsection{Plan, choice and scoring}
+
+The plan (item 13 of \texttt{PROTOCOL.md}) named the seven networks, the three designs, the rival, the statistics and three candidates for UPT, with the checksums of their frozen weights, and it was published before any reading of the days of the test was downloaded. The rule chose among the candidates on the development windows. The larger reader R1 (Methods), on which candidates B and C depended, had been trained on Colab, but the copies of its weights in two parts did not reach the computer that scored the test, and the authors decided to choose without it. The choice, candidate A, was published before UPT answered any report. TabPFN-3.5 was scored on processors with the program \texttt{score\_fourth.py}, and the statistics were computed a second time from the stored scores by \texttt{check\_fourth.py}, with a largest difference of $10^{-16}$.
+
+\begin{table}[ht]
+\caption{\label{tab:s-fourth-sources}Sources of the seven networks of the fourth test.}
+\centering\footnotesize
+\begin{tabular}{@{}lp{6.4cm}p{3.2cm}@{}}
+\toprule
+Network & Service & Terms of use \\
+\midrule
+River and lake levels, Ireland & Office of Public Works, \url{https://waterlevel.ie} & reuse with reference to waterlevel.ie \\
+River levels, France & Hub'eau, \url{https://hubeau.eaufrance.fr} & Licence Ouverte 2.0 \\
+River flow, Wellington region & Greater Wellington Regional Council, \url{https://hilltop.gw.govt.nz} & open data \\
+Air temperature, Singapore & National Environment Agency, \url{https://data.gov.sg} & Singapore Open Data Licence 1.0 \\
+Soil moisture, United States & USDA NRCS, Soil Climate Analysis Network, \url{https://wcc.sc.egov.usda.gov/awdbRestApi} & public domain \\
+Fine particles, Finland & Finnish Meteorological Institute, \url{https://opendata.fmi.fi} & CC BY 4.0 \\
+Air temperature, Switzerland & MeteoSwiss, \url{https://data.geo.admin.ch} & open data, with reference to the source \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results on each network}
+
+Supplementary Table~S47 gives the ratio on each network. With the calibration rows between the reports and no lost sensor, the ratio is below one on all seven networks. With the calibration first, it is above one only in France ($1.03$). With past data only and no lost sensor, it is $0.90$ in Switzerland and Finland, between $0.97$ and $1.01$ in Ireland, France, Singapore and on the soil moisture, and $1.06$ in the Wellington region. With nine lost sensors, its ratio is below one on every network in all three designs.
+
+\begin{table}[ht]
+\caption{\label{tab:s-fourth}Networks of the fourth test and the CRPS ratio of UPT to TabPFN-3.5 with time on each of them.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{no lost sensor} & \multicolumn{3}{c}{nine lost} \\
+Network & Stations & Step & Days & between & first & past & between & first & past \\
+\midrule
+River and lake levels, Ireland & 240 & 30 min & 3 & 0.98 & 0.93 & 0.97 & 0.45 & 0.87 & 0.71 \\
+River levels, France & 204 & 30 min & 3 & 0.96 & 1.03 & 1.01 & 0.73 & 0.96 & 0.83 \\
+River flow, Wellington region & 47 & 30 min & 3 & 0.97 & 0.94 & 1.06 & 0.66 & 0.85 & 0.74 \\
+Air temperature, Singapore & 17 & 30 min & 3 & 0.96 & 0.88 & 1.01 & 0.76 & 0.68 & 0.83 \\
+Soil moisture, United States & 190 & 1 h & 7 & 0.94 & 0.97 & 1.00 & 0.60 & 0.91 & 0.69 \\
+Fine particles, Finland & 55 & 1 h & 7 & 0.95 & 0.82 & 0.90 & 0.81 & 0.75 & 0.82 \\
+Air temperature, Switzerland & 146 & 1 h & 7 & 0.92 & 0.66 & 0.90 & 0.66 & 0.66 & 0.76 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Stations with readings on at least $80\%$ of the days of the choice (29 November to 5 December 2026); windows of three days for a step of $30$ minutes and of seven days for one hour; test days 6 to 26 December 2026. Ratios: geometric mean over the periods of the ratio of the mean CRPS; below one means that UPT is more accurate. Between: calibration rows between the reports; first: calibration first; past: past data only.
+\end{minipage}
+\end{table}
+
 % Section 12 of the Supplementary Note: detailed results of the first test.
 \section{First test: detailed results}\label{sn:results}
 
