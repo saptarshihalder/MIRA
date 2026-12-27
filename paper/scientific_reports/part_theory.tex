@@ -2,7 +2,7 @@
 
 \subsection{One vote per sensor cannot work}\label{sec:limit}
 
-A small example shows the problem. Two gauges, $x_1$ and $x_2$, measure the same quantity $y$, and a common disturbance pushes one up and the other down by the same amount. Alone, each gauge is unreliable. Together they are precise, because the disturbance cancels in their sum. How much a reading of $x_1$ should count therefore depends on whether $x_2$ is working. A network that gives $x_1$ one fixed vote cannot express this.
+Two gauges, $x_1$ and $x_2$, measure the same quantity $y$, and a common disturbance pushes one up and the other down by the same amount. Alone, each gauge is unreliable. Together they are precise, because the disturbance cancels in their sum. How much a reading of $x_1$ should count therefore depends on whether $x_2$ is working, and a network that gives $x_1$ one fixed vote cannot express this.
 
 To make the statement general, let $S$ be the set of working sensors, $x_S$ their readings, $p(y\mid x_S)$ the true conditional density of the target, and $q_S(y\mid x_S)$ the prediction of a network. The \emph{excess loss} is the average logarithmic loss of the network beyond the smallest possible one,
 \begin{equation}
@@ -25,7 +25,7 @@ R_{\emptyset}+R_{\{j\}}+R_{\{k\}}+R_{\{j,k\}}\ \ge\ \frac{M^2}{8+2M} .
 The number $M\ge0$ measures how strongly the two sensors interact. It depends only on the data-generating law and is defined in Methods. It is zero only if the interaction does not depend on the target.
 \end{theorem}
 
-In the proof (Supplementary Note, Section~@@sec_floor@@), the four log predictions are combined such that all experts cancel. The truth does not cancel, so the network must be wrong somewhere. Trained networks reach this floor (Fig.~\ref{fig:floor}). For the two gauges, the smallest possible sum over \emph{all} experts is @@floor_exact@@ nats, and sensor-wise networks with @@floor_pmin@@ to @@floor_pmax@@ weights stop at @@floor_best@@ nats or above. The same networks reach @@lifted_best@@ nats when each sensor votes on the target and the disturbance together. The error comes from the space in which the votes are combined, not from the size of the network.
+In the proof (Supplementary Note, Section~@@sec_floor@@), the four log predictions are combined such that all experts cancel, while the truth does not. Trained networks reach this floor (Fig.~\ref{fig:floor}). For the two gauges, the smallest possible sum over \emph{all} experts is @@floor_exact@@ nats, and sensor-wise networks with @@floor_pmin@@ to @@floor_pmax@@ weights stop at @@floor_best@@ nats or above. When each sensor votes on the target and the disturbance together, the same networks reach @@lifted_best@@ nats. The error thus comes from the space of the votes, not from the size of the network.
 
 \begin{figure}[t]
 \centering
@@ -35,7 +35,7 @@ In the proof (Supplementary Note, Section~@@sec_floor@@), the four log predictio
 
 \subsection{One joint density answers every pattern}\label{sec:guarantee}
 
-The alternative is a network that writes one joint density $Q(y,x_1,\dots,x_P)$ of the target and all readings, and answers every pattern by conditioning it,
+The alternative is a network that writes one joint density $Q(y,x_1,\dots,x_P)$ of the target and all readings and answers every pattern by conditioning it,
 \begin{equation}
 q_S(y\mid x_S)=Q(y\mid x_S) .
 \label{eq:conditional}
@@ -60,9 +60,9 @@ R_S\ \le\ R_T+I_{S\to T} ,
 Here $I_{S\to T}$ is the excess loss of $Q$ when it predicts the lost readings from the surviving ones.
 \end{theorem}
 
-A failure thus costs at most the error that the network makes when it fills in the lost readings (Supplementary Note, Section~@@sec_one@@). The tie is not a restriction. The best possible answers are themselves the conditionals of one density, so answers that contradict each other are wrong under some pattern\cite{klotergens2026agree}. Nor does the tie leave a floor: for every law with finite variance and entropy, a pool of finitely many Gaussian densities brings $J$ as close to zero as desired (Supplementary Note, Section~@@sec_pool@@).
+A failure thus costs at most the error that the network makes when it fills in the lost readings (Supplementary Note, Section~@@sec_one@@). The tie is not a restriction: the best possible answers are themselves the conditionals of one density, so answers that contradict each other are wrong under some pattern\cite{klotergens2026agree}. Nor does it leave a floor: for every law with finite variance and entropy, a pool of finitely many Gaussian densities brings $J$ as close to zero as desired (Supplementary Note, Section~@@sec_pool@@).
 
-A network can be trained on $J$ directly. The next result shows that it is even enough to learn the loss of a \emph{single} sensor. It applies to every density with a \emph{hidden state}, a random quantity such that the readings are independent of each other once it is known. In a pool of Gaussian densities, it consists of the component and the disturbances that the readings share.
+A network can be trained on $J$ directly, but it is even enough to learn the loss of a \emph{single} sensor. This holds for every density with a \emph{hidden state}, a random quantity that makes the readings independent of each other once it is known. In a pool of Gaussian densities, it consists of the component and the disturbances that the readings share.
 
 \begin{theorem}[$P+2$ numbers control $2^P$ failures]\label{thm:few}
 Let $Q$ be a density with a hidden state, and let
@@ -77,9 +77,9 @@ The first term is the excess loss when all sensors work. $I_j$ is the excess los
 \end{equation}
 \end{theorem}
 
-Here, thirteen numbers control $2{,}048$ patterns. A network that has learned to predict the target from all sensors, to fill in any \emph{single} lost reading and to know how often each hidden state occurs is safe when any \emph{number} of sensors fails, whatever the true law is (Supplementary Note, Section~@@sec_few@@). Without a hidden state, the constants of such inequalities grow without bound when sensors are almost copies of each other\cite{ascolani2024entropy,caputo2015tensorization,gay2025tensorization}, as neighbouring sensors often are.
+Here, thirteen numbers control $2{,}048$ patterns: a density that predicts the target from all sensors, fills in any \emph{single} lost reading and knows how often each hidden state occurs is safe when any \emph{number} of sensors fails, whatever the true law is (Supplementary Note, Section~@@sec_few@@).
 
-Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors, for which all $256$ true conditional densities are known. A joint density and a mask-aware network are trained only on the nine patterns with at most one failed sensor. At every stage of training, all $256$ excess losses of the joint density lie below $J$, and $J$ lies below $B$. After training, they are at most @@pat_joint_max@@ nats. The mask-aware network learns its nine patterns to @@pat_plain_seen@@ nats, but with four failed sensors its mean excess loss is @@pat_plain4@@ nats.
+Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors, for which all $256$ true conditional densities are known. After training on the nine patterns with at most one failed sensor, a joint density has an excess loss of at most @@pat_joint_max@@ nats under every pattern. A mask-aware network learns its nine patterns to @@pat_plain_seen@@ nats, but with four failed sensors its mean excess loss is @@pat_plain4@@ nats.
 
 \begin{figure}[t]
 \centering
@@ -89,7 +89,7 @@ Figure~\ref{fig:patterns} tests the theorems on a law with eight sensors, for wh
 
 \subsection{Imagined readings protect any predictor}\label{sec:imagine}
 
-A density of the readings alone is enough to protect a predictor of any kind. Let $r(y\mid x)$ be a predictor that needs all $P$ readings, for example a network trained on complete data only. When sensors fail, the lost readings $u$ are drawn from the density given the surviving ones, the predictor answers as if they were real, and its answers are averaged,
+A density of the readings alone is enough to protect any predictor $r(y\mid x)$ that needs all $P$ readings, for example a network trained on complete data only. When sensors fail, the lost readings $u$ are drawn from the density given the surviving ones, the predictor answers as if they were real, and its answers are averaged,
 \begin{equation}
 q_S(y\mid x_S)=\mathbb{E}_{u\sim Q(u\mid x_S)}\bigl[r(y\mid x_S,u)\bigr] .
 \label{eq:imagine}
@@ -104,11 +104,11 @@ R_S\ \le\ R_T(r)+I_{S\to T} .
 Conversely, all answers that come from one joint density can be written in the form of equation~\eqref{eq:imagine}.
 \end{theorem}
 
-Accuracy and safety become two separate tasks, and the predictor never has to see a failure. It must not be told which readings are imagined, or its answers are again $2^P$ separate functions, and the guarantee is lost. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, and it is optimal if the predictor and the law of the inputs are exact\cite{josse2024consistency}. New are the bound for all patterns when both are only approximate, and the converse (Supplementary Note, Section~@@sec_imagine@@). The average of two predictors that share the density $Q$ is again one joint density.
+Accuracy and safety become two separate tasks, and the predictor never has to see a failure. It must not be told which readings are imagined, or its answers are again $2^P$ separate functions, and the guarantee is lost. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, optimal if the predictor and the law of the inputs are exact\cite{josse2024consistency}. The bound for all patterns when both are only approximate, and the converse, are new (Supplementary Note, Section~@@sec_imagine@@).
 
 \subsection{Failures that nobody reports}\label{sec:silent}
 
-Many sensors fail in silence. They freeze, drift or become noisy, and their false readings arrive like true ones\cite{ni2009faults,sharma2010faults}. The usual remedies are a separate detector or training on examples of faults. A joint density needs neither, because the unknown set $F$ of failed sensors is one more quantity over which Bayes' rule can average.
+Many sensors fail in silence. They freeze, drift or become noisy, and their false readings arrive like true ones\cite{ni2009faults,sharma2010faults}. A joint density needs neither a detector nor examples of faults, because the unknown set $F$ of failed sensors is one more quantity over which Bayes' rule can average.
 
 Let $z$ be the report that arrives. Every set $F$ is given a probability $\pi(F)$, and its false readings a broad density $u_F$. With $S$ the sensors outside $F$, the answer is
 \begin{equation}
@@ -126,11 +126,11 @@ R\ \le\ J+\Delta .
 The number $\Delta\ge0$ compares $\pi$ and $u_F$ with the true chances and the true law of the false readings, and it is zero when they agree.
 \end{theorem}
 
-Up to $\Delta$, the number that bounds the loss under every announced failure also bounds it when no failure is announced, and nothing has to be trained for this. A network trained on examples of faults has no such bound for faults of other kinds. A reading far outside its range loses all influence, so an absurd value does no harm (Supplementary Note, Section~@@sec_silent@@). By Theorem~\ref{thm:imagine}, the same weights protect any predictor: a set $F$ is drawn, its readings are dropped and imagined again, and the predictor answers the completed row.
+Up to $\Delta$, the number that bounds the loss under every announced failure also bounds it when no failure is announced, and nothing has to be trained for this. A network trained on examples of faults has no such bound for faults of other kinds. Absurd values lose all influence (Supplementary Note, Section~@@sec_silent@@). By Theorem~\ref{thm:imagine}, the same weights protect any predictor: a set $F$ is drawn, its readings are dropped and imagined again, and the predictor answers the completed row.
 
 \subsection{Intervals that hold whatever the sensors do}\label{sec:certificate}
 
-On real data, $J$ is unknown, but the calibration rows allow a statement with a known number. For every calibration row $i$ of $n$, the density is written again from the other $n-1$ rows. It is then asked how \emph{strange} the target of row $i$ is, that is, how far it lies in the tails of the prediction. The question is repeated for all sets of sensors in a family $\mathcal S$, and the largest strangeness $t_i$ is kept. Because one density answers every set, $\mathcal S$ can contain all $2^P$ of them. For new readings $x_S$, a value $y$ belongs to the interval $C_S(x_S)$ if fewer than $(1-\alpha)(n+1)$ of the $n$ densities find it stranger than their $t_i$.
+On real data, $J$ is unknown, but the calibration rows allow a statement with a known number. For every calibration row $i$ of $n$, the density is written again from the other $n-1$ rows. The \emph{strangeness} of the target of row $i$ is how far it lies in the tails of the prediction, and the largest strangeness $t_i$ over all sets of sensors in a family $\mathcal S$ is kept. Because one density answers every set, $\mathcal S$ can contain all $2^P$ of them. For new readings $x_S$, a value $y$ belongs to the interval $C_S(x_S)$ if fewer than $(1-\alpha)(n+1)$ of the $n$ densities find it stranger than their $t_i$.
 
 \begin{theorem}[Intervals that hold whatever the sensors do]\label{thm:certificate}
 Let the calibration rows and the new instant be exchangeable. With probability at least $1-2\alpha$, the target lies in $C_S(x_S)$ for all $S\in\mathcal S$ at once. Hence the following holds.
@@ -141,4 +141,20 @@ Let the calibration rows and the new instant be exchangeable. With probability a
 \end{enumerate}
 \end{theorem}
 
-The theorem assumes nothing about the law of the data, the quality of the network or the cause of the failures. Ordinary intervals with a guarantee\cite{barber2021jackknife} can fail if the failures depend on the data, as when a flood destroys the gauge that should have measured it. In part (b), the false readings may even be chosen by an adversary who knows everything. Sets of readings that do not fit together are removed before the union is formed, which shortens the intervals without changing the guarantee. If no set remains, the network raises an alarm. The number $k$ can be chosen after the report has been seen. If the conditions change after the calibration, the possible loss of probability is limited by the distance between the old and the new conditions (Supplementary Note, Section~@@sec_certificate@@).
+The theorem assumes nothing about the law of the data, the quality of the network or the cause of the failures. Ordinary intervals with a guarantee\cite{barber2021jackknife} can fail if the failures depend on the data, as when a flood destroys a gauge. In part (b), even an adversary who knows everything may choose the false readings. If no set of readings fits together, the network raises an alarm. In part (a), the intervals of all subsets of the working sensors hold at once, so their intersection has the same guarantee and is shorter.
+
+Exchangeability can be created by design. If the calibration rows are days of a record that were drawn by lot and checked, the other days are exchangeable with them, whatever the weather and the failures were. If the conditions change after the calibration, the possible loss of probability is limited by the distance between the old and the new conditions (Supplementary Note, Section~@@sec_certificate@@).
+
+\subsection{One silent failure costs as much as two announced ones}\label{sec:double}
+
+The next theorem says how short an interval can be that holds against $k$ silent failures.
+
+\begin{theorem}[The price of silence]\label{thm:double}
+Let $k\le P/2$, and let the calibration rows and the new instant be exchangeable.
+\begin{enumerate}[(a)]
+\item There is a rule whose answer contains the target with probability at least $1-2\alpha$ whatever up to $k$ sensors falsely report, and always lies in the union of the intervals $C_T(x_T)$ of the sets $T$ of $P-2k$ sensors with true readings.
+\item Let the answer of any rule contain the target with probability at least $1-\beta$ whatever up to $k$ sensors falsely report. For every set $T$ of $P-2k$ sensors, some readings of the others make this answer as long as a central interval of the true law of the target given $x_T$ alone, with a mean level of at least $1-2\beta$.
+\end{enumerate}
+\end{theorem}
+
+If half of $2k$ doubtful sensors speak for one value and half for another, nobody can tell which half is false. The theorem is the counterpart for learned predictors of a law of coding, by which correcting an error takes twice the redundancy of repairing an erasure\cite{hamming1950error}, and of a result for linear systems under attack\cite{fawzi2014secure}. For the mean loss, silence is cheaper: it costs at most $\log(1/w_F)$, where $w_F$ is the weight of the true set of failed sensors (Supplementary Note, Section~@@sec_double@@).

@@ -2,7 +2,7 @@
 
 The networks were trained on seven public sensor networks for river flow in the USA, air pressure and temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-A first version with Gaussian worlds only and without a reader, UPT-G, was as accurate as TabPFN-3.5\cite{jaeger2026tabpfn35}, a foundation model for tables with $220$ million weights, but @@pct_plain_3@@ to @@pct_plain_0@@\% less accurate than the matched transformer (Supplementary Note, Section~@@sec_results@@). The mosaic states and the reader were added for this reason.
+A first version with Gaussian worlds only and without a reader was @@pct_plain_3@@ to @@pct_plain_0@@\% less accurate than the matched transformer (Supplementary Note, Section~@@sec_results@@). The mosaic states and the reader were added for this reason.
 
 @@res_second@@
 
@@ -34,9 +34,11 @@ A first version with Gaussian worlds only and without a reader, UPT-G, was as ac
 \caption{\textbf{Certified intervals.} (a) One report of the third test while its most informative sensor reports a false value of any size. The certified interval allows for one false reading. The report was chosen by a rule: it has the median length of the certified interval relative to an ordinary one. (b) Share of the reports whose target is covered in the worst case, with $95\%$ intervals over the groups: under all $2{,}048$ patterns of lost sensors at once, or under the most harmful value that one sensor or two sensors can report. Theorem~\ref{thm:certificate} guarantees $90\%$ for the certified intervals. (c) Length of the certified intervals relative to ordinary intervals of the same density, for zero to nine sensors that are known to be lost and for one or two silent sensors.}\label{fig:certificate}
 \end{figure}
 
-\subsection{A laboratory whose batteries ran down}\label{sec:lab}
+\subsection{Real failures}\label{sec:lab}
 
 @@res_lab@@
+
+@@res_snow@@
 
 \begin{figure}[t]
 \centering
@@ -44,9 +46,9 @@ A first version with Gaussian worlds only and without a reader, UPT-G, was as ac
 \caption{\textbf{Real failures that nobody reported.} Temperature sensors in the Intel Berkeley Research Lab. (a) The eleven inputs of one virtual sensor while batteries run down. (b) The probability of being false that UPT gives to each of these inputs, in the order in which they become false. Triangles mark the first report with a low battery, which UPT never sees. (c) The measured temperature, the median prediction of UPT with its $90\%$ interval, and the median prediction of two matched transformers that take all readings as true. Of all targets, the one with the median ratio of the two errors is shown. (d) CRPS by the number of false inputs in a report, averaged over the targets. Only the transformers told by the voltage know the state of the batteries. Gaps are gaps in the record or, in (c), reports in which the battery of the target itself is low.}\label{fig:lab}
 \end{figure}
 
-\subsection{Sensors that are remembered}\label{sec:memory}
+\subsection{When the calibration comes first}\label{sec:operation}
 
-@@res_memory@@
+@@res_operation@@
 
 \subsection{What each part contributes}\label{sec:parts}
 

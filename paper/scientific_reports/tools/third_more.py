@@ -3,6 +3,8 @@ read: silent faults of kinds that no network has seen (unseen.py), named sensors
 silent mode (settings.py) and the computing times (timing_third.py). Files that are missing are skipped."""
 import json
 
+import numpy as np
+
 LOST, FAULTS, MANY = (0, 3, 6, 9), (0, 1, 2, 3), (1, 3, 5)
 SIX = {'delay': 'Readings arrive late', 'exchange': 'Exchanged sensors', 'gain': 'Wrong gain', 'growth': 'Accelerating shift', 'common': 'Common shift', 'code': 'Error code'}
 RIVAL = [('pair_trust', 'Matched, trusting'), ('pair_trained', 'Matched, trained on faults'), ('pair_detector', 'Matched, with a detector'), ('pair_gauss', 'Matched, Gaussian weights'), ('pair_upt', 'Matched, weights of UPT'), ('pair_told', 'Matched, told'), ('upt_alone', 'UPT, without memory'),
@@ -112,6 +114,9 @@ def more3(R, fmt):
         C = C['certificate']; V |= dict(lc_windows=big(C['windows']), lc_groups=str(C['groups']))
         for a in ('0.05', '0.1'):
             r, q = C[a], a.replace('0.', ''); V |= {f'lc_all_{q}': f(100 * r['announced']['all_sets']['mean'], 0), f'lc_ord_{q}': f(100 * r['announced']['ordinary_all_sets']['mean'], 0), f'lc_attack_{q}': f(100 * r['attack']['mean'], 0)} | {f'lc_sure{k}_{q}': f(100 * r[f'silent{k}']['sure']['mean'], 0) for k in (1, 2)}
+        Z = [np.load(x) for x in sorted((R / 'third_later_certificate').glob('*.npz'))]                               # reports without an interval, and the share of targets that the others contain
+        for k in (1, 2):
+            B = np.concatenate([z[f'silent|{k}|0|0.05'] for z in Z]); given = B[:, 2] > 0; V |= {f'lc_refuse{k}': f(100 * (1 - given.mean()), 0), f'lc_given{k}': f(100 * B[:, 1][given].mean(), 0)}
         V |= {f'lc_nominal_{k}': f(100 * v['cover']['mean'], 0) for k, v in C['nominal'].items()} | {f'lc_nominal_attack_{k}': f(100 * v['attack']['mean'], 0) for k, v in C['nominal'].items()}
     # ---------------------------------------------------------------- a foundation model for tables on the twelve networks
     A = load('third_tabicl', 'analysis.json')
