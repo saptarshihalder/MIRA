@@ -1,0 +1,18 @@
+{
+ "quantity": "air temperature",
+ "place": "Singapore",
+ "unit": "degC",
+ "transform": "raw",
+ "grid": "30min",
+ "days": 3,
+ "licence": "Singapore Open Data Licence 1.0 (National Environment Agency)",
+ "fetched": "2026-12-27 16:22:52 UTC",
+ "first": "2026-12-06T00:00:00",
+ "last": "2026-12-26T23:30:00",
+ "rows": 1008,
+ "asked": 17,
+ "stations": 17,
+ "stations_with_data": 17,
+ "observed": 0.9906629318394025,
+ "digest": "2eb265ae26592a45"
+}
