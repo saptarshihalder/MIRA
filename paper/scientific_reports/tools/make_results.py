@@ -213,6 +213,7 @@ V.update(values3(R, dict(f=f, pv=pv, big=big, table=table, span=span), R.parents
 from third_more import more3
 M = more3(R, dict(f=f, pv=pv, big=big, table=table, span=span)); assert not set(M) & set(V), sorted(set(M) & set(V)); V.update(M)
 from third_operation import operation, added, theory
-for part in (operation, added, theory):
+from snow_test import snow
+for part in (operation, added, theory, snow):
     M = part(R, dict(f=f, pv=pv, big=big, table=table, span=span)); assert not set(M) & set(V), sorted(set(M) & set(V)); V.update(M)
 (HERE / 'values.json').write_text(json.dumps(V, indent=1, ensure_ascii=False), encoding='utf-8'); print(len(V), 'values;', {k: v for k, v in V.items() if k.startswith('pat')})

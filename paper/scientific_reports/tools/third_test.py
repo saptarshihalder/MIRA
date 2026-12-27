@@ -53,6 +53,11 @@ def values3(R, fmt, data):
         net = [n for n in NET3 if n[0] in A['per_network']]; J = {n[0]: json.loads((data / f'{n[0]}_test.json').read_text()) for n in net}
         V['table_third_nets'] = table('tab:s-third-nets', 'The twelve networks of the third test.', 'lrrrrrrrr', ' & & & \\multicolumn{2}{c}{Announced} & \\multicolumn{2}{c}{UPT / trained} & \\multicolumn{2}{c}{UPT / told} \\\\\n\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\\cmidrule(l){8-9}\nNetwork & Stations & Windows & 0 & 9 & 1 & 3 & 1 & 3',
                                       [' & '.join([t, str(J[n]['stations_with_data']), str(A['per_network'][n][0]), *(f(U[k]['each'][n], 2) for k in ('A0', 'A9', 'B1', 'B3', 'C1', 'C3'))]) for n, t, q in net], 'The last six columns give ratios of the CRPS on each network, for the number of lost or faulty sensors in the head of the column: UPT divided by two matched transformers with announced failures; UPT, not told, divided by two transformers that were trained on such faults; and UPT, not told, divided by two matched transformers that are told. Values below one favour UPT.', 'footnotesize', sep='\\setlength{\\tabcolsep}{4.5pt}\n')
+    p = R / 'third' / 'check.json'
+    if p.exists():
+        for k, v in json.loads(p.read_text()).items():
+            if 'leave_one_out' in (v if isinstance(v, dict) else {}):
+                V |= {f'ck3_{k}_lo': f(v['leave_one_out'][0]), f'ck3_{k}_hi': f(v['leave_one_out'][1]), f'ck3_{k}_perm': pv(v['permutation']).strip('$'), f'ck3_{k}_nperm': pv(v['networks_permutation']).strip('$')}
     # ---------------------------------------------------------------- certified intervals
     p = R / 'third_certificate' / 'analysis.json'
     if p.exists():

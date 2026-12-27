@@ -4,12 +4,12 @@
 
 Two gauges, $x_1$ and $x_2$, measure the same quantity $y$, and a common disturbance pushes one up and the other down by the same amount. Alone, each gauge is unreliable. Together they are precise, because the disturbance cancels in their sum. How much a reading of $x_1$ should count therefore depends on whether $x_2$ is working, and a network that gives $x_1$ one fixed vote cannot express this.
 
-To make the statement general, let $S$ be the set of working sensors, $x_S$ their readings, $p(y\mid x_S)$ the true conditional density of the target, and $q_S(y\mid x_S)$ the prediction of a network. The \emph{excess loss} is the average logarithmic loss of the network beyond the smallest possible one,
+Let $S$ be the set of working sensors, $x_S$ their readings, $p(y\mid x_S)$ the true conditional density of the target, and $q_S(y\mid x_S)$ the prediction of a network. The \emph{excess loss} is the average logarithmic loss of the network beyond the smallest possible one,
 \begin{equation}
 R_S=\mathbb{E}\!\left[\log\frac{p(y\mid x_S)}{q_S(y\mid x_S)}\right]\ \ge\ 0 .
 \label{eq:excess}
 \end{equation}
-It is measured in nats and is zero only for a perfect prediction. A \emph{sensor-wise network} multiplies one expert $g_j$ per working sensor,
+It is measured in nats. A \emph{sensor-wise network} multiplies one expert $g_j$ per working sensor,
 \begin{equation}
 q_S(y\mid x_S)\ \propto\ q_0(y)\prod_{j\in S}g_j(y,x_j) .
 \label{eq:poe}
@@ -104,7 +104,7 @@ R_S\ \le\ R_T(r)+I_{S\to T} .
 Conversely, all answers that come from one joint density can be written in the form of equation~\eqref{eq:imagine}.
 \end{theorem}
 
-Accuracy and safety become two separate tasks, and the predictor never has to see a failure. It must not be told which readings are imagined, or its answers are again $2^P$ separate functions, and the guarantee is lost. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, optimal if the predictor and the law of the inputs are exact\cite{josse2024consistency}. The bound for all patterns when both are only approximate, and the converse, are new (Supplementary Note, Section~@@sec_imagine@@).
+The predictor never has to see a failure. It must not be told which readings are imagined, or its answers are again $2^P$ separate functions, and the guarantee is lost. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, optimal if the predictor and the law of the inputs are exact\cite{josse2024consistency}. The bound for all patterns when both are only approximate, and the converse, are new (Supplementary Note, Section~@@sec_imagine@@).
 
 \subsection{Failures that nobody reports}\label{sec:silent}
 
@@ -126,7 +126,7 @@ R\ \le\ J+\Delta .
 The number $\Delta\ge0$ compares $\pi$ and $u_F$ with the true chances and the true law of the false readings, and it is zero when they agree.
 \end{theorem}
 
-Up to $\Delta$, the number that bounds the loss under every announced failure also bounds it when no failure is announced, and nothing has to be trained for this. A network trained on examples of faults has no such bound for faults of other kinds. Absurd values lose all influence (Supplementary Note, Section~@@sec_silent@@). By Theorem~\ref{thm:imagine}, the same weights protect any predictor: a set $F$ is drawn, its readings are dropped and imagined again, and the predictor answers the completed row.
+Up to $\Delta$, the number that bounds the loss under every announced failure also bounds it when no failure is announced, and nothing has to be trained for this. A network trained on examples of faults has no such bound for faults of other kinds. Absurd values lose all influence. By Theorem~\ref{thm:imagine}, the same weights protect any predictor: a set $F$ is drawn, its readings are dropped and imagined again, and the predictor answers the completed row (Supplementary Note, Section~@@sec_silent@@).
 
 \subsection{Intervals that hold whatever the sensors do}\label{sec:certificate}
 

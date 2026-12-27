@@ -7,7 +7,7 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]; draft = '--draft' in sys.argv
 MAIN = ['front', 'part_intro', 'part_theory', 'part_model', 'part_results', 'part_discussion', 'part_methods', 'part_methods_end', 'back']
-SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_results', 'si_earlier', 'si_back']
+SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_operation', 'si_snow', 'si_results', 'si_earlier', 'si_back']
 V = {}
 for f in ('values.json', 'text.json'):
     p = R / 'tools' / f
@@ -35,6 +35,7 @@ words = lambda s: len(re.findall(r"[A-Za-z0-9][A-Za-z0-9,.'\-]*", prose(s)))
 tabs = re.findall(r'\\label\{(tab:[^}]+)\}', fill('\n'.join(read(p) for p in SUPP)))                 # Supplementary Tables in the order of their numbers
 V |= {'num_' + t[6:].replace('-', '_'): str(i) for i, t in enumerate(tabs, 1) if t.startswith('tab:s-')}                       # tab:s-pairs -> num_pairs, for the main text
 V |= {'sec_' + l: str(i) for i, l in enumerate(re.findall(r'\\section\{[^\n]*\}\\label\{sn:([^}]+)\}', '\n'.join(read(p) for p in SUPP)), 1)}     # numbers of the sections of the Supplementary Note, for the main text
+V |= {'num_' + l.replace('-', '_') + '_cor': str(i) for i, l in enumerate(re.findall(r'\\begin\{corollary\}(?:\[[^\]]*\])?\\label\{cor:s-([^}]+)\}', '\n'.join(read(p) for p in SUPP)), 1)}     # numbers of the corollaries, for the main text
 bib = set(re.findall(r'@\w+\{([^,]+),', (R / 'references.bib').read_text(encoding='utf-8')))
 bad = []
 for out, parts in (('main', MAIN), ('supplementary', SUPP)):

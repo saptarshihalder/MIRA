@@ -24,6 +24,11 @@
 
 \raggedbottom
 
+% tables that are wider than the text are centred on the page
+\makeatletter
+\renewenvironment{table}[1][]{\begin{tableorg}[#1]\begin{center}\leftskip=0pt plus 1fil minus 90pt \rightskip=\leftskip\begin{threeparttable}\tablebodyfont}{\end{threeparttable}\end{center}\end{tableorg}}
+\makeatother
+
 \hypersetup{bookmarksdepth=2}
 \begin{document}
 

@@ -2,7 +2,7 @@
 
 The networks were trained on seven public sensor networks for river flow in the USA, air pressure and temperature in Germany, and fine particles and nitrogen dioxide in the United Kingdom. A window supplies $48$ calibration rows and $48$ queries, drawn at random from its instants, and its target sensor was never a training target. The main score is the continuous ranked probability score (CRPS), which generalizes the absolute error to predictive distributions. The main comparison is with a \emph{matched transformer}, a network of the same size with the same inputs, training data and prediction loss, which writes every answer freely.
 
-A first version with Gaussian worlds only and without a reader was @@pct_plain_3@@ to @@pct_plain_0@@\% less accurate than the matched transformer (Supplementary Note, Section~@@sec_results@@). The mosaic states and the reader were added for this reason.
+A first version with Gaussian worlds only and without a reader was @@pct_plain_3@@ to @@pct_plain_0@@\% less accurate than the matched transformer (Supplementary Note, Section~@@sec_results@@). The mosaic states and the reader were added therefore.
 
 @@res_second@@
 
@@ -11,7 +11,7 @@ A first version with Gaussian worlds only and without a reader was @@pct_plain_3
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_second.pdf}
-\caption{\textbf{Second test: the networks of the training, on later days.} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Bands are $95\%$ intervals over the $@@groups2@@$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
+\caption{\textbf{Second test: the networks of the training, on later days.} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Green: TabPFN-3.5, on every third target and relative to the averages of three matched transformers. Bands are $95\%$ intervals over the $@@groups2@@$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
 \end{figure}
 
 \subsection{New networks and silent failures}\label{sec:third}
