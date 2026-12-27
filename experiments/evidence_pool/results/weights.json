@@ -447,6 +447,82 @@
    "dev": true
   }
  },
+ "p_joint_s1": {
+  "role": "conditions of operation, writer after further training with the calibration first",
+  "sha256": "6c3831c2d9e7d2ec9f5fa96158e17e3edbbae706ef44bba598da679ebbcc0b3a",
+  "bytes": 3726065,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/g_joint_s1"
+  }
+ },
+ "p_plain_s1": {
+  "role": "conditions of operation, reader after further training with the calibration first",
+  "sha256": "73b4ca8b963c760e1db605ec6501fde0fc9f1678bb7c05210a1b3214b2302151",
+  "bytes": 3550177,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/f_plain_s1"
+  }
+ },
+ "q_plain_s1": {
+  "role": "third test, matched transformer trained on silent faults",
+  "sha256": "798fa7ff6546fc7418f94553e6386946753419c75db6465eed9a3b10ee717110",
+  "bytes": 3550113,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": false,
+   "start": "runs/f_plain_s1"
+  }
+ },
+ "q_plain_s2": {
+  "role": "third test, matched transformer trained on silent faults",
+  "sha256": "5297e2e2a8ab22a32e08f6342ab4d5b94684803f1abcb194156be25efbb9fd58",
+  "bytes": 3550113,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 2,
+   "cell": 1,
+   "dev": false,
+   "later": false,
+   "start": "runs/f_plain_s2"
+  }
+ },
  "r_joint_long": {
   "role": "development",
   "sha256": "ed347d280f38b594da46f2335c90fe759254c28abbeb2cf3a2e7a6dc4be25d97",
@@ -649,6 +725,158 @@
    "seed": 1,
    "cell": 1,
    "dev": true
+  }
+ },
+ "u_joint": {
+  "role": "conditions of operation, writer of UPT: weights before and after further training averaged",
+  "sha256": "c83eabb3e1885dda26e77511aa9ed0f32421b8d648737d5c26007de296538abf",
+  "bytes": 3720919,
+  "kind": "joint",
+  "weights": 923938,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/g_joint_s1"
+  }
+ },
+ "u_plain": {
+  "role": "conditions of operation, reader of UPT: weights before and after further training averaged",
+  "sha256": "ebcebbb88ec79afd0f3d2d5c2ffa8409261c65fabd958a6ae4d7ca2bcf7dbfdc",
+  "bytes": 3545641,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "any",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/f_plain_s1"
+  }
+ },
+ "w_plain_s1": {
+  "role": "failures during the calibration, matched transformer trained on this situation",
+  "sha256": "95a8d7f2c9d16acdf111d56ac2cb2fd90ebbcf405d8355728c36e952f95a4b03",
+  "bytes": 3550177,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": false,
+   "start": "runs/f_plain_s1"
+  }
+ },
+ "w_plain_s2": {
+  "role": "failures during the calibration, matched transformer trained on this situation",
+  "sha256": "e4bd11e7302217e35c2c023d04bb1b763d2b7a28724d75e0a64038ecf18448f8",
+  "bytes": 3550177,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 3000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 2,
+   "cell": 1,
+   "dev": false,
+   "later": false,
+   "start": "runs/f_plain_s2"
+  }
+ },
+ "x_plain_s1": {
+  "role": "conditions of operation, matched transformer after further training on silent failures with the calibration first",
+  "sha256": "3a96cd809ea3f69ba0fd6e1b46111bd540fdded7159775e3611dd3ec7b7a91c9",
+  "bytes": 3550177,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/w_plain_s1"
+  }
+ },
+ "x_plain_s2": {
+  "role": "conditions of operation, matched transformer after further training on silent failures with the calibration first",
+  "sha256": "92746c7097d77c592a8545ee475cac0c0e27994d2ee05904b75fa05b9b8db445",
+  "bytes": 3550177,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 2,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/w_plain_s2"
+  }
+ },
+ "y_plain_s1": {
+  "role": "conditions of operation, opponent: weights of w_plain and x_plain averaged",
+  "sha256": "f84b33e7fad0e79c828036d8a72c51d45db5455d634a1c8ba67fa3dd6e72a5e2",
+  "bytes": 3545641,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 1,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/w_plain_s1"
+  }
+ },
+ "y_plain_s2": {
+  "role": "conditions of operation, opponent: weights of w_plain and x_plain averaged",
+  "sha256": "46ca909767d152bd2e7da66edb02c6d8636699691a517e36448ade4136c40c9d",
+  "bytes": 3545641,
+  "kind": "plain",
+  "weights": 881133,
+  "settings": {
+   "steps": 1000,
+   "batch": 64,
+   "lr": 0.0005,
+   "lam": 0.1,
+   "drop": "none",
+   "seed": 2,
+   "cell": 1,
+   "dev": false,
+   "later": true,
+   "start": "runs/w_plain_s2"
   }
  }
 }

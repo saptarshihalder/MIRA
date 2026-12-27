@@ -5,7 +5,7 @@ the same queries (their squared errors are reproduced from the stored means); (5
 import sys
 import numpy as np
 import torch
-import data, analyze, realdata
+import data, analyze
 from evaluate import crossfit
 
 torch.set_num_threads(3)

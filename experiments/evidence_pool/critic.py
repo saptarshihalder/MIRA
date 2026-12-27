@@ -13,7 +13,7 @@ With --tune the reader itself is trained as well, on the real rows and on the an
 
     python critic.py --writer runs/n_any --reader runs/n_reader --out runs/c_any --steps 1500 --device cuda --dev
 """
-import argparse, json, math, time
+import argparse, math, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np

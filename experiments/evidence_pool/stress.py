@@ -9,7 +9,7 @@ dirty   one or three sensors fail at a random instant of the window in one of th
 Twenty-four windows of each network, scores in standard deviations of the 48 calibration targets, ratios averaged over the groups as in the third test. Planned after the primary results of the third
 test had been read; nothing was chosen from it.
 """
-import argparse, json, math, time
+import argparse, json, time
 from pathlib import Path
 import numpy as np
 import torch

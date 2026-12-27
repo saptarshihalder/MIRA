@@ -7,7 +7,7 @@ readings u ~ Q(u | x_S). Here r is the matched transformer, and the mean is take
 import math
 import torch
 from evaluate import pool_worlds
-from joint import ESCAPE, LOG2PI, SIZES, factored
+from joint import LOG2PI, SIZES, factored
 from mosaic import snap, step
 
 

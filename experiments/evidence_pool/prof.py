@@ -1,6 +1,6 @@
 import torch, time, sys
 import data, plain
-from joint import JointNet, predictive, mix_logpdf, condition
+from joint import JointNet, predictive, mix_logpdf
 from train import take
 torch.set_num_threads(int(sys.argv[1]) if len(sys.argv) > 1 else 6); torch.manual_seed(0)
 p = data.pool(list(data.NETS), 'train', 10, 4); b = take(p, torch.arange(32))

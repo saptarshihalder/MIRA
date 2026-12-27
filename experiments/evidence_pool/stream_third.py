@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import data, faults, silent, stream, third, unseen
-from analyze_second import interval, ratio
+from analyze_second import ratio
 from analyze_third import networks, read
 from certify import turn
 from evaluate import load, predict

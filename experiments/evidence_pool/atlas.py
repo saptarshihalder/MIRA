@@ -6,7 +6,7 @@ The cost of a pattern is the increase of the log loss at the reporting step over
 the same increase for samples (x, y) of the written density itself, that is, an estimate of the information about the
 target that the lost readings carry beyond the surviving ones, under Q.
 """
-import argparse, math, time
+import argparse, time
 from pathlib import Path
 import numpy as np
 import torch

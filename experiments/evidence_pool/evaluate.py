@@ -8,7 +8,7 @@ equal-weight pool of its predictions.
 combination with a foundation model needs; no test target enters them.
 Runs called 'closed' are the closed-form Gaussian of the window, without any network.
 """
-import argparse, json, math, time
+import argparse, math, time
 from dataclasses import replace
 from pathlib import Path
 import numpy as np

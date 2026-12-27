@@ -18,7 +18,7 @@ reports       all half hours of 10 to 21 March in the order of time, scored wher
 Scores are in standard deviations of the calibration targets. The networks never saw these data. An earlier method of this project was developed on them with all readings
 outside 0 to 50 degrees removed.
 """
-import argparse, json, math, time
+import argparse, json, time
 from pathlib import Path
 import numpy as np
 import pandas as pd

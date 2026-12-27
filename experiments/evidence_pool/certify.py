@@ -23,7 +23,6 @@ import faults
 import third
 from evaluate import load, predict
 from joint import predictive, escape
-from silent import patterns
 
 ALPHA = (.05, .1); LOST = (0, 3, 6, 9); GRID = np.arange(-6, 6.01, .5); NS, LEAST, REPORTS = 48, 39, 6
 

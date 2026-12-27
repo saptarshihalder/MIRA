@@ -9,7 +9,7 @@ Writes <name>.npz (V, ts, ids: the new rows only) and <name>.json (source, time 
 --missing: ask again for the stations of a stored network that have no new data, because the server did not answer, and add them.
 --check: fetch the last days of the first snapshots instead and compare them with the stored values; no file is written.
 """
-import argparse, hashlib, io, json, sys, time, warnings, zipfile
+import argparse, hashlib, io, json, time, warnings, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np

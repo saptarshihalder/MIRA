@@ -10,7 +10,7 @@ UPT is half U and half D. Output for every network: the mean over the 48 queries
 of the calibration targets), of the log loss at the reporting step, and of the coverage of the central 90% interval.
 --prefix dev_ --nets usgs_ny,...: the development windows, on which the script was tried.
 """
-import argparse, itertools, json, math, time
+import argparse, itertools, json, time
 from pathlib import Path
 import numpy as np
 import torch

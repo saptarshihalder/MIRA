@@ -1,5 +1,5 @@
 """Exactness checks: conditioning against brute-force multivariate normals, coherence across sensor subsets, timing."""
-import math, time
+import time
 import numpy as np
 import torch
 from scipy.stats import multivariate_normal as mvn

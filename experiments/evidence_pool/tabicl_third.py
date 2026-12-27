@@ -30,7 +30,6 @@ from complete import fill
 from evaluate import load, nested_masks
 from fetch_third import NETS
 from joint import escape, mix_logpdf, predictive
-from mosaic import step
 from score_third import ROWS, SETS, detector
 from train import take
 
