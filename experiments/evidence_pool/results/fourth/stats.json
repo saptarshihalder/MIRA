@@ -1,0 +1,113 @@
+{
+ "mix": {
+  "windows": 823,
+  "lost": {
+   "0": {
+    "ratio": 0.9596368702552267,
+    "low": 0.946028211934765,
+    "high": 0.9734412897368744,
+    "groups": 37,
+    "better": 34,
+    "verdict": "more accurate"
+   },
+   "3": {
+    "ratio": 0.9065342380320834,
+    "low": 0.8862950177683567,
+    "high": 0.92723563627117,
+    "groups": 37,
+    "better": 37,
+    "verdict": "more accurate"
+   },
+   "6": {
+    "ratio": 0.8074612215766255,
+    "low": 0.7651377980113857,
+    "high": 0.8521257557064436,
+    "groups": 37,
+    "better": 37,
+    "verdict": "more accurate"
+   },
+   "9": {
+    "ratio": 0.6454534052858307,
+    "low": 0.5787220770595747,
+    "high": 0.7198793944613734,
+    "groups": 37,
+    "better": 37,
+    "verdict": "more accurate"
+   }
+  }
+ },
+ "later": {
+  "windows": 407,
+  "lost": {
+   "0": {
+    "ratio": 0.9061425143150577,
+    "low": 0.8207572026950075,
+    "high": 1.0004106617073847,
+    "groups": 37,
+    "better": 26,
+    "verdict": "as good as"
+   },
+   "3": {
+    "ratio": 0.8824533545912074,
+    "low": 0.8062493752066919,
+    "high": 0.9658598778196136,
+    "groups": 37,
+    "better": 30,
+    "verdict": "more accurate"
+   },
+   "6": {
+    "ratio": 0.8538882554532504,
+    "low": 0.7849899286005745,
+    "high": 0.9288337674609776,
+    "groups": 37,
+    "better": 32,
+    "verdict": "more accurate"
+   },
+   "9": {
+    "ratio": 0.8153605300180313,
+    "low": 0.7446372242019839,
+    "high": 0.8928009133894085,
+    "groups": 37,
+    "better": 33,
+    "verdict": "more accurate"
+   }
+  }
+ },
+ "roll": {
+  "windows": 1225,
+  "lost": {
+   "0": {
+    "ratio": 0.9923028018850351,
+    "low": 0.9338047827571953,
+    "high": 1.054465418051859,
+    "groups": 37,
+    "better": 20,
+    "verdict": "not shown"
+   },
+   "3": {
+    "ratio": 0.9603852821777885,
+    "low": 0.9077509825352842,
+    "high": 1.0160714865300178,
+    "groups": 37,
+    "better": 22,
+    "verdict": "as good as"
+   },
+   "6": {
+    "ratio": 0.9064453388307854,
+    "low": 0.8499446158045235,
+    "high": 0.9667019909412837,
+    "groups": 37,
+    "better": 29,
+    "verdict": "more accurate"
+   },
+   "9": {
+    "ratio": 0.7705342157264191,
+    "low": 0.6976298689372099,
+    "high": 0.8510572784241921,
+    "groups": 37,
+    "better": 33,
+    "verdict": "more accurate"
+   }
+  }
+ }
+}

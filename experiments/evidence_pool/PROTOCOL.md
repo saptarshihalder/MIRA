@@ -1632,3 +1632,19 @@ The weights of R1 did not reach this machine: the copies in two parts that the n
 Development numbers of (A) (ratio of the mean CRPS to TabPFN-3.5 with time, geometric mean over the twelve networks; 0, 3, 6 and 9 lost sensors): calibration rows between the reports 0.955, 0.915, 0.830, 0.678; calibration first 0.792, 0.785, 0.768, 0.762; past data only 0.968, 0.945, 0.885, 0.777. Mean of the twelve logarithms -0.182 (geometric mean 0.834).
 
 For the record, R1 alone on the same windows, as scored by the notebook on Colab after its training (23,250 steps): between the reports 0.956, 0.916, 0.828, 0.677; calibration first 0.777, 0.769, 0.741, 0.728; past data only 0.967, 0.939, 0.881, 0.776.
+
+### Outcome of item 13 (fourth test: seven new networks, UPT with a clock against TabPFN-3.5 with a time column), 28 December 2026, 01:41 (IST)
+
+UPT is candidate (A), scored once. CRPS ratio of UPT to TabPFN-3.5 with time: mean over the groups (network and period, 37 per design) of the logarithm of the ratio of the mean CRPS, t interval at the level 1 - .05/12; in brackets the number of groups in which UPT is better (`results/fourth/stats.json`):
+
+| design (windows) | no lost sensor | 3 lost | 6 lost | 9 lost |
+|---|---|---|---|---|
+| calibration rows between the reports (823) | 0.960 [0.946, 0.973], more accurate (34) | 0.907 [0.886, 0.927], more accurate (37) | 0.807 [0.765, 0.852], more accurate (37) | 0.645 [0.579, 0.720], more accurate (37) |
+| calibration first (407) | 0.906 [0.821, 1.000], as good as (26) | 0.882 [0.806, 0.966], more accurate (30) | 0.854 [0.785, 0.929], more accurate (32) | 0.815 [0.745, 0.893], more accurate (33) |
+| past data only (1225) | 0.992 [0.934, 1.054], **not shown** (20) | 0.960 [0.908, 1.016], as good as (22) | 0.906 [0.850, 0.967], more accurate (29) | 0.771 [0.698, 0.851], more accurate (33) |
+
+**UPT is more accurate than TabPFN-3.5 with time in nine of the twelve conditions.** With the calibration first and no lost sensor the upper end of the interval is 1.0004, so the lead is not shown at the planned level. With past data only, UPT and TabPFN-3.5 are level when no sensor is lost, as the development windows had made likely, and "as good as" with three lost sensors.
+
+*Per network*, no lost sensor: between the reports all seven below one (0.92 Switzerland, 0.94 soil moisture, 0.95 Finland, 0.96 France and Singapore, 0.97 Wellington, 0.98 Ireland); calibration first from 0.66 (Switzerland) to 1.03 (France); past data only 0.90 (Switzerland, Finland), 0.97 (Ireland), 1.00 (soil moisture), 1.01 (France, Singapore), 1.06 (Wellington).
+
+*Checks*: `check_fourth.py` gives the same ratios and intervals (largest difference 1e-16).
