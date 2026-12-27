@@ -34,6 +34,11 @@ acknowledgement of Peter Bodik, Wei Hong, Carlos Guestrin, Sam Madden, Mark Pask
 humidity in percent, which the same sensors sent in the same messages, together with the same voltages. The two tables in
 `experiments/evidence_pool/example` hold the readings of one target of this record and of its eleven input sensors.
 
+**The snow stations** (`snow/depth.npz`, `water.npz`, `air.npz`, `stations.json`). Daily snow depth and snow water equivalent in inches and mean air temperature in degrees Fahrenheit of the 919 automatic
+stations of the Snow Telemetry network, October to June of the winters 2016/17 to 2025/26, downloaded on 27 December 2026 by `snow.py` from the public service of the Natural Resources Conservation Service,
+US Department of Agriculture, <https://wcc.sc.egov.usda.gov/awdbRestApi>; public domain. `value` is the value after the review of the experts, `raw` the reading as the station sent it, `check` the flag of
+the automatic check and `review` the state of the review (A approved, P provisional, R raw).
+
 **Format.** Every `.npz` file holds `V` (time, station; 32-bit floating point), `ts` (UTC) and `ids` (station numbers); the files of `v10`, `v16` and
 `v17` also hold `lat` and `lon`. The `.json` file of the same name describes the origin of the file. In `v16`, `v17`, `second` and `third` it also contains the
 first 16 characters of the SHA-256 digest of `V`. The scripts that made the files are `fetch_v9.py`, `fetch_v10.py`, `fetch_v16.py` and `fetch_v17.py` in

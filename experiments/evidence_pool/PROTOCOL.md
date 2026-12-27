@@ -1554,3 +1554,52 @@ Further ratios (95% intervals) on the same reports, relative to TabPFN-3.5 with 
     *Seen before.* The numbers of false readings and pictures of single failures in all ten winters since 2016/17, because the test was designed from them. No system has answered a report of the last three winters. Development used the winters 2019/20 to 2022/23. A calibration on earlier winters failed for every system and was given up; what the checked days say about the raw
     readings of every station brought no gain; the rule of the repair was changed once (before: the median of the answer for every reading that was called false). Two runs of the program on these winters, with 240 and 300 runs for depth and water equivalent, gave (99% intervals): (a) .78 [.66, .92] and .70 [.58, .84]; (b) .96 [.94, .99] and .93 [.89, .97]; (c) 1.00 [.97, 1.03]
     and 1.00 [.96, 1.03]; (d) .98 [.89, 1.08] and .99 [.93, 1.05]; (e) 98.6 and 99.0%. The mean error of the repaired record was .48 times that of the raw one for the depth and 1.36 times for the water equivalent (second run). Everything is reported, whatever it shows.
+
+### Outcome of item 12 (snow stations of the western United States), 27 December 2026, 10:45 (IST)
+
+The plan was published at 01:51, the data were downloaded from 01:52 to 01:56, and all 2,060 runs (860 depth, 900 water equivalent, 300 air temperature) were scored once; the scoring was finished at 02:44. Nothing was changed in between. **Three expectations are met, one is missed, and one comparison is better than expected.**
+
+* (a) **Met.** On reports with at least one false input, the error of UPT is 26% lower than that of the transformers that trust all readings: 0.743 [0.659, 0.836] (99% interval, 63 of 74 groups).
+* (b) **Met.** Over all reports it is 4% lower than that of the transformers with the classical detector: 0.956 [0.919, 0.995] (64 of 76 groups).
+* (c) **Not met.** Over all reports UPT, which is told nothing, has 1.040 [0.998, 1.083] times the error of the transformers that are told every false reading; the upper end is above the limit of 1.02. A few groups cause most of this (median of the groups 1.004; with the same weight for every run 1.014). The same distance is seen on reports without any false input, so it does not come from failures that were missed.
+* (d) **Better than expected.** On reports with a false input, the error of UPT is 5% lower than that of the transformers trained on artificial faults: 0.948 [0.903, 0.995] (49 of 74 groups). No lead had been expected. Over all reports there is none (1.000).
+* (e) **Met.** The certified intervals that allow for one false input (a = .05) contain 99.2 [98.7, 99.6]% of the targets on random days (guarantee 90%), at 1.44 times the length of the ordinary interval. The ordinary interval covers 96.7% on these days, because false inputs are rare there (9% of the days).
+
+CRPS ratios, geometric mean over the groups of quantity, winter and state, 95% intervals:
+
+| reports | runs, groups, reports | UPT / trust all readings | UPT / trained on artificial faults | UPT / with the classical detector | UPT / told every false reading | UPT / linear regression with the detector | UPT / interpolation in time (mean absolute error) |
+|---|---|---|---|---|---|---|---|
+| snow, with a false input | 961, 74, 12889 | 0.743 [0.679, 0.812] | 0.948 [0.914, 0.983] | 0.971 [0.938, 1.005] | 1.046 [1.015, 1.078] | 0.539 [0.503, 0.577] | 0.891 [0.699, 1.135] |
+| one false input | 961, 74, 11252 | 0.750 [0.686, 0.819] | 0.948 [0.914, 0.983] | 0.971 [0.938, 1.007] | 1.051 [1.024, 1.079] | 0.543 [0.508, 0.581] | 0.882 [0.690, 1.129] |
+| two | 176, 50, 1353 | 0.686 [0.554, 0.850] | 0.941 [0.888, 0.997] | 0.914 [0.862, 0.970] | 1.039 [0.947, 1.139] | 0.445 [0.366, 0.542] | 1.143 [0.699, 1.870] |
+| three or more | 47, 24, 284 | 0.647 [0.423, 0.989] | 1.058 [0.853, 1.311] | 1.059 [0.877, 1.280] | 1.115 [0.905, 1.374] | 0.461 [0.293, 0.725] | 1.359 [0.307, 6.021] |
+| no false input | 1755, 76, 157329 | 1.046 [1.010, 1.084] | 1.010 [0.984, 1.036] | 0.971 [0.927, 1.018] | 1.046 [1.010, 1.084] | 0.570 [0.532, 0.610] | 0.651 [0.601, 0.706] |
+| snow, all reports | 1759, 76, 170218 | 1.007 [0.973, 1.041] | 1.000 [0.978, 1.022] | 0.956 [0.928, 0.986] | 1.040 [1.008, 1.072] | 0.560 [0.533, 0.589] | 0.651 [0.604, 0.701] |
+| depth, with a false input | 552, 38, 6442 | 0.696 [0.614, 0.789] | 0.945 [0.891, 1.001] | 0.957 [0.903, 1.014] | 1.056 [1.007, 1.107] | 0.592 [0.540, 0.648] | 0.725 [0.594, 0.885] |
+| depth, all | 860, 38, 81149 | 0.976 [0.943, 1.010] | 0.991 [0.971, 1.011] | 0.960 [0.943, 0.976] | 1.027 [1.005, 1.049] | 0.610 [0.588, 0.632] | 0.621 [0.561, 0.686] |
+| water, with a false input | 409, 36, 6447 | 0.795 [0.697, 0.906] | 0.951 [0.909, 0.996] | 0.986 [0.946, 1.027] | 1.035 [0.996, 1.076] | 0.488 [0.444, 0.537] | 1.107 [0.704, 1.742] |
+| water, all | 899, 38, 89069 | 1.038 [0.979, 1.101] | 1.009 [0.970, 1.050] | 0.953 [0.898, 1.011] | 1.053 [0.992, 1.117] | 0.515 [0.472, 0.563] | 0.682 [0.609, 0.764] |
+| air, with a false input | 81, 16, 2065 | 0.424 [0.237, 0.760] | 0.946 [0.846, 1.057] | 0.922 [0.887, 0.957] | 1.015 [0.957, 1.075] | 0.898 [0.816, 0.989] | 0.268 [0.208, 0.345] |
+| air, all | 300, 36, 30419 | 0.980 [0.963, 0.998] | 0.982 [0.976, 0.989] | 0.962 [0.956, 0.969] | 0.998 [0.980, 1.017] | 0.856 [0.840, 0.873] | 0.207 [0.184, 0.232] |
+
+*Recognized false inputs / true ones called false:* depth and water 56% / 1.3% (detector 48% / 3.7%), air 12% / 0.2% (detector 24% / 1.8%). Coverage of the central 90% interval of UPT: 89% over all snow reports, 88% with a false input.
+
+*Certified intervals*, coverage in percent [95% interval], length relative to k = 0, share of empty intervals in percent (mean of the runs):
+
+| sample, false inputs at most, a | days | k = 0 | k = 1 | k = 2 |
+|---|---|---|---|---|
+| snow, random, any, 0.05 | 2328 | 96.6 [95.7, 97.6], 1.00, 0.0 | 99.1 [98.7, 99.6], 1.44, 0.0 | 99.6 [99.4, 100.0], 1.87, 0.0 |
+| snow, random, any, 0.1 | 2328 | 92.3 [91.2, 94.1], 1.00, 0.0 | 97.6 [97.0, 98.5], 1.49, 0.0 | 99.0 [98.7, 99.6], 1.91, 0.0 |
+| snow, input, any, 0.05 | 791 | 93.4 [92.1, 97.3], 1.00, 0.0 | 98.7 [97.9, 100.0], 1.43, 0.0 | 100.0 [100.0, 100.0], 1.88, 0.0 |
+| snow, input, any, 0.1 | 791 | 88.3 [86.7, 93.7], 1.00, 0.0 | 97.1 [95.4, 99.4], 1.48, 0.0 | 98.4 [97.8, 100.0], 1.94, 0.0 |
+| air, random, any, 0.05 | 364 | 94.8 [91.4, 97.2], 1.00, 0.0 | 99.5 [99.0, 100.0], 1.49, 0.3 | 99.7 [99.4, 100.0], 1.91, 0.3 |
+| air, random, any, 0.1 | 364 | 92.0 [85.9, 96.7], 1.00, 0.0 | 97.5 [95.5, 99.6], 1.50, 0.3 | 99.7 [99.4, 100.0], 1.94, 0.3 |
+| air, input, any, 0.05 | 89 | 94.4 [86.6, 100.0], 1.00, 0.0 | 92.7 [74.1, 100.0], 1.40, 7.3 | 99.2 [98.1, 100.0], 1.75, 0.8 |
+| air, input, any, 0.1 | 89 | 93.5 [86.0, 100.0], 1.00, 0.0 | 91.1 [72.8, 100.0], 1.46, 7.3 | 99.2 [98.1, 100.0], 1.88, 0.8 |
+
+*Repair of the record.* **The expected gain for the depth is not shown.** The mean error of the repaired record is 0.65 [0.36, 1.15] times that of the raw one; the interval contains one. The number of wrong values does not fall: 1.45 [0.89, 2.40] for the depth and 1.38 [0.97, 2.00] for the water equivalent, whose mean error is 1.11 [0.73, 1.64] times that of the raw record. False readings are too rare (1%) for a rule that calls 1.3% of the true ones false. UPT is no tool for the automatic repair of this record.
+
+*Air temperature.* The error is lower than with trust on reports with a false input (0.424 [0.237, 0.760]), which had not been expected; over all reports the difference is 2%.
+
+*Checks* (`check_snow.py`, written after the scoring). A second computation from the single scores gives the same ratios, intervals and certified shares, and every false reading was found again in the published data. Without one winter, one state or one quantity, the ratios lie between 0.666 and 0.813 (a), 0.938 and 0.968 (b), 1.024 and 1.055 (c), 0.910 and 0.983 (d).
+Exchanging whole groups at random gives P = 0.00005, 0.0012, 0.0015 and 0.0041. Only targets with an approved final value (95% intervals): (a) 0.787 [0.724, 0.857], (b) 0.952 [0.922, 0.982], (c) 1.021 [0.996, 1.047], (d) 0.969 [0.934, 1.005]; the lead in (d) is then no longer shown.

@@ -174,4 +174,5 @@ once timing_third $P timing_third.py --panels dev_third_panels --out results/tim
 [ -f ../../data_snapshots/snow/depth.npz ] || once snow_fetch $P snow.py --fetch ../../data_snapshots/snow             # ten winters of the snow stations, as sent and after the review of the experts
 four snow $P snow.py --out results/snow                                                                           # real silent failures in the winters 2023/24 to 2025/26
 once snow_analysis $P snow.py --summary results/snow --out results/snow/analysis.json
+once snow_check $P check_snow.py --out results/snow/check.json
 echo "all steps finished"
