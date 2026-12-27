@@ -4,6 +4,7 @@ from torch import nn
 from joint import bounded, escape, pairs, tail
 from plain import PlainNet
 from kriging import kriging
+from bank import bank32
 F = nn.functional; TF = 9; DAY, TIDE = 2 * math.pi / 24, 2 * math.pi / 12.4206; TAUS = (1.5, 6., 24., 96.)
 
 
@@ -18,7 +19,7 @@ class ClockNet(PlainNet):
         self.tb = nn.ModuleList(nn.Linear(TF, heads, bias=False) for _ in range(layers)); self.tp = nn.Linear(TF, 1, bias=False)
         self.ta = nn.Linear(6, d); self.kq, self.kk, self.kt = nn.Linear(d, d, bias=False), nn.Linear(d, d, bias=False), nn.Linear(d, 3 * H); self.kout = nn.Linear(d, 3 * 2 * H)
         for m in (*self.tb, self.tp, self.ta, self.kt, self.kout): nn.init.zeros_(m.weight)
-        self.krige = krige
+        self.krige = krige; self.kfun = bank32 if krige == 'bank32' else kriging      # the exact expert: the 22 kernels of kriging.py, or the 32 of bank.py
         if krige:                                                              # the exact expert: its answer is an input, and its kernels are further components
             self.kin = nn.Linear(9, d); self.kgate = nn.Linear(d, 4)
             for m in (self.kin, self.kgate): nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
@@ -42,7 +43,7 @@ class ClockNet(PlainNet):
             e = torch.where((D * s >= 0) & (own < .5), (D * s), 1e9); v, j = e.min(-1); ok = (v < 1e8).float(); near += [sy.gather(1, j) * ok, res.gather(1, j) * ok, ((v.clamp_max(1e4) + .1).log() / 4)]
         near = self.ta(torch.stack(near, -1))
         if self.krige:
-            KW, KM, KV, ev = kriging(b, qx, qm); p = KW.exp(); km = (p * KM).sum(-1); kv = (p * (KV + (KM - km[..., None]) ** 2)).sum(-1); ks = kv.sqrt(); far = (km - yhat) / vhat.sqrt()
+            KW, KM, KV, ev = self.kfun(b, qx, qm); p = KW.exp(); km = (p * KM).sum(-1); kv = (p * (KV + (KM - km[..., None]) ** 2)).sum(-1); ks = kv.sqrt(); far = (km - yhat) / vhat.sqrt()
             near = near + torch.cat((near.new_zeros(B, n, near.shape[-1]), self.kin(torch.stack((km, ks.log() / 2, far.clamp(-6, 6), ev, (p * KW).sum(-1) / 3, ((p * (KM - km[..., None]) ** 2).sum(-1) / kv).sqrt(), (kv / vhat).log().clamp(-12, 6) / 4, lg((qx[:, :, None] - sx[:, None]).abs().add(1e6 * (1 - both)).amin(2)).mul(qm).sum(-1) / qm.sum(-1).clamp_min(1), qm.mean(-1)), -1))), 1)
         qc, qy = f.xcell(torch.stack(cq, -1)), self.qcell(torch.stack(cqy, -1)); t = torch.cat((torch.cat((f.xcell(cx), qc), 1) + f.xcol(fx)[:, None], (torch.cat((f.ycell(cy), qy), 1) + f.ycol(fy)[:, None] + near)[:, :, None]), 2)
         ax, am, ay = torch.cat((sx, qx * qm), 1), torch.cat((sm, qm), 1), torch.cat((sy, yhat), 1); k = n + Q if self.reports else n; query = (torch.arange(k) >= n).float()[None].expand(B, k)

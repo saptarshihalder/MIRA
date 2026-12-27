@@ -4,7 +4,7 @@ DIR=os.environ.get('ATLAS','../../data_snapshots/atlas'); _N={}; SHARE=dict(iem=
 def names(): return sorted(os.path.basename(f)[:-4] for f in glob.glob(DIR+'/*.npz'))
 def net(n):
     if n not in _N:
-        if len(_N)>=60: _N.pop(next(iter(_N)))
+        if len(_N)>=int(os.environ.get('ATLAS_CACHE','60')): _N.pop(next(iter(_N)))
         d=np.load(f'{DIR}/{n}.npz'); V=d['V'].astype('float32'); ok=np.isfinite(V); D=pd.DataFrame(V); C=D.corr(min_periods=len(V)//4).abs().to_numpy(copy=True); np.fill_diagonal(C,np.nan)
         # the same instrument under another name: equal in more than half of the instants
         near=np.argsort(-np.where(np.isfinite(C),C,-1),1)[:,:40]; O=[]; st=[]
