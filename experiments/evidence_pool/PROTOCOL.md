@@ -1624,3 +1624,11 @@ Exchanging whole groups at random gives P = 0.00005, 0.0012, 0.0015 and 0.0041. 
    *Expectation from the development windows* (candidate A; 0, 3, 6, 9 lost sensors): (a) 0.955, 0.915, 0.830, 0.678; (b) 0.792, 0.785, 0.768, 0.762; (c) 0.968, 0.945, 0.885, 0.777. With past data only and no or three lost sensors, the lead lies within the uncertainty of the development windows (95% intervals 0.922 to 1.019 and 0.895 to 1.001); a tie there is reported as a tie.
 
    *Checks*: `check_fourth.py` computes the statistics a second time from the stored scores with another program. The readings of the test days, the windows and all scores are published with the outcome.
+
+### Choice of UPT for item 13, 28 December 2026, 01:27 (IST), before UPT answered any report of the fourth test
+
+The weights of R1 did not reach this machine: the copies in two parts that the notebook's last cell writes did not appear in the shared Drive folder, and at 01:16 the user decided to choose without R1. Candidates (B) and (C) therefore do not take part, and UPT is candidate (A): the readers K, P1 and P2 (2/12 each), the density network (3/12) and the bank of 32 kernels (3/12), with the weights in `clock_weights` (SHA-256 in `clock_weights/SHA256SUMS`, pushed with the plan at 21:50 on 27 December).
+
+Development numbers of (A) (ratio of the mean CRPS to TabPFN-3.5 with time, geometric mean over the twelve networks; 0, 3, 6 and 9 lost sensors): calibration rows between the reports 0.955, 0.915, 0.830, 0.678; calibration first 0.792, 0.785, 0.768, 0.762; past data only 0.968, 0.945, 0.885, 0.777. Mean of the twelve logarithms -0.182 (geometric mean 0.834).
+
+For the record, R1 alone on the same windows, as scored by the notebook on Colab after its training (23,250 steps): between the reports 0.956, 0.916, 0.828, 0.677; calibration first 0.777, 0.769, 0.741, 0.728; past data only 0.967, 0.939, 0.881, 0.776.
