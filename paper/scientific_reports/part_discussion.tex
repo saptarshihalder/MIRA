@@ -1,11 +1,9 @@
 \section{Discussion}\label{sec:discussion}
 
-@@discussion_answer@@
+Our results show that a virtual sensor can be made robust to the combinatorial variety of sensor failures by a single design decision: deriving every answer from one learned joint density. On the theoretical side, this choice turns an intractable requirement, good predictions under $2^P$ failure patterns, into a single quantity that can be trained and bounded, the excess loss of the joint density. The same quantity also controls silent failures and protects any other predictor. On the empirical side, the benefit grows exactly where conventional networks struggle: with the number of lost sensors, with silent failures and with faults of unanticipated kinds. The lead of UPT reached $@@pct3_A9@@$ to $@@pct2_A9@@\%$ with nine lost sensors, $@@pct3_B3@@\%$ against transformers trained on faults when three sensors failed silently, @@u3_pair_trained_5_pct@@\% when five failed in unseen ways and @@labpct_pair_trained_false@@\% in the laboratory, while UPT remained as accurate as equally sized transformers when all sensors worked.
 
-@@discussion_design@@
+Two findings run against common practice. First, the reader of UPT is never told which inputs are missing, although networks are usually given a mask\cite{lemorvan2020neumiss,nguyen2022tnp,pasqual2026fault}; hiding the mask is precisely what keeps all answers consistent. Second, UPT was never trained on faults, yet with two or more faulty sensors it was more accurate than transformers that had been. Robustness thus need not be learned from examples of failure; it can follow from the structure of the model.
 
-@@discussion_tests@@
+The comparison with foundation models highlights the value of exploiting the structure of the problem. Tabular foundation models are powerful general-purpose predictors, but they treat each table as a generic object. By treating time as a sensor that never fails and combining exact Gaussian-process experts with the joint density, UPT with a clock was more accurate than TabPFN-3.5 with time in @@f4_more_word@@ of twelve preregistered comparisons on seven new networks, with the largest gains under severe sensor loss.
 
-@@discussion_limits@@
-
-@@discussion_next@@
+For practice, UPT offers several properties that matter in operational monitoring. It needs only a short calibration window of $48$ rows and no examples of faults, it reports which sensors it distrusts, and its certified intervals keep their coverage under failures. It is also fast: on a graphics processor, it answers the $48$ queries of a window in @@t2_upt@@~ms. Because the theorems make no assumption that is specific to environmental data, the same approach applies wherever inputs can be missing or false in many combinations, for example in industrial process monitoring and in medical records.

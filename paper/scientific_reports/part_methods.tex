@@ -1,8 +1,8 @@
 \section{Methods}\label{sec:methods}
 
-\subsection{Prediction problem}\label{sec:m-problem}
+This section gives the details of the networks, the data, the comparison methods and the statistics.
 
-A \emph{window} is a short period of one target sensor. It supplies $n=48$ calibration rows. Row $i$ holds the readings $x_{i1},\dots,x_{iP}$ of $P=11$ input sensors, some of them missing, and the value $y_i$ of the target. A \emph{query} is another instant of the same window. It gives the readings $x_S$ of the sensors $S$ that work at that instant, and the task is to predict the density of the target value $y$. Every input and the target are first centred and divided by their standard deviation over the calibration rows, so the network never sees physical units.
+\subsection{Interaction of two sensors}\label{sec:m-problem}
 
 The interaction of sensors $j$ and $k$ in Theorem~\ref{thm:floor} is
 \begin{equation}
@@ -147,10 +147,6 @@ The networks were trained on an atlas of $330$ networks from public archives (Su
 Seven networks from services that no part of the study had used supply the fourth test: river and lake levels of the Office of Public Works in Ireland ($240$ stations, every $30$ minutes), river levels from Hub'eau in France ($204$), river flow of Greater Wellington in New Zealand ($47$), air temperature of the National Environment Agency in Singapore ($17$), soil moisture at $5$~cm of the Soil Climate Analysis Network in the United States ($190$, hourly), fine particles of the Finnish Meteorological Institute ($55$, hourly) and air temperature of MeteoSwiss ($146$, hourly). Stations, targets and inputs were chosen on the days from 29 November to 5 December 2026 by the rules of the third test, and the test covers 6 to 26 December 2026 (Supplementary Note, Section~@@sec_fourth@@). Windows last three days for a step of $30$ minutes and seven days otherwise, with $48$ calibration rows and $48$ reports at random instants. In the second design, the $96$ instants of every second window are put in the order of time, and the first $48$ form the calibration. In the third, the instants of every fourth window are put in the order of time, and each report is predicted from the $48$ instants just before it, sliding by eight rows.
 
 TabPFN-3.5 receives the hours since the start of the window as a twelfth column, with its eight estimators as before. UPT was chosen before it answered any report, from three candidates declared in the plan: the pool described above, the same pool with the larger reader as a fourth reader, and the larger reader with the writer and the second Gaussian process. The rule took the candidate with the smallest mean logarithm of the CRPS ratio to TabPFN-3.5 over the twelve conditions of the development windows. Comparisons are paired by window and averaged within the $@@f4_groups@@$ groups of network and period, and the $t$ intervals over the groups have the level $1-0.05/12$. UPT is called more accurate only if the whole interval lies below one, and as good as TabPFN-3.5 if its upper end is at most $1.02$.
-
-\subsection{What each part contributes}\label{sec:parts}
-
-@@res_parts3@@
 
 \subsection{Scores and statistics}\label{sec:m-stats}
 

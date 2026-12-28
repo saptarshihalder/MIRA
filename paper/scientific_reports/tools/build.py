@@ -6,7 +6,8 @@ import json, re, sys
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]; draft = '--draft' in sys.argv
-MAIN = ['front', 'part_intro', 'part_theory', 'part_model', 'part_results', 'part_discussion', 'part_methods', 'part_methods_end', 'back']
+MAIN = ['front', 'part_intro', 'part_related', 'part_problem', 'part_model', 'part_theory', 'part_setup', 'part_results', 'part_ablation', 'part_discussion', 'part_limitations', 'part_conclusion', 'part_methods', 'part_methods_end', 'back']
+TEXT = MAIN[1:MAIN.index('part_methods')]                                       # the main text in the sense of the word limit
 SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_operation', 'si_snow', 'si_fourth', 'si_results', 'si_earlier', 'si_back']
 V = {}
 for f in ('values.json', 'text.json'):
@@ -45,7 +46,7 @@ for out, parts in (('main', MAIN), ('supplementary', SUPP)):
     cites = {c.strip() for m in re.findall(r'\\cite\{([^}]+)\}', s) for c in m.split(',')}
     chk = {'unfilled': sorted(set(re.findall(r'@@(\w+)@@', s))), 'double labels': sorted({l for l in lab if lab.count(l) > 1}), 'undefined refs': sorted(refs - set(lab)), 'unknown citations': sorted(cites - bib)}
     p = prose(s[s.find('\\maketitle'):])
-    chk['first person'] = sorted(set(re.findall(r'\b(?:we|our|us|I|my|your|you|ours)\b', p, flags=re.I)) - {'US', 'i', 'Us'})
+    chk['first person singular or second person'] = sorted(set(re.findall(r'\b(?:I|my|your|you)\b', p)))
     chk['question marks'] = [p[max(0, i - 40):i + 1].replace('\n', ' ') for i in [m.start() for m in re.finditer(r'\?', p)]]
     chk['unnumbered equations'] = len(re.findall(r'(?<!\\)\\\[|\$\$|\\begin\{(?:align|equation|gather)\*\}|\\nonumber|\\notag', s))
     chk['missing figures'] = [g for g in re.findall(r'\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}', s) if not (R / g).exists()]
@@ -55,7 +56,7 @@ for out, parts in (('main', MAIN), ('supplementary', SUPP)):
     if out == 'main':
         unc = bib - cites; supp_c = {c.strip() for m in re.findall(r'\\cite\{([^}]+)\}', '\n'.join(read(q) for q in SUPP)) for c in m.split(',')}
         print('abstract words', words(fill('@@abstract@@')), '| title words', len(fill('@@title@@').split()),
-              '| main text words', {q: words(fill(read(q))) for q in MAIN[1:6]}, 'sum', sum(words(fill(read(q))) for q in MAIN[1:6]), '| methods', words(read('part_methods')) + words(read('part_methods_end')),
+              '| main text words', {q: words(fill(read(q))) for q in TEXT}, 'sum', sum(words(fill(read(q))) for q in TEXT), '| methods', words(read('part_methods')) + words(read('part_methods_end')),
               '| figures', s.count('\\begin{figure'), 'tables', s.count('\\begin{table'), '| cited', len(cites), 'cited in neither file', sorted(unc - supp_c))
         for c in re.findall(r'\\caption\{(?!\\label)(.*?)\}\s*\\label', s, flags=re.S):
             n = words(c)
