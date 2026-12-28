@@ -6,9 +6,9 @@ import json, re, sys
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]; draft = '--draft' in sys.argv
-MAIN = ['front', 'part_intro', 'part_related', 'part_problem', 'part_model', 'part_theory', 'part_setup', 'part_results', 'part_ablation', 'part_discussion', 'part_limitations', 'part_conclusion', 'part_methods', 'part_methods_end', 'back']
+MAIN = ['front', 'part_intro', 'part_related', 'part_problem', 'part_theory', 'part_results', 'part_discussion', 'part_limitations', 'part_conclusion', 'part_methods', 'part_methods_end', 'back']
 TEXT = MAIN[1:MAIN.index('part_methods')]                                       # the main text in the sense of the word limit
-SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_operation', 'si_snow', 'si_fourth', 'si_results', 'si_earlier', 'si_back']
+SUPP = ['si_front', 'si_theory', 'si_silent', 'si_theory2', 'si_method', 'si_data', 'si_second', 'si_third', 'si_operation', 'si_snow', 'si_fourth', 'si_results', 'si_earlier', 'si_methods', 'si_back']
 V = {}
 for f in ('values.json', 'text.json'):
     p = R / 'tools' / f

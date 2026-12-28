@@ -165,7 +165,7 @@ def values(R, fmt):
 
 
 def imagined_values(D, f, table):
-    """Theorem 4 on the known law: excess losses of the reader with imagined readings on all 256 patterns against the bound."""
+    """Theorem 4 on the known law: excess errors of the reader with imagined readings on all 256 patterns against the bound."""
     V = {}; F = D; m = lambda d, a: max(e for e, k in zip(d['excess'], d['alive']) if k == a)
     over = [(e - b) / s for d in F for e, b, s in zip(d['excess'], d['bound'], d['gap_se']) if e > b]; V['im_over'], V['im_over_se'] = str(len(over)), f'{max(over):.1f}'; V['im_norm_lo'], V['im_norm_hi'] = (f'{q(x for d in F for x in d["norm"]):.3f}' for q in (min, max)); V['im_more'] = f'{100 * max(d["again"][0] for d in F):.0f}'
     V['im_full_lo'], V['im_full_hi'] = (f'{q(d["full"] for d in F):.3f}' for q in (min, max)); V['im_none'] = f'{max(abs(m(d, 0)) for d in F):.4f}'; assert len(over) < 5 and max(over) < 1

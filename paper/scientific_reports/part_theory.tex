@@ -1,17 +1,17 @@
 \section{Theoretical analysis}\label{sec:theory}
 
-We now explain why this design works. We first show that the most common way of combining sensor-wise information has an irreducible error, then prove that a joint density controls all failure patterns with a single number, and finally derive guarantees for silent failures and for prediction intervals. All proofs are given in the Supplementary Note.
+This section derives the guarantees behind UPT; all proofs are in the Supplementary Note.
 
-\subsection{Why one vote per sensor cannot work}\label{sec:limit}
+\subsection{Networks that multiply one factor per sensor}\label{sec:limit}
 
-Consider two gauges, $x_1$ and $x_2$, that measure the same quantity $y$, while a common disturbance pushes one up and the other down by the same amount. Each gauge alone is unreliable, but together they are precise, because the disturbance cancels in their sum. How much a reading of $x_1$ should count therefore depends on whether $x_2$ is working, and a network that gives $x_1$ one fixed vote cannot express this. Formally, a \emph{sensor-wise network} multiplies one expert $g_j$ per working sensor,
+Consider two gauges that measure the same quantity $y$, while a common disturbance raises one reading and lowers the other. Each gauge alone is unreliable, but their sum is precise, so the weight of one gauge depends on whether the other works. A \emph{sensor-wise network} cannot represent this, because it multiplies one factor $g_j$ per working sensor,
 \begin{equation}
 q_S(y\mid x_S)\ \propto\ q_0(y)\prod_{j\in S}g_j(y,x_j) ,
 \label{eq:poe}
 \end{equation}
-where the experts can be any positive functions, computed by networks of any size.
+where the factors can be any positive functions computed by networks of any size. The next theorem gives the resulting error floor.
 
-\begin{theorem}[A floor for one vote per sensor]\label{thm:floor}
+\begin{theorem}[An error floor for sensor-wise networks]\label{thm:floor}
 Let $j$ and $k$ be two sensors. For every sensor-wise network,
 \begin{equation}
 R_{\emptyset}+R_{\{j\}}+R_{\{k\}}+R_{\{j,k\}}\ \ge\ \frac{M^2}{8+2M} .
@@ -20,24 +20,29 @@ R_{\emptyset}+R_{\{j\}}+R_{\{k\}}+R_{\{j,k\}}\ \ge\ \frac{M^2}{8+2M} .
 The number $M\ge0$ measures how strongly the two sensors interact. It depends only on the data-generating law and is defined in Methods. It is zero only if the interaction does not depend on the target.
 \end{theorem}
 
-The proof (Supplementary Note, Section~@@sec_floor@@) combines the four log predictions so that all experts cancel while the truth does not. Trained networks indeed reach this floor (Fig.~\ref{fig:floor}). For the two gauges, the smallest possible sum over \emph{all} experts is @@floor_exact@@ nats, and sensor-wise networks with @@floor_pmin@@ to @@floor_pmax@@ weights stop at @@floor_best@@ nats or above, whereas the same networks reach @@lifted_best@@ nats when each sensor votes on the target and the disturbance together. The error therefore stems from what the votes are about, not from the size of the network, and this is why the votes in UPT concern the hidden state of each world rather than the target.
+Trained networks reach this floor (Fig.~\ref{fig:floor}; proof in Supplementary Note, Section~@@sec_floor@@). For the two gauges, the smallest possible total is @@floor_exact@@ nats, and sensor-wise networks with @@floor_pmin@@ to @@floor_pmax@@ weights stop at @@floor_best@@ nats or above, whereas the same networks reach @@lifted_best@@ nats when each factor may also depend on the disturbance.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_floor.pdf}
-\caption{\textbf{One vote per sensor has a permanent error.} (a) Each gauge votes on the target $y$. (b) Each gauge votes on the target and the disturbance $u$ together. (c) Excess loss of trained networks of different size for $d=1$, summed over the four patterns of working gauges. Each dot is one network, lines join the medians, and values below $10^{-5}$ are drawn at $10^{-5}$. (d) Excess loss for different strengths of the disturbance, the exact minimum over all possible votes on $y$, and the bound of Theorem~\ref{thm:floor}.}\label{fig:floor}
+\caption{\textbf{A product of one factor per sensor has a permanent error.} (a) Each gauge contributes a factor that depends on the target $y$. (b) Each gauge contributes a factor that depends on the target and the disturbance $u$. (c) Excess error of trained networks of different size for $d=1$, summed over the four patterns of working gauges. Each dot is one network, lines join the medians, and values below $10^{-5}$ are drawn at $10^{-5}$. (d) Excess error for different strengths of the disturbance, the exact minimum over all factors in $y$, and the bound of Theorem~\ref{thm:floor}.}\label{fig:floor}
 \end{figure}
 
 \subsection{One joint density controls every failure pattern}\label{sec:guarantee}
 
-The alternative is to answer every pattern by conditioning one joint density $Q$, as UPT does (equation~\eqref{eq:conditional}). A single number then controls all $2^P$ answers, namely the excess loss of the joint density,
+The alternative is to answer every pattern by conditioning one joint density $Q$ of the target and all readings,
+\begin{equation}
+q_S(y\mid x_S)=Q(y\mid x_S) .
+\label{eq:conditional}
+\end{equation}
+The next theorem shows that the error of all $2^P$ answers is then controlled by the excess error of the joint density,
 \begin{equation}
 J=\mathbb{E}\!\left[\log\frac{p(y,x)}{Q(y,x)}\right] ,
 \label{eq:joint}
 \end{equation}
 where $p(y,x)$ is the true joint density.
 
-\begin{theorem}[One number bounds every failure]\label{thm:one}
+\begin{theorem}[One joint error bounds every failure pattern]\label{thm:one}
 Let $q_S$ come from one joint density $Q$ by equation~\eqref{eq:conditional}. Then, for every set $S$ of working sensors and every larger set $T$ that contains it,
 \begin{equation}
 R_S\ \le\ R_T+I_{S\to T} ,
@@ -47,12 +52,10 @@ R_S\ \le\ R_T+I_{S\to T} ,
 \max_{S}R_S\ \le\ J .
 \label{eq:max}
 \end{equation}
-Here $I_{S\to T}$ is the excess loss of $Q$ when it predicts the lost readings from the surviving ones.
+Here $I_{S\to T}$ is the excess error of $Q$ when it predicts the lost readings from the surviving ones.
 \end{theorem}
 
-A failure thus costs at most the error that the density makes when it fills in the lost readings (Supplementary Note, Section~@@sec_one@@). Importantly, this consistency costs no expressiveness: the best possible answers are themselves the conditionals of one density, so answers that contradict each other must be wrong under some pattern\cite{klotergens2026agree}. Nor does it impose a floor, because a finite pool of Gaussian densities brings $J$ arbitrarily close to zero for every law with finite variance and entropy (Supplementary Note, Section~@@sec_pool@@).
-
-A network can be trained on $J$ directly, but it is even enough to learn the loss of \emph{single} sensors, provided the density has a \emph{hidden state}, a random quantity given which the readings are independent. In a pool of Gaussian densities, this is the component together with the disturbances that the readings share.
+A failure therefore costs at most the error that the density makes when it predicts the lost readings, and this restriction costs no accuracy in principle, because the best possible answers are themselves the conditionals of one density (Supplementary Note, Sections~@@sec_one@@ and~@@sec_pool@@). It is even enough to train the density on single lost sensors, provided that it has a \emph{hidden state}, a random quantity given which the readings are independent, such as the component of a mixture.
 
 \begin{theorem}[$P+2$ numbers control $2^P$ failures]\label{thm:few}
 Let $Q$ be a density with a hidden state, and let
@@ -60,26 +63,31 @@ Let $Q$ be a density with a hidden state, and let
 B=R_{\{1,\dots,P\}}+\sum_{j=1}^{P}I_j+D .
 \label{eq:few-sum}
 \end{equation}
-The first term is the excess loss when all sensors work. $I_j$ is the excess loss of $Q$ when it predicts the reading of sensor $j$ from the other $P-1$ readings. $D\ge0$ compares how often each hidden state occurs in the data with how often it occurs under $Q$, and it is zero when the two agree. Then, for every true law,
+The first term is the excess error when all sensors work. $I_j$ is the excess error of $Q$ when it predicts the reading of sensor $j$ from the other $P-1$ readings. $D\ge0$ compares how often each hidden state occurs in the data with how often it occurs under $Q$, and it is zero when the two agree. Then, for every true law,
 \begin{equation}
 \max_{S}R_S\ \le\ J\ \le\ B\ \le\ (P+1)\,J .
 \label{eq:few}
 \end{equation}
 \end{theorem}
 
-For our networks, thirteen numbers thus control $2{,}048$ patterns: a density that predicts the target from all sensors, fills in any \emph{single} lost reading and knows how often each hidden state occurs is safe when any \emph{number} of sensors fails, whatever the true law (Supplementary Note, Section~@@sec_few@@). Figure~\ref{fig:patterns} confirms this on a law with eight sensors, for which all $256$ true conditional densities are known. After training on the nine patterns with at most one failed sensor, a joint density has an excess loss of at most @@pat_joint_max@@ nats under every pattern, whereas a mask-aware network that learns its nine training patterns to @@pat_plain_seen@@ nats reaches a mean excess loss of @@pat_plain4@@ nats when four sensors fail.
+For $P=11$, thirteen numbers thus control $2{,}048$ patterns. On a known distribution with eight sensors, a joint density trained on the nine patterns with at most one failed sensor has an excess error of at most @@pat_joint_max@@ nats under all $256$ patterns, whereas a network that is told which inputs are missing reaches @@pat_plain4@@ nats when four sensors fail (Fig.~\ref{fig:patterns}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_patterns.pdf}
-\caption{\textbf{One number controls all failure patterns.} A law with eight sensors and three regimes, for which every true conditional density is known. (a) Excess loss of a joint density on all $256$ patterns during training on nine of them, its joint excess loss $J$ and the sum $B$ of Theorem~\ref{thm:few}. (b) Mean excess loss on the nine training patterns and on the $247$ unseen patterns during training. (c) Mean excess loss after training by the number of failed sensors, also for a reader that saw complete rows only and answers with imagined readings (Theorem~\ref{thm:imagine}); thin lines are single runs, and the grey band marks the patterns on which the other two networks were trained. Values below $10^{-4}$ are drawn at $10^{-4}$.}\label{fig:patterns}
+\caption{\textbf{One number controls all failure patterns.} A law with eight sensors and three regimes, for which every true conditional density is known. (a) Excess error of a joint density on all $256$ patterns during training on nine of them, its joint excess error $J$ and the sum $B$ of Theorem~\ref{thm:few}. (b) Mean excess error on the nine training patterns and on the $247$ unseen patterns during training. (c) Mean excess error after training by the number of failed sensors, also for a predictor network that saw complete rows only and answers with imputed readings (Theorem~\ref{thm:imagine}); thin lines are single runs, and the grey band marks the patterns on which the other two networks were trained. Values below $10^{-4}$ are drawn at $10^{-4}$.}\label{fig:patterns}
 \end{figure}
 
-\subsection{Imagined readings protect any predictor}\label{sec:imagine}
+\subsection{Imputed readings protect any predictor}\label{sec:imagine}
 
-The same density also protects the reader. More generally, a density of the readings alone suffices to protect any predictor $r(y\mid x)$ that needs all $P$ readings, for example a network trained on complete data only, when it answers through imagined readings as in equation~\eqref{eq:imagine}.
+The density can also protect a predictor $r(y\mid x)$ that needs all $P$ readings. The lost readings $u$ are drawn from the density given the surviving ones, and the predictions for the completed rows are averaged,
+\begin{equation}
+q_S(y\mid x_S)=\mathbb{E}_{u\sim Q(u\mid x_S)}\bigl[r(y\mid x_S,u)\bigr] .
+\label{eq:imagine}
+\end{equation}
+The next theorem shows that these answers inherit the guarantee of Theorem~\ref{thm:one}, provided the predictor is not told which readings are imputed.
 
-\begin{theorem}[Imagined readings]\label{thm:imagine}
+\begin{theorem}[Imputed readings]\label{thm:imagine}
 Let $r$ be any predictor for complete readings and $Q$ any density of the readings. Then the $2^P$ answers of equation~\eqref{eq:imagine} are the conditionals of one joint density. If no sensor has failed, the answer is that of $r$. For every true law and every $S$, with $T=\{1,\dots,P\}$,
 \begin{equation}
 R_S\ \le\ R_T(r)+I_{S\to T} .
@@ -88,14 +96,17 @@ R_S\ \le\ R_T(r)+I_{S\to T} .
 Conversely, all answers that come from one joint density can be written in the form of equation~\eqref{eq:imagine}.
 \end{theorem}
 
-The predictor never has to see a failure, but it must not be told which readings are imagined. Averaging over missing inputs is an old idea\cite{ahmad1993missing,tresp1994deficient}, known to be optimal when the predictor and the law of the inputs are exact\cite{josse2024consistency}. The bound for all patterns when both are only approximate, and the converse, are new (Supplementary Note, Section~@@sec_imagine@@).
+\subsection{Silent failures}\label{sec:silent}
 
-\subsection{Failures that nobody reports}\label{sec:silent}
+The same density handles silent failures, because Bayes' rule can average over the unknown set $F$ of failed sensors. Each set receives a prior probability $\pi(F)$, and its readings a broad density $u_F$ that allows arbitrary false values. With $S$ the sensors outside $F$, the prediction for a report $z$ is
+\begin{equation}
+q(y\mid z)=\sum_{F}w_F(z)\,Q(y\mid z_S) ,\qquad w_F(z)\ \propto\ \pi(F)\,u_F(z_F)\,Q(z_S) ,
+\label{eq:silent}
+\end{equation}
+so a set receives a large weight when the remaining readings agree with each other. The next theorem bounds the error of this prediction without any training on faults.
 
-Many sensors fail silently: they freeze, drift or become noisy, and their false readings arrive like true ones\cite{ni2009faults,sharma2010faults}. In UPT, the unknown set of failed sensors is simply one more quantity over which Bayes' rule averages (equation~\eqref{eq:silent}), so neither a detector nor examples of faults are required.
-
-\begin{theorem}[Failures that nobody reports]\label{thm:silent}
-Let the set of failed sensors be random and independent of the true readings and the target, and let the false readings follow any law, which may depend on both. Let $R$ be the excess loss of equation~\eqref{eq:silent} beyond the best possible prediction that is not told which sensors have failed. Then, for every true law,
+\begin{theorem}[Silent failures]\label{thm:silent}
+Let the set of failed sensors be random and independent of the true readings and the target, and let the false readings follow any law, which may depend on both. Let $R$ be the excess error of equation~\eqref{eq:silent} beyond the best possible prediction that is not told which sensors have failed. Then, for every true law,
 \begin{equation}
 R\ \le\ J+\Delta .
 \label{eq:silent-bound}
@@ -103,13 +114,11 @@ R\ \le\ J+\Delta .
 The number $\Delta\ge0$ compares $\pi$ and $u_F$ with the true chances and the true law of the false readings, and it is zero when they agree.
 \end{theorem}
 
-Up to $\Delta$, the number that bounds the loss under every announced failure therefore also bounds it when no failure is announced, without any training for this purpose. A network trained on examples of faults, by contrast, has no such bound for faults of other kinds. By Theorem~\ref{thm:imagine}, the same weights also protect any predictor (Supplementary Note, Section~@@sec_silent@@).
+\subsection{Intervals with guaranteed coverage}\label{sec:certificate}
 
-\subsection{Intervals that hold whatever the sensors report}\label{sec:certificate}
+Because $J$ cannot be measured on real data, we also calibrate intervals on the calibration rows. For each row $i$, the density is computed again from the other $n-1$ rows, and $t_i$ records how far the target of row $i$ lies in the tails of its predictions, maximized over a family $\mathcal S$ of sensor sets that can contain all $2^P$ sets. A value $y$ belongs to the interval $C_S(x_S)$ if fewer than $(1-\alpha)(n+1)$ of the $n$ leave-one-out densities place it further in their tails than their $t_i$. The next theorem states the guarantees.
 
-On real data, $J$ is unknown, but the calibration rows allow a statement with a known probability, based on the intervals of Section~\ref{sec:certified}.
-
-\begin{theorem}[Intervals that hold whatever the sensors do]\label{thm:certificate}
+\begin{theorem}[Intervals that hold under any failure]\label{thm:certificate}
 Let the calibration rows and the new instant be exchangeable. With probability at least $1-2\alpha$, the target lies in $C_S(x_S)$ for all $S\in\mathcal S$ at once. Hence the following holds.
 \begin{enumerate}[(a)]
 \item If $\mathcal S$ contains all sets, the interval of the surviving sensors contains the target with probability at least $1-2\alpha$, even if the failures depend on the readings or on the target.
@@ -118,13 +127,13 @@ Let the calibration rows and the new instant be exchangeable. With probability a
 \end{enumerate}
 \end{theorem}
 
-The theorem assumes nothing about the law of the data, the quality of the network or the cause of the failures. Ordinary intervals with a guarantee\cite{barber2021jackknife}, in contrast, can fail if the failures depend on the data, as when a flood destroys a gauge. In part (b), the false readings may even be chosen by an adversary who knows everything, and if no set of readings fits together, UPT raises an alarm. In part (a), the intervals of all subsets of the working sensors hold at once, so their intersection carries the same guarantee and is shorter. Exchangeability can be ensured by design, for example by drawing the calibration days by lot, and if conditions change after the calibration, the loss of coverage is bounded by the distance between the old and the new conditions (Supplementary Note, Section~@@sec_certificate@@).
+Unlike ordinary conformal intervals\cite{barber2021jackknife}, these intervals keep their coverage when failures depend on the data, as when a flood destroys a gauge (Supplementary Note, Section~@@sec_certificate@@).
 
-\subsection{The price of silence}\label{sec:double}
+\subsection{The cost of silent failures}\label{sec:double}
 
-The last theorem determines how short an interval can be that holds against $k$ silent failures.
+The last theorem shows how wide an interval must be to hold against $k$ silent failures.
 
-\begin{theorem}[The price of silence]\label{thm:double}
+\begin{theorem}[The cost of silent failures]\label{thm:double}
 Let $k\le P/2$, and let the calibration rows and the new instant be exchangeable.
 \begin{enumerate}[(a)]
 \item There is a rule whose answer contains the target with probability at least $1-2\alpha$ whatever up to $k$ sensors falsely report, and always lies in the union of the intervals $C_T(x_T)$ of the sets $T$ of $P-2k$ sensors with true readings.
@@ -132,4 +141,4 @@ Let $k\le P/2$, and let the calibration rows and the new instant be exchangeable
 \end{enumerate}
 \end{theorem}
 
-Intuitively, if half of $2k$ doubtful sensors speak for one value and half for another, nobody can tell which half is false. The theorem is the counterpart, for learned predictors, of a law of coding theory, by which correcting an error takes twice the redundancy of repairing an erasure\cite{hamming1950error}, and of a result for linear systems under attack\cite{fawzi2014secure}. For the mean loss, silence costs less, at most $\log(1/w_F)$ with $w_F$ the weight of the true set of failed sensors (Supplementary Note, Section~@@sec_double@@).
+If $2k$ sensors disagree in two equal halves, no rule can tell which half is false; this is the counterpart, for learned predictors, of the fact from coding theory that correcting an error requires twice the redundancy of repairing an erasure\cite{hamming1950error,fawzi2014secure} (Supplementary Note, Section~@@sec_double@@).

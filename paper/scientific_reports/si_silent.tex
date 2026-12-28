@@ -23,7 +23,7 @@ Let
 \end{equation}
 compare the true chances and the true law of the false readings with the assumed ones. Then the following holds for every density $Q$, all assumptions $\pi$ and $u$, and every true law.
 \begin{enumerate}[(a)]
-\item The excess loss over the best possible answer that is not told is bounded by the joint excess loss of $Q$ and $\Delta$,
+\item The excess error over the best possible answer that is not told is bounded by the joint excess error of $Q$ and $\Delta$,
 \begin{equation}
 \mathbb{E}\log\frac{p(Y\mid Z)}{q(Y\mid Z)}\ \le\ \sum_F\pi^*(F)\,\mathrm{KL}\bigl(p(y,x_{F^c})\,\|\,Q(y,x_{F^c})\bigr)+\Delta\ \le\ J(Q)+\Delta .
 \label{eq:s-silent-a}
@@ -60,7 +60,7 @@ because $F$ is independent of $(X,Y)$. Each divergence in the sum is that of a p
 $\mathbb{E}\log\{p(Y\mid Z,F)/p(Y\mid Z)\}=I(Y;F\mid Z)$. A mutual information with $F$ is at most the entropy of $F$.
 \end{proof}
 
-\paragraph{What the theorem says.} The number $J$ of Theorem~\ref{thm:s-one} bounds the excess loss once more, now without any knowledge about the failures. The reference is the best answer that is possible without this knowledge. Part (c) says how far this reference can lie behind the best answer of someone who is told. No method can avoid this distance. Together, the excess loss over the best answer that is told is at most $J(Q)+\Delta+H(F\mid Z)$. The assumptions about the false readings enter through $\Delta$ only. If they are wrong, the loss grows by at most the surprise about the true chances and readings. Part (b) needs no assumption about the failures at all. It also covers a sensor that repeats one value exactly, for which $\Delta$ is infinite.
+\paragraph{What the theorem says.} The number $J$ of Theorem~\ref{thm:s-one} bounds the excess error once more, now without any knowledge about the failures. The reference is the best answer that is possible without this knowledge. Part (c) says how far this reference can lie behind the best answer of someone who is told. No method can avoid this distance. Together, the excess error over the best answer that is told is at most $J(Q)+\Delta+H(F\mid Z)$. The assumptions about the false readings enter through $\Delta$ only. If they are wrong, the loss grows by at most the surprise about the true chances and readings. Part (b) needs no assumption about the failures at all. It also covers a sensor that repeats one value exactly, for which $\Delta$ is infinite.
 
 \paragraph{Two prices.} To be told which readings are false and then to ignore them is not always the best that can be done. Let $D$ be the calibration rows, $F$ the set of the false readings of a report, $S$ its complement and $Z=(Z_S,Z_F)$ the report. Three predictors are compared, each the best of its kind: (a) one knows $F$ and uses all readings, (b) one knows $F$ and ignores $Z_F$, and (c) one does not know $F$ and uses all readings. Their smallest expected log losses are the conditional entropies $L_a=H(Y\mid Z,F,D)$, $L_b=H(Y\mid Z_S,F,D)$ and $L_c=H(Y\mid Z,D)$. Their differences are
 \begin{equation}
@@ -106,12 +106,12 @@ The sum in equation~\eqref{eq:s-stream} has no negative term, so it is at least 
 The first term on the right is the loss of someone who knows the whole history and uses the same densities. Not knowing which readings were false costs at most $\log\{1/\pi(h)\}$ in total, for the whole series and not for every report. This was measured on @@th_windows@@ development windows in which three sensors fail at a random instant, over the last $@@th_rows@@$ calibration rows. The corollary allows a price of $@@th_allowed@@$ nats (median over the windows), and $@@th_paid@@$ nats were paid. Taking all readings as true costs $@@th_trust@@$ nats.
 
 \begin{proposition}[No predictor pays less for all histories]\label{prop:s-kraft}
-For every $h$ of a finite set of histories, let $p_h$ be the law of the series that is used by someone who knows $h$. Suppose that the series shows its history afterwards: there are disjoint sets $A_h$ with $p_h(A_h)=1$. Let $q$ be any law of the series, and let $c_h=\mathrm{KL}(p_h\,\|\,q)$ be its mean excess loss under the history $h$. Then
+For every $h$ of a finite set of histories, let $p_h$ be the law of the series that is used by someone who knows $h$. Suppose that the series shows its history afterwards: there are disjoint sets $A_h$ with $p_h(A_h)=1$. Let $q$ be any law of the series, and let $c_h=\mathrm{KL}(p_h\,\|\,q)$ be its mean excess error under the history $h$. Then
 \begin{equation}
 \sum_h\mathrm{e}^{-c_h}\ \le\ 1 .
 \label{eq:s-kraft}
 \end{equation}
-For the mixture $q=\sum_h\pi(h)\,p_h$, the excess loss is $c_h=\log\{1/\pi(h)\}$ for every series of the history $h$, and the sum is equal to one.
+For the mixture $q=\sum_h\pi(h)\,p_h$, the excess error is $c_h=\log\{1/\pi(h)\}$ for every series of the history $h$, and the sum is equal to one.
 \end{proposition}
 
 \begin{proof}

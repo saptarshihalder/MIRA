@@ -58,7 +58,7 @@ def extend(t, V):
     t = re.sub(r'UPT / & [^\n]*\n\{\}\\quad TabPFN-3\.5 &[^\n]*\n\\addlinespace\[3pt\]\n', '', t); assert 'TabPFN-3.5 &' not in t
     row = lambda d, n: [f"{n} / & " + ' & '.join(('\\textbf{%s}' % V[f'f4_{d}_{k}']) if float(V[f'f4_{d}_{k}_hi']) < 1 else V[f'f4_{d}_{k}'] for k in LOST) + ' \\\\',
                         "{}\\quad TabPFN-3.5 with time & " + ' & '.join(f"[{V[f'f4_{d}_{k}_lo']}, {V[f'f4_{d}_{k}_hi']}]" for k in LOST) + ' \\\\', '\\addlinespace[3pt]']
-    block = ['\\midrule', f"\\multicolumn{{5}}{{@{{}}l}}{{\\emph{{Fourth test, seven new networks, UPT with a clock, {V['f4_groups']} groups}}}} \\\\[2pt]", '\\multicolumn{1}{@{}r}{Lost sensors, announced:} & 0 & 3 & 6 & 9 \\\\[2pt]',
+    block = ['\\midrule', f"\\multicolumn{{5}}{{@{{}}l}}{{\\emph{{Fourth test, seven new networks, time-aware UPT, {V['f4_groups']} groups}}}} \\\\[2pt]", '\\multicolumn{1}{@{}r}{Lost sensors, announced:} & 0 & 3 & 6 & 9 \\\\[2pt]',
              *row('mix', 'UPT, between the reports'), *row('later', 'UPT, calibration first'), *row('roll', 'UPT, past data only')]
     t = t.replace('\\setlength{\\tabcolsep}{4pt}', '\\setlength{\\tabcolsep}{3.5pt}', 1).replace('\\bottomrule', '\n'.join(block) + '\n\\bottomrule', 1).replace('All primary comparisons of the second and the third test.', 'Primary comparisons of the second, third and fourth test.')
     old = 'In each test, the intervals have a joint level of $95\\%$ for its eleven planned comparisons.'; assert old in t

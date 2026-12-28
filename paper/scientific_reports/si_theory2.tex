@@ -42,7 +42,7 @@ Q(y\mid x_S)=\sum_{c=1}^{C}\pi_c(x_S)\,Q_c(y\mid x_S) ,
 \pi_c(x_S)=\frac{\omega_c\,Q_c(x_S)}{\sum_{b}\omega_b\,Q_b(x_S)} ,
 \label{eq:s-gate2}
 \end{equation}
-and the excess losses satisfy
+and the excess errors satisfy
 \begin{equation}
 \max_SR_S(Q)\ \le\ \min_{c}\left\{J(Q_c)+\log\frac1{\omega_c}\right\} .
 \label{eq:s-poolbound}
@@ -53,7 +53,7 @@ and the excess losses satisfy
 Integrating $Q$ over the lost readings gives $Q(y,x_S)=\sum_c\omega_cQ_c(x_S)Q_c(y\mid x_S)$, and dividing by $Q(x_S)=\sum_b\omega_bQ_b(x_S)$ gives the first two equations. Since $Q\ge\omega_cQ_c$, $J(Q)\le J(Q_c)+\log(1/\omega_c)$ for every $c$, and equation~\eqref{eq:s-max} completes the proof.
 \end{proof}
 
-The gate $\pi_c$ is the posterior probability of world $c$ given the readings that survive. A pool with this gate is again one density, so Theorem~\ref{thm:s-one} applies to it, and Theorem~\ref{thm:s-few} applies when the readings of every world are independent given its hidden factors. A pool whose gate is a free output of a network is in general not the conditional of any joint density, and Theorem~\ref{thm:s-one} does not apply to it. The same theorem covers an ensemble: the equal-weight pool of the densities that several trained networks write is one density, and its excess loss at every pattern is at most the joint excess loss of its best member plus the logarithm of the number of members.
+The gate $\pi_c$ is the posterior probability of world $c$ given the readings that survive. A pool with this gate is again one density, so Theorem~\ref{thm:s-one} applies to it, and Theorem~\ref{thm:s-few} applies when the readings of every world are independent given its hidden factors. A pool whose gate is a free output of a network is in general not the conditional of any joint density, and Theorem~\ref{thm:s-one} does not apply to it. The same theorem covers an ensemble: the equal-weight pool of the densities that several trained networks write is one density, and its excess error at every pattern is at most the joint excess error of its best member plus the logarithm of the number of members.
 
 \paragraph{How many worlds are enough.} When the truth is itself a mixture of Gaussian worlds, finite or continuous, the error of the best pool falls at least as fast as one over the number of its worlds.
 
@@ -121,7 +121,7 @@ Let the windows $W$ lie in a compact set, and let $p_W$ be the law of a new inst
 \end{corollary}
 
 \begin{proof}
-By Theorem~\ref{thm:s-universal} and continuity, every window has a pool that satisfies $J<\epsilon/2$ on a neighbourhood of this window. Finitely many of these neighbourhoods cover the compact set. Let $Q_1,\dots,Q_K$ be their pools and $\varphi_1,\dots,\varphi_K$ a continuous partition of unity for the cover. The pool $\sum_k\varphi_k(W)Q_k$ has continuous weights, and because the divergence is convex in its second argument, its joint excess loss is below $\epsilon/2$ for every $W$. Mixing the weights with equal weights, with a share $\eta$ of the latter, makes them positive and adds at most $\log\frac1{1-\eta}$ to the loss. The logarithms of the weights are then continuous, and an error of at most $\eta$ in them changes the logarithm of each weight after the softmax by at most $2\eta$. The total is below $\epsilon$ when $\eta$ is small.
+By Theorem~\ref{thm:s-universal} and continuity, every window has a pool that satisfies $J<\epsilon/2$ on a neighbourhood of this window. Finitely many of these neighbourhoods cover the compact set. Let $Q_1,\dots,Q_K$ be their pools and $\varphi_1,\dots,\varphi_K$ a continuous partition of unity for the cover. The pool $\sum_k\varphi_k(W)Q_k$ has continuous weights, and because the divergence is convex in its second argument, its joint excess error is below $\epsilon/2$ for every $W$. Mixing the weights with equal weights, with a share $\eta$ of the latter, makes them positive and adds at most $\log\frac1{1-\eta}$ to the loss. The logarithms of the weights are then continuous, and an error of at most $\eta$ in them changes the logarithm of each weight after the softmax by at most $2\eta$. The total is below $\epsilon$ when $\eta$ is small.
 \end{proof}
 
 Theorem~\ref{thm:s-floor} and this corollary separate two kinds of networks. For networks with one vote per sensor, the smallest possible error is positive as soon as two sensors interact, and it does not depend on the size of the network. For networks that write a pool of worlds, it tends to zero under all $2^P$ patterns at once. The corollary says that such networks exist. How close a network of a given size comes to them after training is an empirical question.

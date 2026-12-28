@@ -3,19 +3,19 @@
 
 A window supplies $n$ calibration rows, each with the readings of $P$ sensors and the target value. At a new instant the readings are $X=(X_1,\dots,X_P)$ and the target is $Y$. Their joint density, given the window, is $p(y,x)$. The set $S\subseteq\{1,\dots,P\}$ holds the sensors that still work, and $X_S$ holds their readings. A \emph{predictor} is a family of $2^P$ conditional densities $q_S(y\mid x_S)$, one for every $S$. All logarithms are natural, and all expectations are taken under $p$ unless a subscript says otherwise. The law $p$ is the same for every $S$: a failure is assumed to carry no information about the readings and the target, as for sensors that fail independently of what they measure.
 
-The \emph{excess loss} of a predictor at the pattern $S$ is its expected logarithmic loss minus the smallest expected logarithmic loss that any predictor can reach at $S$:
+The \emph{excess error} of a predictor at the pattern $S$ is its expected logarithmic loss minus the smallest expected logarithmic loss that any predictor can reach at $S$:
 \begin{equation}
 R_S(q)=\mathbb{E}\!\left[\log\frac{p(Y\mid X_S)}{q_S(Y\mid X_S)}\right]
 =\mathbb{E}\,\mathrm{KL}\!\left(p(\cdot\mid X_S)\,\|\,q_S(\cdot\mid X_S)\right)\ \ge 0 .
 \label{eq:s-excess}
 \end{equation}
-It is zero exactly when the prediction is correct for almost every reading. For a density $Q(y,x)$ over the target and all readings, the \emph{joint excess loss} is
+It is zero exactly when the prediction is correct for almost every reading. For a density $Q(y,x)$ over the target and all readings, the \emph{joint excess error} is
 \begin{equation}
 J(Q)=\mathrm{KL}\!\left(p(y,x)\,\|\,Q(y,x)\right)
 =\mathbb{E}\!\left[\log\frac{p(Y,X)}{Q(Y,X)}\right].
 \label{eq:s-joint}
 \end{equation}
-Every statement holds window by window. Averaging both sides over windows gives the same statement for the average excess losses, because all bounds used below are linear in $R_S$ and $J$.
+Every statement holds window by window. Averaging both sides over windows gives the same statement for the average excess errors, because all bounds used below are linear in $R_S$ and $J$.
 
 \section{Theorem 1: one vote per sensor}\label{sn:floor}
 
@@ -110,7 +110,7 @@ Here $S^c$ is the set of lost sensors. For $S\subseteq T$, let
 I_{S\to T}=\mathbb{E}\,\mathrm{KL}\!\left(p(x_{T\setminus S}\mid X_S)\,\|\,Q(x_{T\setminus S}\mid X_S)\right)
 \label{eq:s-I}
 \end{equation}
-be the excess loss of the network when it predicts the lost readings $x_{T\setminus S}$ from the surviving ones, and let $I^{y}_{S\to T}$ be the same quantity when the target is known as well.
+be the excess error of the network when it predicts the lost readings $x_{T\setminus S}$ from the surviving ones, and let $I^{y}_{S\to T}$ be the same quantity when the target is known as well.
 
 \begin{theorem}[One number bounds every failure]\label{thm:s-one}
 For every joint density $Q$ and all $S\subseteq T\subseteq\{1,\dots,P\}$,
@@ -164,9 +164,9 @@ The distance $\Delta$ is computed from the answers of the network alone, without
 \end{equation}
 Theorem~\ref{thm:s-few} below also holds for $\bar Y$, since its proof uses the target only through $R_{\{1,\dots,P\}}$.
 
-\paragraph{Networks that are not tied together.} No inequality of this kind holds for a network that answers the $2^P$ patterns separately. Let $\mathcal{T}$ be a set of training patterns and let $S\notin\mathcal{T}$. The predictor that equals $p(y\mid x_{S'})$ for $S'\in\mathcal{T}$ and a Gaussian density with mean $b$ and variance one at $S$ has zero excess loss on every training pattern, and its excess loss at $S$ grows without bound as $b\to\infty$. What a mask-aware network does on patterns that it has not seen is decided by its architecture and its optimizer, not by its training loss.
+\paragraph{Networks that are not tied together.} No inequality of this kind holds for a network that answers the $2^P$ patterns separately. Let $\mathcal{T}$ be a set of training patterns and let $S\notin\mathcal{T}$. The predictor that equals $p(y\mid x_{S'})$ for $S'\in\mathcal{T}$ and a Gaussian density with mean $b$ and variance one at $S$ has zero excess error on every training pattern, and its excess error at $S$ grows without bound as $b\to\infty$. What a mask-aware network does on patterns that it has not seen is decided by its architecture and its optimizer, not by its training loss.
 
-\paragraph{An exact split of $J$.} The joint excess loss is itself a sum of $P+1$ prediction errors. With the readings in any fixed order, the chain rule gives
+\paragraph{An exact split of $J$.} The joint excess error is itself a sum of $P+1$ prediction errors. With the readings in any fixed order, the chain rule gives
 \begin{equation}
 J(Q)=R_{\{1,\dots,P\}}+\sum_{j=1}^{P}I_{\{1,\dots,j-1\}\to\{1,\dots,j\}} ,
 \label{eq:s-order}
@@ -223,7 +223,7 @@ For the densities in this paper, $|\varphi|$ grows at most like a quadratic func
 
 \section{Theorem 3: which errors must be small}\label{sn:few}
 
-Theorem~\ref{thm:s-one} bounds every pattern by the joint excess loss $J(Q)$. This section bounds $J(Q)$ itself by $P+2$ simple numbers. The bound applies to every density with a hidden state. It needs no assumption about the true law, and it contains no unknown constant.
+Theorem~\ref{thm:s-one} bounds every pattern by the joint excess error $J(Q)$. This section bounds $J(Q)$ itself by $P+2$ simple numbers. The bound applies to every density with a hidden state. It needs no assumption about the true law, and it contains no unknown constant.
 
 \paragraph{Densities with a hidden state.} Let $h$ be a random quantity with the law $\nu$, and let the readings be independent of each other when $h$ is known:
 \begin{equation}
@@ -232,7 +232,7 @@ Q(x)=\int\prod_{j=1}^{P}Q_j(x_j\mid h)\ \nu(dh) .
 \end{equation}
 Then $h$ is called a \emph{hidden state} of $Q$. The pools of the main text have this form. A world $c$ with hidden factors $f$ gives the hidden state $h=(c,f)$ with the law $\omega_cN(f;0,I_R)$, because the readings of a world are independent Gaussian variables once its factors are known. If the worlds have several sizes, the size belongs to $h$ as well.
 
-\paragraph{The $P+2$ numbers.} The first number is $R_{\{1,\dots,P\}}$, the excess loss with all sensors. The next $P$ numbers are the \emph{fill-in losses}. The fill-in loss of reading $j$ is the excess loss of $Q$ when it predicts reading $j$ from the $P-1$ other readings $x_{-j}$,
+\paragraph{The $P+2$ numbers.} The first number is $R_{\{1,\dots,P\}}$, the excess error with all sensors. The next $P$ numbers are the \emph{fill-in losses}. The fill-in loss of reading $j$ is the excess error of $Q$ when it predicts reading $j$ from the $P-1$ other readings $x_{-j}$,
 \begin{equation}
 I_j=\mathbb{E}\,\mathrm{KL}\!\left(p(x_j\mid X_{-j})\,\|\,Q(x_j\mid X_{-j})\right) .
 \label{eq:s-fill}
@@ -295,7 +295,7 @@ Since $J(Q)=R_{\{1,\dots,P\}}+\mathrm{KL}(p(x)\,\|\,Q(x))$, this proves $J(Q)\le
 
 \paragraph{Why the state error is needed.} Suppose that the sensors are almost copies of each other. Every reading is then easy to fill in from the others, and small fill-in losses say little about the common level of the readings. The common level is a hidden factor, and the state error measures whether its law is right. In the same way, all fill-in losses can be zero although the weights of two worlds are wrong, if the worlds are so far apart that any $P-1$ readings reveal the world. The state error is the one number that detects both.
 
-\paragraph{An error that the prediction loss does not see.} In the experiment of Fig.~2 of the main text, the joint density was also trained without the likelihood of the readings. Its mean excess loss on the nine training patterns was then still at most @@pat_nolik_seen@@ nats, but its largest excess loss on the other patterns was @@pat_nolik_max@@ nats. The ten numbers show the reason. The joint excess loss was @@pat_nolik_J@@ nats, and the state error made up @@pat_nolik_D@@ percent of $B$. The density predicted the target well, but it did not know how often its hidden states occur. This is why the training loss of UPT contains the likelihood of the readings.
+\paragraph{An error that the prediction loss does not see.} In the experiment of Fig.~2 of the main text, the joint density was also trained without the likelihood of the readings. Its mean excess error on the nine training patterns was then still at most @@pat_nolik_seen@@ nats, but its largest excess error on the other patterns was @@pat_nolik_max@@ nats. The ten numbers show the reason. The joint excess error was @@pat_nolik_J@@ nats, and the state error made up @@pat_nolik_D@@ percent of $B$. The density predicted the target well, but it did not know how often its hidden states occur. This is why the training loss of UPT contains the likelihood of the readings.
 
 \paragraph{Relation to known inequalities.} Bounds on the divergence of a whole vector by the losses of its single coordinates are called approximate tensorizations of entropy\cite{marton2013inequality,caputo2015tensorization}. They are used to analyse Gibbs samplers\cite{ascolani2024entropy} and the training of masked language models\cite{li2024promises}, and they contain the fill-in losses only. The price is a constant. For a single Gaussian world its best value is $1/\lambda$, where $\lambda$ is the smallest eigenvalue of the precision matrix of the readings after rescaling to a unit diagonal, and it grows without bound when sensors become copies of each other. @@lambda_long@@ Mixtures do not satisfy such inequalities in general, even if each of their components does\cite{gay2025tensorization}. Counting the hidden state removes the constant and covers mixtures.
 
@@ -326,7 +326,7 @@ R_S\ \le\ R_T(r)+I_{S\to T}\ \le\ R_T(r)+\mathrm{KL}\bigl(p(x)\,\|\,Q(x)\bigr) .
 \end{theorem}
 
 \begin{proof}
-(a) Under the density $Q(x)\,r(y\mid x)$, the lost readings have the law $Q(u\mid x_S)$ when $x_S$ is known, and the target has the law $r(y\mid x_S,u)$ when $u$ is known as well. Averaging the second over the first gives equation~\eqref{eq:s-imagine}. (b) The first inequality is equation~\eqref{eq:s-identity} for the density $Q(x)\,r(y\mid x)$. Its first term is the excess loss of $r$ with all sensors, and its second term depends on $Q(x)$ only. The second inequality is the chain rule for $(X_S,X_{T\setminus S})$. (c) Let $\tilde Q(y,x)$ be the joint density. Then $q_S(y\mid x_S)=\int\tilde Q(y\mid x_S,u)\,\tilde Q(u\mid x_S)\,du$, and $\tilde Q(y\mid x)=q_T(y\mid x)$.
+(a) Under the density $Q(x)\,r(y\mid x)$, the lost readings have the law $Q(u\mid x_S)$ when $x_S$ is known, and the target has the law $r(y\mid x_S,u)$ when $u$ is known as well. Averaging the second over the first gives equation~\eqref{eq:s-imagine}. (b) The first inequality is equation~\eqref{eq:s-identity} for the density $Q(x)\,r(y\mid x)$. Its first term is the excess error of $r$ with all sensors, and its second term depends on $Q(x)$ only. The second inequality is the chain rule for $(X_S,X_{T\setminus S})$. (c) Let $\tilde Q(y,x)$ be the joint density. Then $q_S(y\mid x_S)=\int\tilde Q(y\mid x_S,u)\,\tilde Q(u\mid x_S)\,du$, and $\tilde Q(y\mid x)=q_T(y\mid x)$.
 \end{proof}
 
 \paragraph{What the theorem says.} The predictor $r$ receives a complete row and is not told which of its readings are real. Part (a) says that this ignorance keeps its answers consistent, and part (c) says that every consistent set of answers arises in this way. If the predictor is told which readings are imagined, the function $r$ changes with $S$, and the answers are in general no longer the conditionals of one density. The bound separates two tasks. Its first term is the error of $r$ on real, complete rows. It does not depend on the failure. The second term is the error of $Q$ when it fills in the lost readings. It does not depend on $r$. A predictor can therefore be trained on complete rows alone, it can be frozen, and it can be of a kind that does not accept missing inputs.

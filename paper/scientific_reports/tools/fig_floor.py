@@ -1,4 +1,4 @@
-"""Figure 1: one vote per sensor has a floor (Theorem 1)."""
+"""Figure: a product of one factor per sensor has an error floor (Theorem 1)."""
 import json
 from collections import defaultdict
 import numpy as np
@@ -22,8 +22,8 @@ def arr(ax, a, b):
     ax.add_patch(FancyArrowPatch(a, b, arrowstyle='-|>', mutation_scale=6, lw=.8, color=INK2, shrinkA=0, shrinkB=0))
 
 
-for ax, c, fc, vote, mid, out in ((axs[0], VOTE, '#efeafc', 'vote on $y$', 'votes are\nmultiplied', 'prediction\nof $y$'),
-                                  (axs[1], JOINT, '#e6f0fc', 'vote on $(y,u)$', 'votes are\nmultiplied', 'law of $(y,u)$,\nthen $u$ is\naveraged out')):
+for ax, c, fc, vote, mid, out in ((axs[0], VOTE, '#efeafc', 'factor in $y$', 'factors are\nmultiplied', 'prediction\nof $y$'),
+                                  (axs[1], JOINT, '#e6f0fc', 'factor in $(y,u)$', 'factors are\nmultiplied', 'law of $(y,u)$,\nthen $u$ is\naveraged out')):
     ax.set_xlim(0, 12); ax.set_ylim(0, 9); ax.axis('off')
     for y, t in ((6.6, 'gauge 1\n$x_1=y+u$'), (1.4, 'gauge 2\n$x_2=y-u$')):
         box(ax, .1, y, 2.9, 1.8, t); box(ax, 4.3, y, 3.1, 1.8, vote, fc, c); arr(ax, (3.0, y + .9), (4.3, y + .9))
@@ -40,7 +40,7 @@ g = defaultdict(list)
 for d in nets:
     if d['d'] == 1:
         g[d['kind'], d['params']].append(max(d['total'], LO))
-for k, c, n in (('sensor', VOTE, 'votes on $y$'), ('lifted', JOINT, 'votes on $(y,u)$')):
+for k, c, n in (('sensor', VOTE, 'factors in $y$'), ('lifted', JOINT, 'factors in $(y,u)$')):
     P = sorted(p for kk, p in g if kk == k)
     ax.plot(P, [np.median(g[k, p]) for p in P], color=c, lw=1.6, zorder=2, label=n)
     for p in P:
@@ -48,22 +48,22 @@ for k, c, n in (('sensor', VOTE, 'votes on $y$'), ('lifted', JOINT, 'votes on $(
 ax.axhline(F1, color=INK2, lw=1, ls=(0, (5, 3)), zorder=1)
 ax.text(.985, F1 * 1.5, f'smallest possible: {F1:.3f}', transform=ax.get_yaxis_transform(), ha='right', va='bottom', fontsize=6.2, color=INK2)
 ax.set_xscale('log'); ax.set_yscale('log'); ax.set_ylim(LO * .6, 12); ax.set_yticks([1e-4, 1e-2, 1]); ax.minorticks_off()
-ax.set_xticks([100, 1000, 10000]); ax.set_xticklabels(['100', '1,000', '10,000']); ax.set_xlabel('weights in the network'); ax.set_ylabel('excess loss, 4 patterns (nats)')
+ax.set_xticks([100, 1000, 10000]); ax.set_xticklabels(['100', '1,000', '10,000']); ax.set_xlabel('weights in the network'); ax.set_ylabel('excess error, 4 patterns (nats)')
 ax.legend(loc='lower left', handlelength=1.6, borderaxespad=.2)
 
 # (d) strength of the disturbance
 ax = axs[3]; grid(ax)
 if exact:
     x = [e['d'] for e in exact]
-    ax.plot(x, [e['floor_exact'] for e in exact], color=INK2, lw=1, ls=(0, (5, 3)), label='smallest possible for votes on $y$', zorder=2)
+    ax.plot(x, [e['floor_exact'] for e in exact], color=INK2, lw=1, ls=(0, (5, 3)), label='smallest possible for factors in $y$', zorder=2)
     ax.plot(x, [e['floor_simple'] for e in exact], color='#a8a8a8', lw=1.2, label='bound of Theorem 1', zorder=2)
-for k, c, n in (('sensor', VOTE, 'votes on $y$, trained'), ('lifted', JOINT, 'votes on $(y,u)$, trained')):
+for k, c, n in (('sensor', VOTE, 'factors in $y$, trained'), ('lifted', JOINT, 'factors in $(y,u)$, trained')):
     q = defaultdict(list)
     for d in nets:
         if d['kind'] == k and d['width'] == 64:
             q[d['d']].append(d['total'])
     ax.scatter(sorted(q), [np.median(q[t]) for t in sorted(q)], s=20, color=c, edgecolor='white', lw=.6, zorder=3, label=n)
-ax.set_xlabel('strength $d$ of the shared disturbance'); ax.set_ylabel('excess loss, 4 patterns (nats)'); ax.set_xlim(-.05, 2.1); ax.set_ylim(-.04, 2.05); ax.set_yticks([0, .5, 1, 1.5])
+ax.set_xlabel('strength $d$ of the shared disturbance'); ax.set_ylabel('excess error, 4 patterns (nats)'); ax.set_xlim(-.05, 2.1); ax.set_ylim(-.04, 2.05); ax.set_yticks([0, .5, 1, 1.5])
 ax.legend(loc='upper left', handlelength=1.8, borderaxespad=.1, fontsize=6, frameon=True, facecolor='white', edgecolor='none', framealpha=1, borderpad=.2)
 for a, l, y in zip(axs, 'abcd', (.06, .06, -.235, -.235)):
     panel(a, l, y)
