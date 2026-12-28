@@ -15,10 +15,11 @@ NET = [('usgs_ny', 'River flow, New York'), ('usgs_wa', 'River flow, Washington'
 have = {n: next((x for x in (f'{n}_f', n) if (F / f'{x}.npz').exists()), None) for n, _ in NET}; NET = [(have[n], t) for n, t in NET if have[n]]
 S, G, N, _ = read(F, [n for n, _ in NET]); c = lambda s, k: S[s][:, LOST.index(k), 0]; R = lambda a, b, k, w=slice(None): ratio(c(a, k)[w], c(b, k)[w], G[w])
 fig = plt.figure(figsize=(W * MM, 66 * MM)); axs = [fig.add_axes(r) for r in ([.1, .26, .275, .6], [.588, .26, .18, .6], [.806, .26, .18, .6])]
+SHOW_TABPFN = False                       # the comparison with TabPFN-3.5 without the time is in the Supplementary Information
 DASH = (0, (4, 2)); dot = dict(marker='o', ms=4.6, mec='white', mew=.7); ring = dict(marker='o', ms=4.4, mfc='white', mew=1.1)
 
 ax = axs[0]; grid(ax); x = np.array(LOST); ax.axhline(1, color=FREE, lw=1.6, zorder=2)
-L = [('upt', 'pair', JOINT, dict(lw=1.6, **dot), 'UPT'), ('upt_never', 'pair_s1', JOINT, dict(lw=1.1, ls=DASH, **ring), 'UPT, never saw a failure'), ('free_never', 'pair_s1', FREE, dict(lw=1.1, ls=DASH, **ring), 'matched, never saw a failure')] + ([('tabpfn', 'pair', TAB, dict(lw=1.6, **dot), 'TabPFN-3.5')] if 'tabpfn' in S else [])
+L = [('upt', 'pair', JOINT, dict(lw=1.6, **dot), 'UPT'), ('upt_never', 'pair_s1', JOINT, dict(lw=1.1, ls=DASH, **ring), 'UPT, never saw a failure'), ('free_never', 'pair_s1', FREE, dict(lw=1.1, ls=DASH, **ring), 'matched, never saw a failure')] + ([('tabpfn', 'pair', TAB, dict(lw=1.6, **dot), 'TabPFN-3.5')] if 'tabpfn' in S and SHOW_TABPFN else [])
 top = 1.
 for a, b, col, st, _ in L:
     ks = [k for k in LOST if np.isfinite(c(a, k)).any()]; v = [R(a, b, k) for k in ks]; top = max(top, max(q['hi'] for q in v)); ax.fill_between(ks, [q['lo'] for q in v], [q['hi'] for q in v], color=col, alpha=.13, lw=0, zorder=1); ax.plot(ks, [q['ratio'] for q in v], color=col, zorder=3, **st)

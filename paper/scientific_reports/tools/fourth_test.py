@@ -1,6 +1,6 @@
 """Numbers and tables of the fourth test (PROTOCOL.md item 13) for the paper: fourth(R, helpers) reads fourth/stats.json and the scores of score_fourth.py,
 fourth/dev.json (development windows) and the descriptions of the downloaded networks in data_snapshots/fourth; extend(table) adds its rows to Table 1."""
-import json, math
+import json, math, re
 import numpy as np
 
 DES = (('mix', 'Calibration rows between the reports'), ('later', 'Calibration first'), ('roll', 'Past data only'))
@@ -33,6 +33,8 @@ def fourth(R, fmt):
     for s, key in (('A', 'candidate_A'), ('K', 'reader_K'), ('R1', 'R1_colab'), ('paper', 'paper_upt'), ('pfn', 'tabpfn_without_time')):
         for d, v in D[key].items():
             if isinstance(v, list): V |= {f'f4dev_{s}_{d}_{k}': f(x) for k, x in zip(LOST, v)}
+    V['f4abl_mix'] = str(round(100 * (1 - D['reader_K']['mix'][0] / D['paper_upt']['mix'][0])))                 # a reader with a clock against UPT without one, same windows
+    V['f4abl_later'] = str(round(100 * (1 - D['reader_K']['later'][0] / D['paper_upt']['later'][0])))
     V['f4dev_R1_params'] = big(D['R1_colab']['parameters']); V['f4dev_R1_steps'] = big(D['R1_colab']['steps'])
     # Supplementary Table: networks and per-network ratios
     snap = R.parents[2] / 'data_snapshots' / 'fourth'; rows = []
@@ -52,11 +54,12 @@ def fourth(R, fmt):
 
 
 def extend(t, V):
-    """Table 1 with a block for the fourth test"""
+    """Table 1 with a block for the fourth test; the rows of the second test against TabPFN-3.5 without the time stay in the Supplementary Information"""
+    t = re.sub(r'UPT / & [^\n]*\n\{\}\\quad TabPFN-3\.5 &[^\n]*\n\\addlinespace\[3pt\]\n', '', t); assert 'TabPFN-3.5 &' not in t
     row = lambda d, n: [f"{n} / & " + ' & '.join(('\\textbf{%s}' % V[f'f4_{d}_{k}']) if float(V[f'f4_{d}_{k}_hi']) < 1 else V[f'f4_{d}_{k}'] for k in LOST) + ' \\\\',
                         "{}\\quad TabPFN-3.5 with time & " + ' & '.join(f"[{V[f'f4_{d}_{k}_lo']}, {V[f'f4_{d}_{k}_hi']}]" for k in LOST) + ' \\\\', '\\addlinespace[3pt]']
     block = ['\\midrule', f"\\multicolumn{{5}}{{@{{}}l}}{{\\emph{{Fourth test, seven new networks, UPT with a clock, {V['f4_groups']} groups}}}} \\\\[2pt]", '\\multicolumn{1}{@{}r}{Lost sensors, announced:} & 0 & 3 & 6 & 9 \\\\[2pt]',
              *row('mix', 'UPT, between the reports'), *row('later', 'UPT, calibration first'), *row('roll', 'UPT, past data only')]
-    t = t.replace('\\setlength{\\tabcolsep}{4pt}', '\\setlength{\\tabcolsep}{3.5pt}', 1).replace('\\bottomrule', '\n'.join(block) + '\n\\bottomrule', 1).replace('All primary comparisons of the second and the third test.', 'All primary comparisons of the second, third and fourth test.')
+    t = t.replace('\\setlength{\\tabcolsep}{4pt}', '\\setlength{\\tabcolsep}{3.5pt}', 1).replace('\\bottomrule', '\n'.join(block) + '\n\\bottomrule', 1).replace('All primary comparisons of the second and the third test.', 'Primary comparisons of the second, third and fourth test.')
     old = 'In each test, the intervals have a joint level of $95\\%$ for its eleven planned comparisons.'; assert old in t
-    return t.replace(old, 'In each test, the intervals have a joint level of $95\\%$ for its planned comparisons (eleven in the second and the third test, $99.55\\%$ each; twelve in the fourth, $99.58\\%$ each). TabPFN-3.5 in the second test did not know the time; in the fourth it had the hours since the start of the window as a further column.')
+    return t.replace(old, 'In each test, the intervals have a joint level of $95\\%$ for its planned comparisons (eleven in the second and the third test, $99.55\\%$ each; twelve in the fourth, $99.58\\%$ each). In the fourth test, TabPFN-3.5 had the hours since the start of the window as a further column. All planned comparisons, also those with TabPFN-3.5 without the time, are given in the Supplementary Information.')

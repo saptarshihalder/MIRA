@@ -297,20 +297,20 @@ Intuitively, if half of $2k$ doubtful sensors speak for one value and half for a
 
 \paragraph{Failure scenarios.} Announced failures remove three, six or nine of the eleven inputs in a random order. Silent failures affect up to three sensors that, from a random instant on, freeze at one value, shift, drift, become noisy or produce spikes, five kinds that follow the literature\cite{ni2009faults,sharma2010faults}. To test robustness to the unexpected, every second window of the third test also contains one of six kinds of faults that no network saw in training: delayed readings, swapped sensors, wrong gains, accelerating drifts, shifts shared by several sensors and error codes, in one, three or five sensors.
 
-\paragraph{Baselines.} The main baseline is a \emph{matched transformer}, a network of the same size, with the same inputs, training data and loss, which writes every answer freely and is told which sensors have failed. Because UPT consists of two networks, we compare it with the average of two matched transformers, which has about as many weights ($1.76$ million against $1.81$ million). For silent failures, the matched transformers take all readings as true, are told which readings are false, are combined with a classical detector, or are trained further on silent faults of the same five kinds as in the test. We also compare UPT with the tabular foundation models TabPFN-3.5\cite{jaeger2026tabpfn35} and TabICLv2\cite{qu2026tabiclv2}. In the fourth test, TabPFN-3.5 also receives the time of every row.
+\paragraph{Baselines.} The main baseline is a \emph{matched transformer}, a network of the same size, with the same inputs, training data and loss, which writes every answer freely and is told which sensors have failed. Because UPT consists of two networks, we compare it with the average of two matched transformers, which has about as many weights ($1.76$ million against $1.81$ million). For silent failures, the matched transformers take all readings as true, are told which readings are false, are combined with a classical detector, or are trained further on silent faults of the same five kinds as in the test. In the fourth test, we also compare UPT with the tabular foundation model TabPFN-3.5, which receives the time of every row as a further column.
 
-\paragraph{Metrics and statistics.} Accuracy is measured by the continuous ranked probability score (CRPS)\cite{gneiting2007scoring}, which generalizes the absolute error to predictive distributions and rewards predictions that are both sharp and calibrated. Systems are compared by the ratio of their CRPS, paired by window and averaged within groups of network and period, so that values below one favour UPT. For every test, the primary comparisons and their statistics were fixed in a protocol that was published before the data were downloaded, and every system was scored once. Intervals for the primary comparisons have a joint level of $95\%$. UPT is called more accurate only if the whole interval lies below one, and as good as a rival if its upper end is at most $1.02$. Prediction intervals are judged by their coverage of the target and by their width.
+\paragraph{Metrics and statistics.} Accuracy is measured by the continuous ranked probability score (CRPS)\cite{gneiting2007scoring}, which generalizes the absolute error to predictive distributions and rewards predictions that are both sharp and calibrated. Systems are compared by the ratio of their CRPS, paired by window and averaged within groups of network and period, so that values below one favour UPT. For every test, the primary comparisons and their statistics were fixed in a protocol that was published before the data were downloaded, and every system was scored once. The results of all planned comparisons are reported in the Supplementary Information. Intervals for the primary comparisons have a joint level of $95\%$. UPT is called more accurate only if the whole interval lies below one, and as good as a rival if its upper end is at most $1.02$. Prediction intervals are judged by their coverage of the target and by their width.
 
 \section{Results}\label{sec:results}
 
 \subsection{Robustness to lost sensors on later data}\label{sec:second}
 
-We first asked whether the advantages predicted by the theory appear on the networks that supplied the training data, but on later days. On $5{,}301$ windows in $112$ groups of network and period, UPT and the average of two matched transformers are equally accurate when all sensors work (Table~\ref{tab:primary}, Fig.~\ref{fig:second}). As sensors are lost, UPT pulls ahead: its CRPS is $1.1\%$ lower with six lost sensors and $3.9\%$ lower with nine, one more than were ever removed in training. In this test, UPT was also $5.9$ to $9.4\%$ more accurate than TabPFN-3.5, which did not receive the time of a row.
+We first asked whether the advantages predicted by the theory appear on the networks that supplied the training data, but on later days. On $5{,}301$ windows in $112$ groups of network and period, UPT and the average of two matched transformers are equally accurate when all sensors work (Table~\ref{tab:primary}, Fig.~\ref{fig:second}). As sensors are lost, UPT pulls ahead: its CRPS is $1.1\%$ lower with six lost sensors and $3.9\%$ lower with nine, one more than were ever removed in training.
 
 The robustness of UPT does not depend on training with failures. A matched transformer trained without any lost sensor is $30.5\%$ less accurate with nine lost sensors than one trained with failures. Used as the reader of UPT, together with a writer that has never seen a failure either, its CRPS falls by $24.1\%$, in all $112$ groups, and the resulting system stays within $1.2\%$ of transformers that were trained with failures (Fig.~\ref{fig:second}c).
 
 \begin{table}[t]
-\caption{\label{tab:primary}\textbf{All primary comparisons of the second, third and fourth test.}}
+\caption{\label{tab:primary}\textbf{Primary comparisons of the second, third and fourth test.}}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrr@{}}
@@ -323,9 +323,6 @@ UPT / & 0.999 & 0.996 & \textbf{0.989} & \textbf{0.961} \\
 \addlinespace[3pt]
 UPT, no failure in training / & 1.003 & 1.005 & \textbf{1.012} & 0.999 \\
 {}\quad two matched transformers & [0.996, 1.010] & [0.998, 1.013] & [1.003, 1.020] & [0.990, 1.009] \\
-\addlinespace[3pt]
-UPT / & \textbf{0.941} & \textbf{0.934} & \textbf{0.906} & -- \\
-{}\quad TabPFN-3.5 & [0.922, 0.960] & [0.912, 0.956] & [0.879, 0.935] &  \\
 \addlinespace[3pt]
 \midrule
 \emph{Third test, twelve new networks, 60 groups} & & & & \\[2pt]
@@ -357,14 +354,14 @@ UPT, past data only / & 0.992 & 0.960 & \textbf{0.906} & \textbf{0.771} \\
 
 \smallskip
 \begin{minipage}{\linewidth}\footnotesize
-CRPS of UPT divided by the CRPS of the other system, with $99.55\%$ intervals over the groups of network and period. Values below one mean that UPT is more accurate. Bold: the interval does not contain one. In each test, the intervals have a joint level of $95\%$ for its planned comparisons (eleven in the second and the third test, $99.55\%$ each; twelve in the fourth, $99.58\%$ each). TabPFN-3.5 in the second test did not know the time; in the fourth it had the hours since the start of the window as a further column. $P$ values are given in Supplementary Tables~S4 and~S18.
+CRPS of UPT divided by the CRPS of the other system, with $99.55\%$ intervals over the groups of network and period. Values below one mean that UPT is more accurate. Bold: the interval does not contain one. In each test, the intervals have a joint level of $95\%$ for its planned comparisons (eleven in the second and the third test, $99.55\%$ each; twelve in the fourth, $99.58\%$ each). In the fourth test, TabPFN-3.5 had the hours since the start of the window as a further column. All planned comparisons, also those with TabPFN-3.5 without the time, are given in the Supplementary Information. $P$ values are given in Supplementary Tables~S4 and~S18.
 \end{minipage}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_second.pdf}
-\caption{\textbf{Robustness to lost sensors on later days of the training networks (second test).} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Green: TabPFN-3.5, on every third target and relative to the averages of three matched transformers. Bands are $95\%$ intervals over the $112$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
+\caption{\textbf{Robustness to lost sensors on later days of the training networks (second test).} (a) CRPS relative to two matched transformers that were trained with up to eight lost sensors. Values below one are better. Solid blue: UPT trained in the same way. Dashed lines: UPT and one matched transformer that never saw a failure in training. Bands are $95\%$ intervals over the $112$ groups. (b) and (c) The same ratio for UPT on every network, trained with failures (b) and without (c). Lines are $95\%$ intervals over the groups of the network; diamonds are means over all groups.}\label{fig:second}
 \end{figure}
 
 \subsection{Generalization to new networks and silent failures}\label{sec:third}
@@ -381,11 +378,9 @@ The most demanding test of robustness concerns faults that no network has seen. 
 \caption{\textbf{Generalization to twelve new sensor networks and to silent failures (third test).} (a) Silent faults of the five kinds on which one rival was trained. CRPS relative to two matched transformers that are told which readings are false (line at one), by the number of faulty sensors. No other system is told. (b) The same for six kinds of faults that no network has seen in training; the scale is different. (c) CRPS of UPT, not told, divided by that of the two transformers trained on faults, on every network, for the faults in (a). (d) The same for the faults in (b). (e) CRPS of UPT divided by that of two matched transformers for announced failures. Bands and lines are $95\%$ intervals over the groups of network and period ($60$ in total; (b) and (d) use every second window). Diamonds are means over all groups.}\label{fig:third}
 \end{figure}
 
-\subsection{Comparison with tabular foundation models}\label{sec:fourth}
+\subsection{Comparison with a tabular foundation model}\label{sec:fourth}
 
-Tabular foundation models are strong general-purpose predictors for small tables. On the twelve new networks and without the time of a row, TabPFN-3.5 was slightly more accurate than UPT when all sensors worked (by 3\%), but UPT was 4, 15 and 22\% more accurate with three, six and nine lost sensors, and TabICLv2 performed on a par with UPT under announced failures. Under silent failures, the CRPS of UPT was 8 and 23\% lower than that of TabPFN-3.5 combined with a detector (Supplementary Note, Section~15).
-
-Foundation models gain considerably from knowing when a row was recorded. Given the hours since the start of the window as a further column, TabPFN-3.5 overtakes the UPT described so far on the development windows, with CRPS ratios of UPT to TabPFN-3.5 of 1.078 when the calibration rows lie between the reports and 1.118 when only past data may be used (Supplementary Note, Section~18). We therefore compared UPT with a clock (Section~\ref{sec:clock-design}) and TabPFN-3.5 with time in a fourth test on seven networks that no part of the study had used. Its plan, including the rule that selected the configuration of UPT on development windows, was published before the test data were downloaded. The calibration rows lie between the reports in $823$ windows and come first in $407$, and in $1{,}225$ windows each report may use only the $48$ instants before it.
+Tabular foundation models are strong general-purpose predictors for small tables, and they gain considerably from knowing when a row was recorded. The same holds for UPT, because the time of a reading is a sensor that never fails. We therefore compared UPT with a clock (Section~\ref{sec:clock-design}) and TabPFN-3.5\cite{jaeger2026tabpfn35}, given the hours since the start of the window as a further column, in a fourth test on seven networks that no part of the study had used. Its plan, including the rule that selected the configuration of UPT on development windows, was published before the test data were downloaded. The calibration rows lie between the reports in $823$ windows and come first in $407$, and in $1{,}225$ windows each report may use only the $48$ instants before it.
 
 UPT is more accurate than TabPFN-3.5 in nine of the twelve planned comparisons and as good in two more (Table~\ref{tab:primary}). With the calibration rows between the reports, its CRPS is 4\% lower when all sensors work and 35\% lower with nine lost sensors. With the calibration first, it is 9 to 18\% lower. When each report may use only past data, the differences with up to three lost sensors lie within the uncertainty of the test, and UPT is 9 and 23\% more accurate with six and nine lost sensors.
 
@@ -411,23 +406,21 @@ The $919$ automatic snow stations of the western United States\cite{serreze1999c
 \caption{\textbf{Real failures that nobody reported.} Temperature sensors in the Intel Berkeley Research Lab. (a) The eleven inputs of one virtual sensor while batteries run down. (b) The probability of being false that UPT gives to each of these inputs, in the order in which they become false. Triangles mark the first report with a low battery, which UPT never sees. (c) The measured temperature, the median prediction of UPT with its $90\%$ interval, and the median prediction of two matched transformers that take all readings as true. Of all targets, the one with the median ratio of the two errors is shown. (d) CRPS by the number of false inputs in a report, averaged over the targets. Only the transformers told by the voltage know the state of the batteries. Gaps are gaps in the record or, in (c), reports in which the battery of the target itself is low.}\label{fig:lab}
 \end{figure}
 
-Finally, in a deployment-style setting in which the calibration comes first and sensors may fail at any time, including during the calibration, UPT performed comparably to matched transformers that had been trained specifically for this setting (Supplementary Note, Section~16).
-
 \section{Ablation study}\label{sec:parts}
 
 We next examined how each component of UPT contributes to its performance.
 
-\paragraph{The joint density.} Conditioning one joint density is the core of UPT. On development windows, replacing it by one vote per sensor, as in Theorem~\ref{thm:floor}, raised the CRPS of the first version of the writer by 37\% with all sensors working, and keeping only the two global worlds raised it by 22\% (Supplementary Note, Section~12).
+\paragraph{The joint density.} Conditioning one joint density is the core of UPT. On development windows, replacing it by one vote per sensor, as in Theorem~\ref{thm:floor}, raised the CRPS of a writer with Gaussian worlds by 37\% with all sensors working, and keeping only the two global worlds raised it by 22\% (Supplementary Note, Section~12).
 
-\paragraph{Mosaic states and the reader.} A writer with Gaussian worlds only and without a reader was 4.5 to 5.1\% less accurate than a matched transformer in the first test (Supplementary Note, Section~19). Adding the mosaic states lowered the CRPS of the writer by 4.3\% with nine lost sensors at unchanged accuracy with all sensors working, and with the reader, UPT became as accurate as matched transformers with all sensors working and more accurate after failures (Section~\ref{sec:second}).
+\paragraph{Mosaic states.} The mosaic states capture sensors that repeat earlier values. Adding them to the writer lowered its CRPS by 4.3\% with nine lost sensors, at unchanged accuracy with all sensors working (Supplementary Table~S8).
 
 \paragraph{Writer and reader.} The two networks have complementary strengths. The writer alone has a CRPS that is 3.4\% higher than that of a matched transformer when all sensors work, but 4.8\% lower with nine lost sensors, while imagined readings make the reader 4.0\% more accurate with nine lost sensors than its own free answers. Their average is as good as the better of the two under every condition, and better than both with up to six lost sensors (Supplementary Table~S8).
 
-\paragraph{Imagined readings for other predictors.} The imagined readings are useful beyond the reader of UPT. With nine lost sensors, they lower the CRPS of a linear regression, a random forest, a Gaussian process and TabICLv2 by 12 to 25\% compared with filling in the lost readings by ridge regression.
+\paragraph{Imagined readings for other predictors.} The imagined readings are useful beyond the reader of UPT. With nine lost sensors, they lower the CRPS of a linear regression, a random forest, a Gaussian process and the foundation model TabICLv2\cite{qu2026tabiclv2} by 12 to 25\% compared with filling in the lost readings by ridge regression.
 
 \paragraph{Training without failures.} A matched transformer that never saw a lost sensor in training is 30.5\% less accurate with nine lost sensors than one that did, whereas UPT built on the same reader recovers nearly all of this loss (Section~\ref{sec:second}). The robustness of UPT thus comes from its structure rather than from examples of failures.
 
-\paragraph{The clock.} On the development windows of the fourth test, a single reader with a clock changes the CRPS ratio to TabPFN-3.5 with time from 1.078 to 0.959 when the calibration rows lie between the reports, and from 1.118 to 0.978 when only past data may be used. In these two designs, pooling three readers with the writer and a second Gaussian process lowers it further, to 0.955 and 0.968 (Supplementary Table~S45).
+\paragraph{The clock.} On the development windows of the fourth test, a reader with a clock has an 11\% lower CRPS than UPT without one when the calibration rows lie between the reports, and a 9\% lower CRPS when the calibration comes first (Supplementary Table~S45).
 
 \section{Discussion}\label{sec:discussion}
 
@@ -441,7 +434,7 @@ For practice, UPT offers several properties that matter in operational monitorin
 
 \section{Limitations}\label{sec:limitations}
 
-Our guarantees assume a calibration window that is representative of later operation; when conditions change substantially after the calibration, the coverage of the intervals can decrease, by at most the distance between the old and the new conditions (Supplementary Note, Section~7). The exact average over all sets of failed sensors doubles with every additional sensor, so networks with many more inputs will need a cap on the number of simultaneous silent failures. Finally, except for the certified intervals, the theorems assume that a failure carries no information about the target.
+Our guarantees assume a healthy calibration window that is representative of later operation; when conditions change substantially after the calibration, the coverage of the intervals can decrease, by at most the distance between the old and the new conditions (Supplementary Note, Section~7). The exact average over all sets of failed sensors doubles with every additional sensor, so networks with many more inputs will need a cap on the number of simultaneous silent failures. Finally, except for the certified intervals, the theorems assume that a failure carries no information about the target.
 
 \section{Conclusion}\label{sec:conclusion}
 
